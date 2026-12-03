@@ -4,7 +4,7 @@ self.LISTA = {
   estilos: ['nucleo-fuente.css', 'nucleo-estilos.css', 'sec-arts.css'],
   scripts: [
     // contenido (imágenes y datos)
-    'nucleo-imagenes.js', 'dat-pegatinas.js', 'dat-reino.js', 'dat-rangos.js', 'dat-nublo-cap1.js',
+    'nucleo-imagenes.js', 'dat-pegatinas.js', 'dat-reino.js', 'dat-rangos.js', 'dat-nublo-cap1.js', 'dat-vertebrados.js',
     // núcleo
     'nucleo-arranque.js', 'nucleo-app.js', 'nucleo-errores.js',
     // secciones

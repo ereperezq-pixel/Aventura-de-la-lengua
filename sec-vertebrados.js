@@ -34,6 +34,7 @@
       who: [['Delfín', ['Vivo en el mar, pero respiro por pulmones.', 'Me muevo con la cola y las aletas.', 'Mis crías beben leche.'], ['Tiburón', 'Atún', 'Pato']], ['Murciélago', ['Soy el único mamífero que vuela.', 'Duermo colgado boca abajo.', 'Salgo de noche.'], ['Búho', 'Gorrión', 'Mariposa']], ['León', ['Soy carnívoro y vivo en la sabana.', 'Tengo colmillos y garras.', 'El macho tiene melena.'], ['Cebra', 'Cocodrilo', 'Águila']], ['Mono', ['Tengo cinco dedos en manos y pies.', 'Me gusta trepar a los árboles.', 'Soy un primate.'], ['Rana', 'Lagarto', 'Gorrión']], ['Vaca', ['Tengo pezuñas.', 'Como hierba: soy herbívora.', 'Doy leche.'], ['Lobo', 'Tortuga', 'Pato']]] }
   };
   const ORDER = ['peces', 'anfibios', 'reptiles', 'aves', 'mamiferos'];
+  (function () { const D = window.VT_DATA || {}; Object.keys(D).forEach(k => { if (G[k]) Object.assign(G[k], D[k]); }); })();
   const GN = { peces: 'Peces', anfibios: 'Anfibios', reptiles: 'Reptiles', aves: 'Aves', mamiferos: 'Mamíferos' };
   const ANI = [['Sardina', '🐟', 'peces'], ['Tiburón', '🦈', 'peces'], ['Pez payaso', '🐠', 'peces'], ['Rana', '🐸', 'anfibios'], ['Sapo', '🐸', 'anfibios'], ['Salamandra', '💧', 'anfibios'], ['Tortuga', '🐢', 'reptiles'], ['Serpiente', '🐍', 'reptiles'], ['Cocodrilo', '🐊', 'reptiles'], ['Camaleón', '🦎', 'reptiles'], ['Águila', '🦅', 'aves'], ['Pato', '🦆', 'aves'], ['Búho', '🦉', 'aves'], ['Pingüino', '🐧', 'aves'], ['León', '🦁', 'mamiferos'], ['Delfín', '🐬', 'mamiferos'], ['Ballena', '🐋', 'mamiferos'], ['Gorila', '🦍', 'mamiferos'], ['Murciélago', '🦇', 'mamiferos']];
   const SOPA = [['SARDINA', 'Sardina', 'peces'], ['TIBURON', 'Tiburón', 'peces'], ['ATUN', 'Atún', 'peces'], ['RANA', 'Rana', 'anfibios'], ['SAPO', 'Sapo', 'anfibios'], ['TORTUGA', 'Tortuga', 'reptiles'], ['SERPIENTE', 'Serpiente', 'reptiles'], ['COCODRILO', 'Cocodrilo', 'reptiles'], ['AGUILA', 'Águila', 'aves'], ['PATO', 'Pato', 'aves'], ['BUHO', 'Búho', 'aves'], ['LEON', 'León', 'mamiferos'], ['DELFIN', 'Delfín', 'mamiferos'], ['BALLENA', 'Ballena', 'mamiferos'], ['MONO', 'Mono', 'mamiferos']];
@@ -138,10 +139,10 @@
     video(g) { const d = G[g]; frame(`<h2 style="margin:4px 0 8px;">🎬 ${d.n}</h2>${d.v.map((id, k) => `<iframe class="vt-vid" style="margin-bottom:6px;" src="https://www.youtube-nocookie.com/embed/${id}?rel=0" allowfullscreen loading="lazy" title="Vídeo ${k + 1}"></iframe><p style="color:#64748B;font-size:.85rem;margin:0 0 12px;">Si no se ve, necesitas Internet. <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Abrir en YouTube</a></p>`).join('')}<button class="btn btn-primary" style="width:100%;" onclick="app.vtGroup('${g}')">✅ Ya lo he visto: ¡a jugar!</button>`); },
     clasif(g) {
       if (g === 'clasif') { const l = sh(ANI).slice(0, 10); V.rounds = mkRounds(l.map(a => ({ pre: `<div class="vt-big">${a[1]}</div>`, q: `¿A qué grupo pertenece <b>${a[0]}</b>?`, opts: ORDER.map(x => ({ t: GN[x], ok: x === a[2] })), why: `${a[0]} es ${GN[a[2]].toLowerCase().replace(/s$/, '')}.` }))); }
-      else { const d = G[g]; V.rounds = mkRounds(sh(d.items).map(it => ({ pre: `<div class="vt-big">${it[1]}</div>`, q: `<b>${it[0]}</b>: ¿en qué caja va?`, opts: d.box.map((b, k) => ({ t: b, ok: k === it[2] })) }))); }
+      else { const d = G[g]; V.rounds = mkRounds(sh(d.items).slice(0, 10).map(it => ({ pre: `<div class="vt-big">${it[1]}</div>`, q: `<b>${it[0]}</b>: ¿en qué caja va?`, opts: d.box.map((b, k) => ({ t: b, ok: k === it[2] })) }))); }
       V.total = V.rounds.length; choice();
     },
-    quien(g) { V.rounds = mkRounds(sh(G[g].who).map(w => ({ clues: w[1], q: '¿Qué animal soy?', opts: [{ t: w[0], ok: true }].concat(w[2].map(t => ({ t, ok: false }))), why: `Soy ${w[0].toLowerCase()}.` }))); V.total = V.rounds.length; V.clue = 1; choice(); },
+    quien(g) { V.rounds = mkRounds(sh(G[g].who).slice(0, 10).map(w => ({ clues: w[1], q: '¿Qué animal soy?', opts: [{ t: w[0], ok: true }].concat(w[2].map(t => ({ t, ok: false }))), why: `Soy ${w[0].toLowerCase()}.` }))); V.total = V.rounds.length; V.clue = 1; choice(); },
     partes(g) {
       const svg = n => `<svg viewBox="0 0 300 160" style="width:100%;max-width:340px;display:block;margin:0 auto;"><polygon points="235,80 285,45 285,115" fill="#38BDF8"/><ellipse cx="150" cy="80" rx="90" ry="40" fill="#7DD3FC"/><path d="M120,42 Q150,8 188,42Z" fill="#38BDF8"/><path d="M140,88 Q122,118 152,110Z" fill="#38BDF8"/><path d="M165,115 Q164,138 187,130Z" fill="#38BDF8"/><path d="M195,112 Q205,138 228,124Z" fill="#38BDF8"/><path d="M106,56 Q94,80 106,104" fill="none" stroke="#0369A1" stroke-width="4"/><circle cx="82" cy="72" r="5" fill="#0F172A"/>${PEZ.map((p, k) => `<circle cx="${p[1]}" cy="${p[2]}" r="${k === n ? 9 : 4}" fill="${k === n ? '#DC2626' : '#94A3B8'}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
       V.rounds = mkRounds(sh(PEZ.map((p, i) => i)).map(n => ({ pre: svg(n), q: '¿Cómo se llama la parte marcada en rojo?', opts: sh(PEZ.map((p, i) => i).filter(i => i !== n)).slice(0, 3).map(i => ({ t: PEZ[i][0], ok: false })).concat([{ t: PEZ[n][0], ok: true }]), why: `Es la ${PEZ[n][0].toLowerCase()}.` }))); V.total = V.rounds.length; choice();
@@ -149,13 +150,13 @@
     lect(g) { V.rounds = mkRounds(LECT.q.map(q => ({ pre: `<div class="vt-read">${LECT.t}</div>`, q: q[0], opts: [{ t: q[1], ok: true }].concat(q[2].map(t => ({ t, ok: false }))) }))); V.total = V.rounds.length; choice(); },
 
     huecos(g) {
-      const d = G[g]; V.blanks = []; let html = '';
-      d.txt.forEach(p => { if (typeof p === 'string') html += esc(p); else { html += `<span class="vt-blank" id="vb${V.blanks.length}" onclick="app.vtUnfill(${V.blanks.length})">&nbsp;&nbsp;&nbsp;</span>`; V.blanks.push({ a: p[0], v: null }); } });
-      V.bank = sh(V.blanks.map(b => b.a).concat(d.bank)).map(w => ({ w, used: false })); V.total = V.blanks.length; V.checked = false;
+      const d = G[g]; const tx = d.txts ? d.txts[Math.floor(Math.random() * d.txts.length)] : { txt: d.txt, bank: d.bank }; V.blanks = []; let html = '';
+      tx.txt.forEach(p => { if (typeof p === 'string') html += esc(p); else { html += `<span class="vt-blank" id="vb${V.blanks.length}" onclick="app.vtUnfill(${V.blanks.length})">&nbsp;&nbsp;&nbsp;</span>`; V.blanks.push({ a: p[0], v: null }); } });
+      V.bank = sh(V.blanks.map(b => b.a).concat(tx.bank)).map(w => ({ w, used: false })); V.total = V.blanks.length; V.checked = false;
       frame(`<h2 style="margin:4px 0;">🧩 ${d.n}</h2><p style="color:#64748B;font-size:.9rem;">Toca una palabra para ponerla en el siguiente hueco. Toca un hueco para quitarla.</p><div class="vt-box" style="line-height:2.2;font-size:1.05rem;">${html}</div><div id="vt-bank"></div><div id="vt-chk"></div>`); bank();
     },
     pares(g) {
-      const d = G[g]; V.pr = d.pairs.map((p, i) => ({ i, a: p[0], b: p[1] })); V.l = sh(V.pr.map(p => p.i)); V.r = sh(V.pr.map(p => p.i)); V.sel = null; V.done = {}; V.err = 0; V.total = V.pr.length;
+      const d = G[g]; V.pr = sh(d.pairs).slice(0, 6).map((p, i) => ({ i, a: p[0], b: p[1] })); V.l = sh(V.pr.map(p => p.i)); V.r = sh(V.pr.map(p => p.i)); V.sel = null; V.done = {}; V.err = 0; V.total = V.pr.length;
       pairsUI();
     },
     meta(g) {
