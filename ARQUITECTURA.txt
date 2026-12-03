@@ -20,6 +20,8 @@ desde lista.js. El progreso del niño vive en localStorage (nunca se borra al ac
   nucleo-arranque.js    Pone las imágenes del HTML (img[data-img]) y define registrarSeccion().
   nucleo-errores.js     Aviso discreto si algo falla.
   nucleo-final.js       Mismo búho en todas las pantallas.
+  nucleo-rango.js       Estrellas y rangos de Nublo: tope diario por juego (TOPE), bonus por juego nuevo (BONUS), rango según estrellas totales.
+  dat-rangos.js         window.RANGOS_IMG: las 5 imágenes de Nublo (Estudiante, Graduado, Doctorado, Sabio, Genio).
   nucleo-pwa.js         Registro del service worker.
   nucleo-estilos.css    Estilos comunes.   nucleo-fuente.css  Letra ligada incrustada.
   nucleo-imagenes.js    window.IMG: imágenes incrustadas (búho, dragones, pollitos, Papá Noel…).
@@ -31,6 +33,7 @@ desde lista.js. El progreso del niño vive en localStorage (nunca se borra al ac
   sec-arts.js/.css      Arts: "Colorea tus premios" (convierte premios en dibujos con números para imprimir).
                         Esta sección lleva su HTML dentro del .js (ejemplo a copiar para secciones nuevas).
 
+  sec-vales.js          La tienda de vales: se canjean por estrellas (lista VALES y PRECIO dentro del archivo; clave de adultos CLAVE).
   dat-pegatinas.js      window.PEGATINAS: pegatinas de Nublo (la posición = número "prize" del capítulo).
   dat-reino.js          window.DAT_REINO: niveles y 100 preguntas del Reino Animal.
   dat-nublo-cap1.js …   Una aventura de Nublo por archivo (20 preguntas).
@@ -46,7 +49,7 @@ A) Nueva aventura de Nublo (capítulo N)
       prize = posición de su pegatina en dat-pegatinas.js (0 = la primera, 1 = la segunda…).
    2. Añadir la pegatina nueva al final de la lista en dat-pegatinas.js (imagen en base64).
    3. Añadir 'dat-nublo-capN.js' a lista.js (justo detrás del anterior).
-   No se toca nada más. (El diploma pide tantos capítulos como haya en NUBLO_CAPS: ver sec-diplomas.js.)
+   No se toca nada más. (El diploma de Nublo pide tantos capítulos como haya, hasta un máximo de 5: ver sec-diplomas.js.)
    Formato de pregunta: { t:'directa'|'inferencia'|'descripcion', q, ok, bad:[error1,error2], why }
 
 B) Más preguntas del Reino Animal: dat-reino.js. Formato [pregunta, correcta, mala1, mala2, explicación];
@@ -64,6 +67,9 @@ C) Sección nueva (juego)
       y volver con app.goToAcademyMenu() (envolverla para ocultar las pantallas propias, como hace sec-arts.js).
    3. Añadir 'sec-nombre.js' (y su .css en "estilos") a lista.js.
 
+E) Diplomas: cada juego/bloque tiene el suyo y pide NEED premios (ahora 5, constante al principio de sec-diplomas.js).
+   Para que un bloque nuevo cuente, añadir una línea en GAMES (id, col, name, icon, test) en sec-diplomas.js.
+
 D) Quitar una sección: borrar su línea de lista.js (los archivos pueden quedarse).
 
 ================================================================
@@ -80,6 +86,10 @@ D) Quitar una sección: borrar su línea de lista.js (los archivos pueden quedar
     owl_academy_vert_quiz           Quiz de los Animales
     owl_academy_reino_v1            Reino Animal por niveles ({best:{nivel:aciertos}})
     owl_academy_arts_v1             Arts: premios ya coloreados
+    owl_academy_vales_v1            Vales canjeados y usados
+    owl_academy_stars_total         estrellas ganadas en total (para el rango; no baja al gastar)
+    owl_academy_stars_day           estrellas de hoy por juego (tope diario)
+    owl_academy_rank_seen           último rango celebrado
 - Los premios se comparten en window.NUBLO_COLLECTIONS = { chicks, santa, dragons, nublo }, cada uno con
   { title, items:[imágenes], names:[nombres], have:[posiciones ganadas], key }. Arts los lee de ahí.
 
@@ -90,3 +100,9 @@ D) Quitar una sección: borrar su línea de lista.js (los archivos pueden quedar
 - Antes de un cambio grande: descargar index.html y sw.js actuales como copia de seguridad.
 - Si algo falla se vuelve a subir la versión anterior de esos archivos; el progreso no se pierde.
 - Si falta un archivo de lista.js, la app puede quedar en blanco: comprobar que todos están en la raíz con su nombre exacto.
+
+VERSIÓN: nucleo-version.js (window.APP_VERSION). Formato X.Y.Z: sumar 1 a Z en CADA modificación (novedad grande: Y+1 y Z=0) y entregar siempre ese archivo. Se muestra bajo "¡Sígueme!".
+
+sec-duelo.js: Modo competición del Cuaderno ABN (botón en screen-abn-menu). 2 jugadores, pantalla partida, 10 rondas; los adultos juzgan (✅/❌). Final con baile, lluvia y música propia WebAudio (30 s). Localstorage: owl_academy_duelo_v1 (nombres, avatares, niveles).
+
+sec-menus.js (v3.0.0): reorganiza los menús SIN cambiar juegos: menú principal = Isla de las Palabras (Lengua), Corral (Mates: puertas Tablas / Cálculo / Euros), Valle de los Dragones (Conocimiento) y Mi mochila (Galería, Arts, Vales, libro de Nublo). Mueve tarjetas existentes (DOM) a pantallas nuevas (screen-mochila, screen-mt-*). app._ret/_door recuerdan a dónde volver; menuHome()/mathHome() los reinician. El Reto de Papá Noel pasa a llamarse "El Taller de las Palabras Mágicas".

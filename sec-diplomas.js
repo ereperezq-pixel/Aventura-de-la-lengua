@@ -5,7 +5,7 @@
       const NAME_KEY = 'owl_academy_student_name', DIP_KEY = 'owl_academy_diplomas';
       const AREAS = {
         chicks: { area: 'Matemáticas', place: 'El Corral Matemático', icon: '🐥', lead: 'Los números están en todas partes: en la ciencia, la arquitectura, la cocina y hasta en el espacio.' },
-        santa: { area: 'Lengua', place: 'El Reto de Papá Noel', icon: '🎅', lead: 'Las palabras te ayudarán a contar historias, a enseñar, a convencer y a ser quien tú quieras.' },
+        santa: { area: 'Lengua', place: 'El Taller de las Palabras Mágicas', icon: '🪄', lead: 'Las palabras te ayudarán a contar historias, a enseñar, a convencer y a ser quien tú quieras.' },
         nublo: { area: 'Lengua · Lectura', place: 'Las Aventuras de Nublo', icon: '📚', lead: 'Leer te permite viajar por el mundo y por la historia, y entender todo lo que lees.' },
         dragons: { area: 'Conocimiento del Medio', place: 'El Valle de los Dragones', icon: '🐉', lead: 'Conocer el cuerpo humano y a los animales te acerca a ser médico, veterinaria, científico o exploradora.' }
       };
