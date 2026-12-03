@@ -64,11 +64,10 @@
 
   // ================= PANTALLAS =================
   registrarSeccion({
-    antes: '#screen-dr-menu .world-card[onclick*="openVertMenu"]',
     pantallas: '<div id="screen-vt-home" class="hidden"></div><div id="screen-vt-group" class="hidden"></div><div id="screen-vt-play" class="hidden"></div>'
   });
-  const vcard = document.querySelector('#screen-dr-menu .world-card[onclick*="openVertMenu"]');
-  if (vcard) vcard.insertAdjacentHTML('beforebegin', '<div class="world-card" onclick="app.vtHome()"><div class="academy-icon" style="font-size:2.2rem;">🦴</div><div><h3>Los 5 Grupos de Vertebrados</h3><p style="color:#64748B;font-size:.85rem;">Peces, anfibios, reptiles, aves y mamíferos · vídeos y juegos</p></div></div>');
+  const vm = document.querySelector('#screen-dr-vert-menu > p');
+  if (vm && !document.getElementById('vt-entry')) vm.insertAdjacentHTML('afterend', '<div class="world-card" id="vt-entry" onclick="app.vtHome()"><div class="academy-icon" style="font-size:2.2rem;">🦴</div><div><h3>Los 5 Grupos de Vertebrados</h3><p style="color:#64748B;font-size:.85rem;">Peces, anfibios, reptiles, aves y mamíferos · vídeos y juegos</p></div></div>');
   const showOnly = id => { document.querySelectorAll('[id^="screen-"]').forEach(e => e.classList.add('hidden')); $(id).classList.remove('hidden'); document.body.classList.remove('santa-theme', 'letter-theme'); document.body.classList.add('dragon-theme'); window.scrollTo({ top: 0 }); };
   const bk = (fn, t) => `<div style="display:flex;margin-bottom:6px;"><button class="btn btn-back" onclick="${fn}">${t}</button></div>`;
   const card = (e, t, p, fn) => `<div class="academy-card" onclick="${fn}"><div class="academy-icon">${e}</div><div><h3>${t}</h3><p>${p}</p></div></div>`;
@@ -85,7 +84,7 @@
   // ---------- navegación ----------
   function home() {
     showOnly('screen-vt-home');
-    $('screen-vt-home').innerHTML = bk('app.openDragonMenu()', '⬅️ Volver al valle') + '<h1 style="font-size:1.6rem;margin:6px 0 4px;">🦴 Los 5 Grupos de Vertebrados</h1><p style="color:#64748B;font-size:.95rem;margin-bottom:10px;">Los vertebrados tienen esqueleto con huesos y columna vertebral. ¡Elige un grupo!</p>' +
+    $('screen-vt-home').innerHTML = bk('app.openVertMenu()', '⬅️ Volver') + '<h1 style="font-size:1.6rem;margin:6px 0 4px;">🦴 Los 5 Grupos de Vertebrados</h1><p style="color:#64748B;font-size:.95rem;margin-bottom:10px;">Los vertebrados tienen esqueleto con huesos y columna vertebral. ¡Elige un grupo!</p>' +
       ORDER.map(g => card(G[g].e, G[g].n, 'Vídeo y juegos', `app.vtGroup('${g}')`)).join('') +
       '<h3 style="margin:14px 0 4px;color:#4338CA;">Juegos para todos los grupos</h3>' +
       card('🔤', 'La Sopa de los Animales', 'Encuentra 8 animales y clasifícalos.', "app.vtGame('sopa','sopa')") + card('🗂️', 'Clasifica a los Vertebrados', '¿A qué grupo pertenece cada animal?', "app.vtGame('clasif','clasif')");
