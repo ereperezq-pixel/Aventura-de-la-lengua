@@ -236,6 +236,7 @@
     V.i = 0; V.locked = false; V.base = V.score; V.after = () => { V.total = 16; end(); }; V.total = 16; choice();
   }
   window.addEventListener('beforeunload', () => {});
+  window.VT_PUB = { G, ANI, META, META_E, LECT, PEZ, ORDER, GN };
   const prev = app.goToAcademyMenu.bind(app);
   app.goToAcademyMenu = function () { ['screen-vt-home', 'screen-vt-group', 'screen-vt-play'].forEach(id => $(id).classList.add('hidden')); return prev.apply(app, arguments); };
 })();

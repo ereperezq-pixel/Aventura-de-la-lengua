@@ -124,6 +124,7 @@
   };
   const DEN1 = [100, 200, 500, 1000, 2000, 5000, 10000], DEN2 = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
 
+  window.MX_PUB = { svgOf, DEN1, DEN2, eur };
   // ---------- inicio de cada juego ----------
   const START = {
     tabla(n) { X.table = n; X.list = sh(Array.from({ length: 10 }, (_, i) => i + 1)).map(b => Math.random() < .5 ? mult(n, b) : mult(b, n)); X.total = 10; qUI(); },
