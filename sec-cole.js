@@ -2,20 +2,20 @@
    Dibujada en canvas con las imágenes cole-*.webp / cole-bg.jpg. Se reproduce al pulsar "El Corral Matemático" (con botón Saltar). */
 (function () {
   const st = document.createElement('style'); st.textContent = '#cl-ov{position:fixed;inset:0;z-index:99999;background:rgba(30,10,0,.92);display:flex;align-items:center;justify-content:center;padding:8px}#cl-ov *{box-sizing:border-box;font-family:inherit}\n\n#cl-stage{width:100%;max-width:500px;aspect-ratio:5/6;max-height:96vh;margin:auto;position:relative;overflow:hidden;border-radius:26px;border:4px solid #F6B6A9;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.15)}\n#cl-cv{position:absolute;inset:0;width:100%;height:100%;display:block}\n#cl-ov .bar{position:absolute;left:0;right:0;background:#1E293B;z-index:4;height:0}\n#cl-bt{top:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;overflow:hidden}#cl-bb{bottom:0}\n#cl-clock{color:#FDE047;font-weight:700;font-size:1.05rem;letter-spacing:1px}#cl-clock.rush{color:#F87171}\n#cl-skip{border:none;background:#fff;color:#A81717;font-weight:700;border-radius:12px;padding:3px 10px;font-size:.8rem;cursor:pointer}\n#cl-lines{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(255,255,255,.55) 14px 16px,transparent 16px 33px,rgba(255,255,255,.35) 33px 34px,transparent 34px 51px)}\n#cl-vig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(60,20,0,.34) 100%)}\n#cl-title{position:absolute;left:0;right:0;top:9.5%;z-index:5;text-align:center;pointer-events:none;opacity:0}\n#cl-title .t1{font-size:1.75rem;font-weight:700;color:#fff;line-height:1.05;-webkit-text-stroke:7px #A81717;paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.25)}\n#cl-title .t2{margin-top:12px;font-size:2.1rem;display:flex;justify-content:center;gap:12px}\n#cl-title .t2 span{display:inline-block;background:#fff;border:4px solid #F6B6A9;border-radius:16px;width:54px;height:54px;line-height:48px;font-size:1.8rem;font-weight:700;color:#D92727}\n'; document.head.appendChild(st);
-  const box = document.createElement('div'); box.innerHTML = '<div id="cl-ov" style="display:none"><div id="cl-stage"><canvas id="cl-cv"></canvas><div id="cl-lines"></div><div id="cl-vig"></div><div class="bar" id="cl-bt"><span id="cl-clock">⏰ 8:55</span><button id="cl-skip">Saltar ⏭️</button></div><div class="bar" id="cl-bb"></div><div id="cl-title"><div class="t1">¡A aprender<br>matemáticas!</div><div class="t2"><span>+</span><span>−</span><span>×</span><span>÷</span></div></div></div></div>'; document.body.appendChild(box.firstChild);
+  const box = document.createElement('div'); box.innerHTML = '<div id="cl-ov" style="display:none"><div id="cl-stage"><div id="cl-load" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FDE047;font-size:1.3rem;font-weight:700">🐥 Cargando…</div><canvas id="cl-cv"></canvas><div id="cl-lines"></div><div id="cl-vig"></div><div class="bar" id="cl-bt"><span id="cl-clock">⏰ 8:55</span><button id="cl-skip">Saltar ⏭️</button></div><div class="bar" id="cl-bb"></div><div id="cl-title"><div class="t1">¡A aprender<br>matemáticas!</div><div class="t2"><span>+</span><span>−</span><span>×</span><span>÷</span></div></div></div></div>'; document.body.appendChild(box.firstChild);
   const ov = document.getElementById('cl-ov');
   const SIEMPRE = true;   // true: sale cada vez; false: solo la primera vez de cada día
   const KEYD = 'owl_cole_intro_day';
   (function () {
 const $=id=>document.getElementById(id),T_END=15.2;
-const IMG_SRC={chick1:'cole-chick1.webp',chick2:'cole-chick2.webp',hen:'cole-hen.webp',school:'cole-school.webp',coop:'cole-coop.webp',hay:'cole-hay.webp',pile:'cole-pile.webp',bg:'cole-bg.jpg'};
+const IMG_SRC={chick1:'cole-chick1.png',chick2:'cole-chick2.png',hen:'cole-hen.png',school:'cole-school.png',coop:'cole-coop.png',hay:'cole-hay.png',pile:'cole-pile.png',bg:'cole-bg.jpg'};
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,k)=>a+(b-a)*k,sm=k=>{k=clamp(k);return k*k*k*(k*(k*6-15)+10)},eo=k=>1-Math.pow(1-clamp(k),3);
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function kf(rows,t){if(t<=rows[0][0])return rows[0].slice(1);for(let i=1;i<rows.length;i++){if(t<=rows[i][0]){const a=rows[i-1],b=rows[i],k=sm((t-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],k))}}return rows[rows.length-1].slice(1)}
 const cv=$('cl-cv'),ctx=cv.getContext('2d'),W=500,H=600;
 let DPR=1;function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*DPR)||W;cv.height=Math.round(r.height*DPR)||H}
 const IM={};let loaded=0;const names=Object.keys(IMG_SRC);let ready=false,pending=null;
-let started=false;function load(){if(started)return;started=true;names.forEach(n=>{const i=new Image();i.onload=()=>{if(++loaded===names.length){ready=true;sampleBg();fit();if(pending){const p=pending;pending=null;p()}}};i.onerror=()=>{if(!ready){started=false}};i.src=IMG_SRC[n];IM[n]=i})}
+let started=false;function load(){if(started)return;started=true;names.forEach(n=>{const i=new Image();i.onload=()=>{if(++loaded===names.length){ready=true;sampleBg();fit();if(pending){const p=pending;pending=null;p()}}};i.onerror=()=>{if(!ready){started=false;pending=null;finish()}};i.src=IMG_SRC[n];IM[n]=i})}
 /* ---------- medidas del mundo ---------- */
 const R=rng(11),sprH={chick1:84,chick2:84,hen:168,school:330,coop:190,hay:46,pile:40};
 const sz=n=>{const i=IM[n],h=sprH[n];return [i.naturalWidth/i.naturalHeight*h,h]};
@@ -60,6 +60,7 @@ function arcs(x,y,t,dir,k=1){ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.
 let bgTop='#3F8DE6',bgBot='#6AA43A';function sampleBg(){try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d'),b=IM.bg;x.drawImage(b,0,0,b.naturalWidth,b.naturalHeight,0,0,8,8);const px=(i,j)=>{const d=x.getImageData(i,j,1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`};bgTop=px(4,0);bgBot=px(4,7)}catch(e){}}
 function render(t){
  if(!ready){pending=()=>render(t);return}
+ {const l=document.getElementById('cl-load');if(l)l.remove()}
  const [cx,cy,z]=camAt(t),[cx2]=camAt(t+.03),[cx0]=camAt(t-.03),vel=(cx2-cx0)/.06,b=camAt(t)[3];
  const tilt=(clamp(-vel*.0022,-6,6)+Math.sin(t*.9)*.4)*Math.PI/180,shake=b*(Math.sin(t*41)*1.4+Math.cos(t*27)*1.1)+(t>3.4&&t<4.2?Math.sin(t*90)*2:0);
  const k=DPR*cv.width/(W*DPR);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
@@ -141,7 +142,7 @@ let after=null;
 
 app.coleIntro=function(cb){load();after=cb;ov.style.display='flex';$('cl-skip').style.display='';
   const go=()=>{fit();play(finish)};
-  if(ready)go();else{pending=go;setTimeout(()=>{if(!ready){pending=null;finish()}},5000)}};
+  if(ready)go();else{pending=go;setTimeout(()=>{if(!ready){pending=null;finish()}},8000)}};
 
   })();
   const base = app.enterChickAdventure.bind(app);
