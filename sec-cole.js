@@ -15,7 +15,11 @@ function kf(rows,t){if(t<=rows[0][0])return rows[0].slice(1);for(let i=1;i<rows.
 const cv=$('cl-cv'),ctx=cv.getContext('2d'),W=500,H=600;
 let DPR=1;function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*DPR)||W;cv.height=Math.round(r.height*DPR)||H}
 const IM={};let loaded=0;const names=Object.keys(IMG_SRC);let ready=false,pending=null;
-let started=false;function load(){if(started)return;started=true;names.forEach(n=>{const i=new Image();i.onload=()=>{if(++loaded===names.length){ready=true;sampleBg();fit();if(pending){const p=pending;pending=null;p()}}};i.onerror=()=>{if(!ready){started=false;pending=null;finish()}};i.src=IMG_SRC[n];IM[n]=i})}
+let started=false,missing=[];function load(){if(started)return;started=true;missing=[];const msg=t=>{const l=document.getElementById('cl-load');if(l)l.textContent=t};
+ names.forEach(n=>{const base=IMG_SRC[n].replace(/\.\w+$/,''),first=IMG_SRC[n].split('.').pop(),exts=[first].concat(['png','webp','jpg','jpeg'].filter(e=>e!==first));let k=0;const i=new Image();IM[n]=i;
+  i.onload=()=>{loaded++;msg('🐥 Cargando '+loaded+'/'+names.length+'…');if(loaded===names.length){ready=true;sampleBg();fit();if(pending){const p=pending;pending=null;p()}}};
+  i.onerror=()=>{k++;if(k<exts.length){i.src=base+'.'+exts[k];return}missing.push(base);if(!ready&&missing.length===1){msg('Falta la imagen '+base+' (se salta la animación)');pending=null;setTimeout(()=>{started=false;finish()},2500)}};
+  i.src=base+'.'+exts[0]})}
 /* ---------- medidas del mundo ---------- */
 const R=rng(11),sprH={chick1:84,chick2:84,hen:168,school:330,coop:190,hay:46,pile:40};
 const sz=n=>{const i=IM[n],h=sprH[n];return [i.naturalWidth/i.naturalHeight*h,h]};
