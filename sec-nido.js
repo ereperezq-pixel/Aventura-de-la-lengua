@@ -1,4 +1,4 @@
-/* El Nido Matemático (v3.8.0): juego contra reloj de 10 niveles, dentro de Tablas (Corral Matemático).
+/* El Nido Matemático (v3.8.1): juego contra reloj de 10 niveles, dentro de Tablas (Corral Matemático).
    Cargar DESPUÉS de sec-mates.js. Imágenes: repositorio aparte (IMG_BASE); si no cargan, se prueba en la raíz de la app. */
 (function () {
   const IMG_BASE = 'https://ereperezq-pixel.github.io/Imagenes/';
@@ -133,13 +133,14 @@
   const scr = () => $('screen-nido');
   function showOnly() { document.querySelectorAll('[id^="screen-"]').forEach(e => e.classList.add('hidden')); scr().classList.remove('hidden'); document.body.classList.remove('santa-theme', 'letter-theme', 'dragon-theme'); document.body.classList.add('chick-theme'); window.scrollTo({ top: 0 }); }
   const stars = L => ((rd().stars || {})[L]) || 0;
-  const unlocked = L => L === 1 || stars(L - 1) > 0;
+  const NEED = 2; // estrellas necesarias en el nivel anterior para abrir el siguiente
+  const unlocked = L => L === 1 || stars(L - 1) >= NEED;
 
   function menu() {
     stopT(); const best = rd().best || {};
     scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="app.nidoExit()">✕</button></div>
       <h1>🥚 El Nido Matemático</h1>${im(HEN, 'nd-hen')}<p>¡Lleva los huevos al nido antes de que se acabe el tiempo!</p>
-      <div class="nd-lvs">${LV.map((l, i) => { const n = i + 1, s = stars(n), ok = unlocked(n); return `<button class="nd-lv${ok ? '' : ' lock'}" onclick="app.nidoIntro(${n})"><span class="k">${ok ? n : '🔒'}</span><span class="t">${l.n}<small>🥚 ${l.goal} huevos · ⏱ ${l.time} s${best[n] ? ' · mejor: ' + best[n] + ' s' : ''}</small></span><span class="s">${s ? '⭐'.repeat(s) + '☆'.repeat(3 - s) : '☆☆☆'}</span></button>`; }).join('')}</div></div></div>`;
+      <div class="nd-lvs">${LV.map((l, i) => { const n = i + 1, s = stars(n), ok = unlocked(n); return `<button class="nd-lv${ok ? '' : ' lock'}" onclick="app.nidoIntro(${n})"><span class="k">${ok ? n : '🔒'}</span><span class="t">${l.n}<small>${ok ? `🥚 ${l.goal} huevos · ⏱ ${l.time} s${best[n] ? ' · mejor: ' + best[n] + ' s' : ''}` : `Consigue ⭐⭐ en el nivel ${n - 1}`}</small></span><span class="s">${s ? '⭐'.repeat(s) + '☆'.repeat(3 - s) : '☆☆☆'}</span></button>`; }).join('')}</div></div></div>`;
   }
   function intro(L) {
     const l = LV[L - 1]; stopT(); S = { L, intro: 1 };
@@ -204,7 +205,7 @@
     let prize = ''; try { prize = `<div class="pz">${app.prizeBoxHtml(app.awardPrize('chicks'))}</div>`; } catch (e) {}
     sWin(); conf({ particleCount: 120, spread: 80, origin: { y: .6 } });
     over(`<h2>${s === 3 ? '¡Granjero experto!' : s === 2 ? '¡Muy bien!' : '¡Lo conseguiste!'}</h2><div class="st">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</div><div class="cks">${im(CH[0])}${im(CH[1])}${im(CH[0])}</div><p>${S.l.goal} huevos en el nido en ${sec} s</p>${prize}
-      ${S.L < LV.length ? `<button class="nd-big" onclick="app.nidoIntro(${S.L + 1})">Siguiente nivel ➡️</button>` : ''}<button class="nd-big b2" onclick="app.nidoGo(${S.L})">🔁 Otra vez</button><button class="nd-big b2" onclick="app.nidoMenu()">📋 Niveles</button>`);
+      ${S.L < LV.length && s >= NEED ? `<button class="nd-big" onclick="app.nidoIntro(${S.L + 1})">Siguiente nivel ➡️</button>` : ''}${S.L < LV.length && s < NEED && stars(S.L) < NEED ? `<p>Para abrir el nivel ${S.L + 1} necesitas ⭐⭐: ¡hazlo un poco más rápido!</p>` : ''}<button class="nd-big${S.L < LV.length && s >= NEED ? ' b2' : ''}" onclick="app.nidoGo(${S.L})">🔁 Otra vez</button><button class="nd-big b2" onclick="app.nidoMenu()">📋 Niveles</button>`);
   }
   function lose() {
     if (S.ended) return; S.ended = 1; stopT(); sLose();
