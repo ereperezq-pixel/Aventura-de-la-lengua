@@ -285,7 +285,7 @@ function empezarJefe(){
 }
 function pintaHP(){const J=S.jefe;$('hp').innerHTML='🐉 '+Array.from({length:CFG.JEFE_GOLPES},(_,i)=>`<i class="${i<J.hp?'on':''}"></i>`).join('')}
 function botonesJefe(){
-  const q=S.jefe.q;$('jefeAns').innerHTML=q.opts.map((n,i)=>`<button class="${i%2?'':'cr'}" data-i="${i}"><img src="${SRC[i%2?'huevo2':'huevo']}" alt=""><span>${n}</span></button>`).join('');
+  const q=S.jefe.q;$('jefeAns').innerHTML=q.opts.map((n,i)=>`<button class="${i%2?'':'cr'}" data-i="${i}"><img src="${url(i%2?'huevo2':'huevo')}" onerror="this.onerror=null;this.src='${nombre(i%2?'huevo2':'huevo')}'" alt=""><span>${n}</span></button>`).join('');
   $('jefeAns').classList.remove('off');
 }
 $('jefeAns').onclick=e=>{const b=e.target.closest('button');if(b)responderJefe(+b.dataset.i)};
