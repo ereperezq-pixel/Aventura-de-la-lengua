@@ -1,4 +1,4 @@
-/* El Nido Matemático (v3.8.1): juego contra reloj de 10 niveles, dentro de Tablas (Corral Matemático).
+/* El Nido Matemático (v3.9.0): hub dentro de Tablas (Corral Matemático) con 4 actividades: Contrarreloj por niveles, Practica una tabla, Reto de 60 segundos y Empareja las multiplicaciones.
    Cargar DESPUÉS de sec-mates.js. Imágenes: repositorio aparte (IMG_BASE); si no cargan, se prueba en la raíz de la app. */
 (function () {
   const IMG_BASE = 'https://ereperezq-pixel.github.io/Imagenes/';
@@ -84,6 +84,22 @@
   .nd-big{width:100%;max-width:300px;border:0;border-radius:18px;padding:13px;font-size:19px;font-weight:800;font-family:inherit;color:#fff;background:#f08a24;box-shadow:0 5px 0 #b35a0d}
   .nd-big.b2{background:#4aa3df;box-shadow:0 5px 0 #2a6f9f}.nd-big:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
   .nd-over .pz{background:rgba(255,255,255,.92);border-radius:16px;padding:6px 10px;color:#4a2c10;max-width:300px}
+  .nd-bub.big{font-size:30px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:74px}
+  .nd-lane.tall{flex:1;min-height:100px}
+  .nd-disp{margin:0 14px 6px;height:56px;flex:none;border-radius:16px;background:#fff;border:3px solid #e1a43a;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:3px;position:relative}
+  .nd-disp.shake{animation:ndshake .4s}
+  .nd-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 14px 14px;flex:none}
+  .nd-kp button{height:52px;font-size:26px;font-weight:900;border:0;border-radius:14px;background:#ffd24a;color:#6b3b0a;box-shadow:0 4px 0 #c28a12;font-family:inherit;touch-action:manipulation}
+  .nd-kp button.ok{background:#4ade80;box-shadow:0 4px 0 #16a34a;color:#fff}.nd-kp button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .nd-pg{flex:1;margin:6px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center;min-height:0}.nd-pc{display:grid;gap:8px;align-content:center}
+  .nd-pb{height:50px;border:3px solid #e1a43a;border-radius:14px;background:#fff;font-size:22px;font-weight:900;color:#4a2c10;font-family:inherit}
+  .nd-pe{position:relative;height:50px;border:0;background:none;padding:0;font-family:inherit}.nd-pe img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+  .nd-pe span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#fff;text-shadow:0 0 4px #7a4210,1px 1px 0 #7a4210,-1px -1px 0 #7a4210}.nd-pe.cream span{color:#7a4210;text-shadow:0 0 4px #fff,1px 1px 0 #fff,-1px -1px 0 #fff}
+  .nd-pb.sel{background:#fff3b0;border-color:#f08a24;transform:scale(1.05)}.nd-pe.sel img{filter:drop-shadow(0 0 8px #f08a24)}
+  .nd-pb.done{background:#dcfce7;border-color:#16a34a;opacity:.6;pointer-events:none}.nd-pe.done{opacity:.25;pointer-events:none}
+  .nd-pb.shake,.nd-pe.shake{animation:ndshake .4s}
+  .nd-chips{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.nd-chips button{border:0;border-radius:16px;padding:14px 0;font-size:24px;font-weight:900;background:#ffd24a;color:#6b3b0a;box-shadow:0 4px 0 #c28a12;font-family:inherit}.nd-chips button:active{transform:translateY(3px);box-shadow:0 1px 0 #c28a12}
+  .nd-hub{width:100%;display:flex;flex-direction:column;gap:12px}.nd-hub .nd-lv{padding:14px 14px}.nd-hub .nd-lv .k{width:46px;height:46px;font-size:26px}.nd-hub .nd-lv .t{font-size:18px}.nd-hub .nd-lv .t small{font-size:13px}
   @keyframes ndcheer{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
   @keyframes ndshake{20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
   @keyframes ndpop{from{transform:scale(0) translateY(-30px)}}@keyframes ndhop{to{transform:translateY(-14px)}}
@@ -92,8 +108,11 @@
 
   registrarSeccion({ pantallas: '<div id="screen-nido" class="hidden"></div>' });
   const tl = $('mn-tablas-list');
-  if (tl) tl.insertAdjacentHTML('beforeend', '<div class="academy-card" onclick="app.nidoOpen()"><div class="academy-icon">🥚</div><div><h3>El Nido Matemático</h3><p>Contra reloj, de fácil a difícil: ¡lleva los huevos al nido!</p></div></div>');
-  if (app.registerGame) app.registerGame({ id: 'mx-nido', col: 'chicks', name: 'El Nido Matemático', icon: '🥚', test: () => { const e = $('screen-nido'); return !!e && !e.classList.contains('hidden') && !!S && S.won; } });
+  if (tl) {
+    tl.querySelectorAll('.academy-card').forEach(c => { if (/mxGame\('(tabla|reto|pares)'\)/.test(c.getAttribute('onclick') || '')) c.remove(); });
+    tl.insertAdjacentHTML('afterbegin', '<div class="academy-card" onclick="app.nidoOpen()"><div class="academy-icon">🥚</div><div><h3>El Nido Matemático</h3><p>Contrarreloj, practica una tabla, reto de 60 s y emparejar.</p></div></div>');
+  }
+  if (app.registerGame) [['nido', 'El Nido Matemático · Contrarreloj', '🥚'], ['tabla', 'Nido · Practica una tabla', '🎯'], ['reto', 'Nido · Reto de 60 segundos', '⏱️'], ['pares', 'Nido · Empareja las multiplicaciones', '🔗']].forEach(g => app.registerGame({ id: g[0] === 'nido' ? 'mx-nido' : 'nd-' + g[0], col: 'chicks', name: g[1], icon: g[2], test: () => { const e = $('screen-nido'); return !!e && !e.classList.contains('hidden') && !!S && !!S.won && S.kind === g[0]; } }));
 
   // ---------- imágenes ----------
   const im = (name, cls, alt) => `<img ${cls ? `class="${cls}"` : ''} src="${IMG_BASE}${name}" alt="${alt || ''}" onerror="this.onerror=null;this.src='${name}'">`;
@@ -138,16 +157,16 @@
 
   function menu() {
     stopT(); const best = rd().best || {};
-    scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="app.nidoExit()">✕</button></div>
-      <h1>🥚 El Nido Matemático</h1>${im(HEN, 'nd-hen')}<p>¡Lleva los huevos al nido antes de que se acabe el tiempo!</p>
+    scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="app.nidoHub()">✕</button></div>
+      <h1>⏱️ Contrarreloj</h1>${im(HEN, 'nd-hen')}<p>¡Lleva los huevos al nido antes de que se acabe el tiempo!</p>
       <div class="nd-lvs">${LV.map((l, i) => { const n = i + 1, s = stars(n), ok = unlocked(n); return `<button class="nd-lv${ok ? '' : ' lock'}" onclick="app.nidoIntro(${n})"><span class="k">${ok ? n : '🔒'}</span><span class="t">${l.n}<small>${ok ? `🥚 ${l.goal} huevos · ⏱ ${l.time} s${best[n] ? ' · mejor: ' + best[n] + ' s' : ''}` : `Consigue ⭐⭐ en el nivel ${n - 1}`}</small></span><span class="s">${s ? '⭐'.repeat(s) + '☆'.repeat(3 - s) : '☆☆☆'}</span></button>`; }).join('')}</div></div></div>`;
   }
   function intro(L) {
-    const l = LV[L - 1]; stopT(); S = { L, intro: 1 };
+    const l = LV[L - 1]; stopT(); S = { kind: 'nido', L, intro: 1 };
     scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-over"><div style="font-size:15px;color:#fff;font-weight:800">NIVEL ${L}</div><h2>${l.n}</h2>${im(HEN, 'nd-hen').replace('<img ', '<img style="height:120px" ')}<p>Lleva <b>${l.goal} huevos</b> al nido en <b>${l.time} segundos</b>.<br>Cada fallo te quita ${PEN} segundos.</p><button class="nd-big" onclick="app.nidoGo(${L})">¡Vamos! 🐣</button><button class="nd-big b2" onclick="app.nidoMenu()">⬅️ Niveles</button></div></div>`;
   }
   function play(L) {
-    const l = LV[L - 1]; S = { L, l, got: 0, ok: 0, el: 0, pen: 0, lock: 0, ended: 0, won: 0, tries: 0 };
+    const l = LV[L - 1]; S = { kind: 'nido', back: menu, L, l, got: 0, ok: 0, el: 0, pen: 0, lock: 0, ended: 0, won: 0, tries: 0 };
     scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div>
       <div class="nd-top"><button class="nd-x" onclick="app.nidoMenu()">✕</button><div class="nd-time" id="nd-tb"><i id="nd-ti"></i><b id="nd-ts"></b></div><div class="nd-goal" id="nd-goal"></div></div>
       <div class="nd-talk">${im(HEN, 'nd-hen').replace('<img ', '<img id="nd-hen" ')}<div class="nd-bub" id="nd-bub"></div></div>
@@ -156,7 +175,7 @@
       <div class="nd-ans" id="nd-ans"></div></div>`;
     stat(); q(); last = Date.now(); stopT(); tm = setInterval(tick, 100);
   }
-  const stat = () => { const g = $('nd-goal'); if (g) g.textContent = `🥚 ${S.got}/${S.l.goal}`; const nc = $('nd-nestc'); if (nc) nc.textContent = '🥚 ' + S.got; };
+  const stat = () => { const g = $('nd-goal'); if (g) g.textContent = S.kind === 'nido' ? `🥚 ${S.got}/${S.l.goal}` : S.kind === 'tabla' ? `🥚 ${S.got}/${S.total}` : S.kind === 'pares' ? `🥚 ${S.got}/${S.total}` : `🥚 ${S.got}`; const nc = $('nd-nestc'); if (nc) nc.textContent = '🥚 ' + S.got; };
   const left = () => S.l.time - S.el - S.pen;
   function tick() {
     if (!S || S.ended) return stopT(); if (!scr() || scr().classList.contains('hidden')) return stopT();
@@ -165,7 +184,7 @@
     if (ti) ti.style.width = (lf / S.l.time * 100) + '%'; if (ts) ts.textContent = Math.ceil(lf) + ' s';
     if (tb) tb.classList.toggle('low', lf <= 10);
     if (lf <= 10 && lf > 0) { const c = Math.ceil(lf); if (c !== S.tk) { S.tk = c; sTick(); } }
-    if (lf <= 0) lose();
+    if (lf <= 0) (S.timeUp || lose)();
   }
   function say(h) { const b = $('nd-bub'); if (b) b.innerHTML = h; }
   function q() {
@@ -187,8 +206,8 @@
   }
   function hen() { const h = $('nd-hen'); if (!h) return; h.classList.remove('cheer'); void h.offsetWidth; h.classList.add('cheer'); }
   const SPOT = [[.22, .44], [.5, .4], [.76, .46], [.36, .2], [.64, .2], [.5, .62], [.2, .7], [.8, .7], [.5, .05], [.3, .45], [.4, .55], [.6, .55]];
-  function run(done) {
-    const lane = $('nd-lane'), nest = $('nd-nest'); if (!lane || !nest) return; const W = lane.clientWidth, tx = W - nest.offsetWidth - 6, idx = S.got - 1, my = S;
+  function run(done, idxIn) {
+    const lane = $('nd-lane'), nest = $('nd-nest'); if (!lane || !nest) return; const W = lane.clientWidth, tx = W - nest.offsetWidth - 6, idx = idxIn !== undefined ? idxIn : S.got - 1, my = S;
     const ck = document.createElement('div'); ck.className = 'nd-ck'; ck.innerHTML = `<div class="in">${im(pick(CH), 'c')}${im(EGG, 'ce')}</div>`; lane.appendChild(ck);
     const inn = ck.firstChild; inn.animate([{ transform: 'translateY(0) rotate(-5deg)' }, { transform: 'translateY(-14px) rotate(5deg)' }, { transform: 'translateY(0) rotate(-5deg)' }], { duration: 260, iterations: Infinity });
     const go = ck.animate([{ transform: 'translateX(-70px)' }, { transform: `translateX(${tx}px)` }], { duration: 1000, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'forwards' });
@@ -211,9 +230,117 @@
     if (S.ended) return; S.ended = 1; stopT(); sLose();
     over(`<h2>⏰ ¡Se acabó el tiempo!</h2><p>Llevaste ${S.got} de ${S.l.goal} huevos al nido.</p><p>¡Casi! Inténtalo otra vez, ¡tú puedes!</p><button class="nd-big" onclick="app.nidoGo(${S.L})">🔁 Otra vez</button><button class="nd-big b2" onclick="app.nidoMenu()">📋 Niveles</button>`);
   }
+
+  // =====================================================================
+  // HUB y juegos "Nido" con teclado: Practica una tabla, Reto de 60 s, Empareja
+  // =====================================================================
+  const frame = inner => { scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div>${inner}</div>`; };
+  const laneHtml = '<div class="nd-lane tall" id="nd-lane"><div class="nd-nest" id="nd-nest">' + im(NEST, 'n') + '</div><div class="nd-nestc" id="nd-nestc">🥚 0</div></div>';
+  const henTalk = big => `<div class="nd-talk">${im(HEN, 'nd-hen').replace('<img ', '<img id="nd-hen" ')}<div class="nd-bub${big ? ' big' : ''}" id="nd-bub"></div></div>`;
+  const keypad = '<div class="nd-disp" id="nd-disp">&nbsp;</div><div class="nd-kp">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="app.nidoKey('${n}')">${n}</button>`).join('') + '<button onclick="app.nidoKey(\'b\')">⌫</button><button onclick="app.nidoKey(\'0\')">0</button><button class="ok" onclick="app.nidoKey(\'ok\')">✔</button></div>';
+  const disp = () => { const d = $('nd-disp'); if (d) d.innerHTML = S.buf || '&nbsp;'; };
+  const mult = (a, b) => ({ q: `<b>${a} × ${b}</b>&nbsp;= ?`, a: a * b });
+  const BEST = 'owl_academy_reto60_v1';
+  const rdB = () => { try { return JSON.parse(localStorage.getItem(BEST) || '{}') || {}; } catch (e) { return {}; } };
+  const wrB = o => { try { localStorage.setItem(BEST, JSON.stringify(o)); } catch (e) {} };
+  const RT = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [1, 10]];
+  const RTXT = ['Tablas del 1 y 2', 'Tablas del 3 y 4', 'Tablas del 5 y 6', 'Tablas del 7 y 8', 'Tablas del 9 y 10', 'Todas las tablas', 'De 11 a 20 × 2', 'De 11 a 30 × 3 o 4', 'De 11 a 50 × 5 a 7', 'De 11 a 99 × 2 a 9'];
+  const GOAL = [12, 12, 12, 10, 10, 10, 8, 7, 6, 5];
+  function levelQ(L) {
+    if (L <= 6) { const t = RT[L - 1], a = rnd(t[0], t[1]), b = rnd(1, 10); return Math.random() < .5 ? mult(a, b) : mult(b, a); }
+    const R = { 7: [11, 20, 2, 2], 8: [11, 30, 3, 4], 9: [11, 50, 5, 7], 10: [11, 99, 2, 9] }[L]; return mult(rnd(R[0], R[1]), rnd(R[2], R[3]));
+  }
+  function hub() {
+    stopT(); S = null;
+    scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="app.nidoExit()">✕</button></div>
+      <h1>🥚 El Nido Matemático</h1>${im(HEN, 'nd-hen')}<p>¡Elige cómo quieres llevar los huevos al nido!</p>
+      <div class="nd-hub">
+       <button class="nd-lv" onclick="app.nidoMenu()"><span class="k">⏱️</span><span class="t">Contrarreloj por niveles<small>10 niveles de fácil a difícil</small></span></button>
+       <button class="nd-lv" onclick="app.nidoTablaMenu()"><span class="k">🎯</span><span class="t">Practica una tabla<small>Elige la tabla del 1 al 12</small></span></button>
+       <button class="nd-lv" onclick="app.nidoRetoMenu()"><span class="k">⚡</span><span class="t">Reto de 60 segundos<small>¡Cuántos huevos llevas en un minuto!</small></span></button>
+       <button class="nd-lv" onclick="app.nidoParesMenu()"><span class="k">🔗</span><span class="t">Empareja las multiplicaciones<small>Une cada operación con su resultado</small></span></button>
+      </div></div></div>`;
+  }
+  const sub = (t, p, body, back) => { scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="${back}">✕</button></div><h1>${t}</h1>${im(HEN, 'nd-hen')}<p>${p}</p>${body}</div></div>`; };
+  function tablaMenu() { stopT(); sub('🎯 Practica una tabla', '¿Qué tabla quieres practicar?', '<div class="nd-chips">' + Array.from({ length: 12 }, (_, i) => `<button onclick="app.nidoTabla(${i + 1})">${i + 1}</button>`).join('') + '</div>', 'app.nidoHub()'); }
+  function retoMenu() {
+    stopT(); const b = rdB();
+    sub('⚡ Reto de 60 segundos', 'Cuantos más huevos lleves en un minuto, ¡mejor!', '<div class="nd-lvs">' + RTXT.map((t, i) => `<button class="nd-lv" onclick="app.nidoReto(${i + 1})"><span class="k">${i + 1}</span><span class="t">${t}<small>Meta: ${GOAL[i]} huevos${b[i + 1] ? ' · 🏅 récord: ' + b[i + 1] : ''}</small></span></button>`).join('') + '</div>', 'app.nidoHub()');
+  }
+  function paresMenu() { stopT(); sub('🔗 Empareja', 'Une cada multiplicación con su resultado.', '<div class="nd-lvs"><button class="nd-lv" onclick="app.nidoPares(1)"><span class="k">⭐</span><span class="t">Tablas del 1 al 5</span></button><button class="nd-lv" onclick="app.nidoPares(2)"><span class="k">⭐</span><span class="t">Tablas del 6 al 10</span></button><button class="nd-lv" onclick="app.nidoPares(3)"><span class="k">⭐</span><span class="t">Todas mezcladas</span></button></div>', 'app.nidoHub()'); }
+
+  // fin de partida genérico
+  function endOv(o) {
+    S.ended = 1; stopT(); S.won = o.pass ? 1 : 0;
+    let prize = ''; if (o.pass) { try { prize = `<div class="pz">${app.prizeBoxHtml(app.awardPrize('chicks'))}</div>`; } catch (e) {} sWin(); conf({ particleCount: 120, spread: 80, origin: { y: .6 } }); } else sLose();
+    over(`<h2>${o.title}</h2>${o.pass ? `<div class="cks">${im(CH[0])}${im(CH[1])}${im(CH[0])}</div>` : ''}<p>${o.line}</p>${prize}<button class="nd-big" onclick="${o.again}">🔁 Otra vez</button><button class="nd-big b2" onclick="${o.menu}">📋 Menú</button>`);
+  }
+  // --- juegos con teclado ---
+  function typedFrame(mid, goal) {
+    frame(`<div class="nd-top"><button class="nd-x" onclick="app.nidoBack()">✕</button>${mid}<div class="nd-goal" id="nd-goal">${goal}</div></div>${henTalk(1)}${laneHtml}${keypad}`);
+  }
+  const nextQ = () => { if (!S || S.ended) return; S.cur = S.gen(); S.buf = ''; S.lock = 0; say(S.cur.q); disp(); };
+  function submit() {
+    if (!S || S.ended || S.lock || !S.buf) return;
+    const ok = Number(S.buf) === S.cur.a;
+    if (ok) {
+      S.lock = 1; S.got++; S.ok++; app.awardSharedReward(1); sOk(); hen(); stat(); run(null, S.got - 1);
+      if (S.kind === 'tabla') { S.i++; if (S.i >= S.total) return setTimeout(tablaEnd, 1100); const g = $('nd-ti'); if (g) g.style.width = (S.i / S.total * 100) + '%'; const t = $('nd-ts'); if (t) t.textContent = (S.i + 1) + '/' + S.total; }
+      setTimeout(nextQ, S.kind === 'reto' ? 250 : 500);
+    } else {
+      sNo(); S.lock = 1; const d = $('nd-disp'); if (d) { d.classList.add('shake'); setTimeout(() => d.classList.remove('shake'), 450); }
+      if (S.kind === 'tabla') { S.i++; say(`Era <b>${S.cur.a}</b> 😅`); const g = $('nd-ti'); if (g) g.style.width = (S.i / S.total * 100) + '%'; if (S.i >= S.total) return setTimeout(tablaEnd, 1500); const t = $('nd-ts'); if (t) t.textContent = (S.i + 1) + '/' + S.total; setTimeout(nextQ, 1500); }
+      else { say(`Era <b>${S.cur.a}</b> 😅`); setTimeout(nextQ, 450); }
+    }
+  }
+  function tabla(n) {
+    stopT(); const list = shuf(Array.from({ length: 10 }, (_, i) => i + 1)); let k = 0;
+    S = { kind: 'tabla', back: tablaMenu, got: 0, ok: 0, i: 0, total: 10, n, l: { time: 9999 }, el: 0, pen: 0 };
+    S.gen = () => { const b = list[k++ % 10]; return Math.random() < .5 ? mult(n, b) : mult(b, n); };
+    typedFrame('<div class="nd-time"><i id="nd-ti" style="width:0"></i><b id="nd-ts">1/10</b></div>', '🥚 0/10'); S.goalTxt = 1; nextQ();
+  }
+  function tablaEnd() { if (!S) return; const pass = S.ok >= 8; endOv({ pass, title: pass ? '¡Tabla del ' + S.n + ' dominada!' : '¡Buen intento!', line: `Has llevado ${S.ok} de ${S.total} huevos al nido`, again: `app.nidoTabla(${S.n})`, menu: 'app.nidoTablaMenu()' }); }
+  function reto(L) {
+    stopT(); S = { kind: 'reto', back: retoMenu, L, got: 0, ok: 0, el: 0, pen: 0, l: { time: 60 }, gen: () => levelQ(L) };
+    S.timeUp = () => { if (S.ended) return; const b = rdB(), rec = !b[L] || S.ok > b[L]; if (rec && S.ok > 0) { b[L] = S.ok; wrB(b); } const pass = S.ok >= GOAL[L - 1]; endOv({ pass, title: pass ? '¡Meta superada!' : '⏰ ¡Se acabó el tiempo!', line: `Llevaste ${S.ok} huevos · Meta: ${GOAL[L - 1]}${rec && S.ok > 0 ? ' · ¡Nuevo récord! 🏅' : ''}`, again: `app.nidoReto(${L})`, menu: 'app.nidoRetoMenu()' }); };
+    typedFrame('<div class="nd-time" id="nd-tb"><i id="nd-ti"></i><b id="nd-ts">60 s</b></div>', '🥚 0'); nextQ(); last = Date.now(); tm = setInterval(tick, 100);
+  }
+  // --- emparejar ---
+  function pares(L) {
+    stopT(); const A = L === 1 ? [1, 5] : L === 2 ? [6, 10] : [2, 10], seen = {}, ps = [], N = window.innerHeight < 740 ? 6 : 8;
+    for (let g = 0; g < 400 && ps.length < N; g++) { const a = rnd(A[0], A[1]), b = rnd(2, 10), p = a * b; if (!seen[p]) { seen[p] = 1; ps.push({ i: ps.length, a: `${a} × ${b}`, b: String(p), cr: Math.random() < .5 }); } }
+    S = { kind: 'pares', back: paresMenu, pr: ps, l: shuf(ps.map(p => p.i)), r: shuf(ps.map(p => p.i)), sel: null, done: {}, err: 0, got: 0, ok: 0, total: ps.length, et: false, el: 0, pen: 0, l0: { time: 9999 } };
+    frame(`<div class="nd-top"><button class="nd-x" onclick="app.nidoBack()">✕</button><div class="nd-time"><i id="nd-ti" style="width:0"></i><b id="nd-ts">Une las parejas</b></div><div class="nd-goal" id="nd-goal">🥚 0/${ps.length}</div></div>${henTalk(0)}<div class="nd-pg" id="nd-pg"></div><div class="nd-lane" id="nd-lane"><div class="nd-nest" id="nd-nest">${im(NEST, 'n')}</div><div class="nd-nestc" id="nd-nestc">🥚 0</div></div>`);
+    say('Une cada multiplicación con su resultado 🥚'); pairsUI();
+  }
+  function pairsUI() {
+    const L = S.l.map(i => `<button class="nd-pb${S.done[i] ? ' done' : ''}${S.sel && S.sel.s === 'a' && S.sel.i === i ? ' sel' : ''}" onclick="app.nidoPair('a',${i},this)">${S.pr[i].a}</button>`).join('');
+    const Rr = S.r.map(i => `<button class="nd-pe${S.pr[i].cr ? ' cream' : ''}${S.done[i] ? ' done' : ''}${S.sel && S.sel.s === 'b' && S.sel.i === i ? ' sel' : ''}" onclick="app.nidoPair('b',${i},this)">${im(S.pr[i].cr ? EGG : EGG2)}<span>${S.pr[i].b}</span></button>`).join('');
+    const g = $('nd-pg'); if (g) g.innerHTML = `<div class="nd-pc">${L}</div><div class="nd-pc">${Rr}</div>`;
+  }
+  function pair(s, i, el) {
+    if (!S || S.kind !== 'pares' || S.ended) return;
+    if (!S.sel || S.sel.s === s) { S.sel = { s, i }; return pairsUI(); }
+    const ok = S.sel.i === i; S.sel = null;
+    if (ok) {
+      S.done[i] = 1; S.got++; if (!S.et) { S.ok++; app.awardSharedReward(1); } S.et = false; sOk(); hen(); pairsUI(); run(null, S.got - 1); stat();
+      const t = $('nd-ti'); if (t) t.style.width = (S.got / S.total * 100) + '%'; say(pick(['¡Muy bien! 🎉', '¡Pareja! ⭐', '¡Eso es! 👏']));
+      if (S.got >= S.total) setTimeout(() => { const sc = Math.max(0, S.total - S.err), pass = sc / S.total >= .8; endOv({ pass, title: pass ? '¡Todas emparejadas!' : '¡Buen intento!', line: `Errores: ${S.err} · ${S.ok} a la primera`, again: `app.nidoPares(${S.lv || 1})`, menu: 'app.nidoParesMenu()' }); }, 1100);
+    } else { S.err++; S.et = true; sNo(); say('¡Casi! Prueba otra vez 🤔'); pairsUI(); document.querySelectorAll('.nd-pb:not(.done),.nd-pe:not(.done)').forEach(b => b.classList.add('shake')); }
+  }
+  document.addEventListener('keydown', e => {
+    if (!S || S.ended || !scr() || scr().classList.contains('hidden') || !(S.kind === 'tabla' || S.kind === 'reto')) return;
+    if (/^[0-9]$/.test(e.key)) app.nidoKey(e.key); else if (e.key === 'Backspace') app.nidoKey('b'); else if (e.key === 'Enter') app.nidoKey('ok');
+  });
   Object.assign(app, {
-    nidoOpen() { showOnly(); menu(); },
+    nidoOpen() { showOnly(); hub(); },
+    nidoHub() { hub(); },
     nidoMenu() { menu(); },
+    nidoTablaMenu() { tablaMenu(); }, nidoRetoMenu() { retoMenu(); }, nidoParesMenu() { paresMenu(); },
+    nidoTabla(n) { tabla(n); }, nidoReto(L) { reto(L); }, nidoPares(L) { pares(L); if (S) S.lv = L; },
+    nidoKey(k) { if (!S || S.ended || S.lock || !(S.kind === 'tabla' || S.kind === 'reto')) return; if (k === 'ok') return submit(); if (k === 'b') S.buf = S.buf.slice(0, -1); else if (S.buf.length < 5) S.buf += k; disp(); },
+    nidoPair(s, i, el) { pair(s, i, el); },
+    nidoBack() { const b = S && S.back; stopT(); if (S) S.ended = 1; if (b) b(); else hub(); },
     nidoIntro(L) { if (unlocked(L)) intro(L); },
     nidoGo(L) { play(L); },
     nidoExit() { stopT(); S = null; app.openDoor('tablas'); }
