@@ -1,4 +1,4 @@
-/* El Nido Matemático (v3.12.1): hub dentro de Tablas (Corral Matemático) con 4 actividades: Contrarreloj por niveles, Practica una tabla, Reto de 60 segundos y Empareja las multiplicaciones.
+/* El Nido Matemático (v3.12.2): hub dentro de Tablas (Corral Matemático) con 4 actividades: Contrarreloj por niveles, Practica una tabla, Reto de 60 segundos y Empareja las multiplicaciones.
    Cargar DESPUÉS de sec-mates.js. Imágenes: repositorio aparte (IMG_BASE); si no cargan, se prueba en la raíz de la app. */
 (function () {
   const IMG_BASE = 'https://ereperezq-pixel.github.io/Imagenes/';
@@ -99,7 +99,7 @@
   .nd-pb.done{background:#dcfce7;border-color:#16a34a;opacity:.6;pointer-events:none}.nd-pe.done{opacity:.25;pointer-events:none}
   .nd-pb.shake,.nd-pe.shake{animation:ndshake .4s}
   .nd-chips{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.nd-chips button{border:0;border-radius:16px;padding:14px 0;font-size:24px;font-weight:900;background:#ffd24a;color:#6b3b0a;box-shadow:0 4px 0 #c28a12;font-family:inherit}.nd-chips button:active{transform:translateY(3px);box-shadow:0 1px 0 #c28a12}
-  @media (max-height:700px){#screen-nido .nd-hubapp{max-width:920px}.nd-hubapp .nd-hen{display:none}.nd-hubapp .nd-menu{padding-top:6px;gap:4px}.nd-hubapp .nd-menu h1{font-size:24px}.nd-hubapp .nd-hub{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nd-hubapp .nd-hub .nd-lv{padding:8px 12px}.nd-hubapp .nd-hub .nd-lv .k{width:38px;height:38px;font-size:22px}.nd-hubapp .nd-hub .nd-lv .t{font-size:16px}.nd-hubapp .nd-hub .nd-lv .t small{font-size:12px}}
+  @media (orientation:landscape),(max-height:700px){#screen-nido .nd-hubapp{max-width:920px}.nd-hubapp .nd-hen{display:none}.nd-hubapp .nd-menu{padding-top:6px;gap:4px}.nd-hubapp .nd-menu h1{font-size:24px}.nd-hubapp .nd-hub{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nd-hubapp .nd-hub .nd-lv{padding:8px 12px}.nd-hubapp .nd-hub .nd-lv .k{width:38px;height:38px;font-size:22px}.nd-hubapp .nd-hub .nd-lv .t{font-size:16px}.nd-hubapp .nd-hub .nd-lv .t small{font-size:12px}}
   .nd-hub{width:100%;display:flex;flex-direction:column;gap:12px}.nd-hub .nd-lv{padding:14px 14px}.nd-hub .nd-lv .k{width:46px;height:46px;font-size:26px}.nd-hub .nd-lv .t{font-size:18px}.nd-hub .nd-lv .t small{font-size:13px}
   @keyframes ndcheer{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
   @keyframes ndshake{20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
