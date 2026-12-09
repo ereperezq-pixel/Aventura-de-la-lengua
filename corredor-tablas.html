@@ -73,7 +73,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
    <div class="mini"><button data-p="all">Todas</button><button data-p="easy">Fáciles 2·5·10</button><button data-p="hard">Difíciles 6·7·8·9</button><button data-p="none">Borrar</button></div></div>
   <div class="card"><h3>Velocidad</h3><div class="seg" id="seg"><button data-v="0">🐢 Tranquilo</button><button data-v="1" class="on">🏃 Normal</button><button data-v="2">🚀 Rápido</button></div></div>
   <button class="big" id="bPlay">▶ ¡A correr!</button><button class="big b2" id="bRep1" style="display:none"></button><button class="big b2" id="bSalir1" style="padding:9px">🏠 Salir</button>
-  <p id="rec"></p><p style="font-size:13px">Flechas / A D: carril · ↑ W: saltar o subir · ↓ S: agacharse o bajar · en el móvil: desliza o toca un carril</p>
+  <p id="rec"></p><p style="font-size:13px">Flechas / A D: carril · ↑ W: saltar o subir · ↓ S: agacharse o bajar · en el móvil: desliza o toca un carril · con ratón o mando: mueve el cursor a izquierda/derecha para cambiar de carril; clic arriba = subir, clic abajo = bajar</p>
  </div>
  <!-- ===== Intro de nivel ===== -->
  <div class="ov" id="ovLevel"><h2 id="lvT"></h2><img id="lvImg" alt="" style="height:130px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))"><p id="lvP" style="max-width:340px;font-size:18px"></p><button class="big" id="bLvGo">¡Vamos! 🏃</button></div>
@@ -653,11 +653,15 @@ let down=null;
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:Date.now()}});
 cv.addEventListener('pointerup',e=>{
   if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
-  if(Math.abs(dx)<18&&Math.abs(dy)<18){const r=cv.getBoundingClientRect();irCarril(Math.floor((e.clientX-r.left)/r.width*3))}   // toque = carril
+  if(Math.abs(dx)<18&&Math.abs(dy)<18){const r=cv.getBoundingClientRect();
+    if(e.pointerType==='mouse')(e.clientY-r.top<r.height*.55?saltar:agachar)();      // ratón / cursor del mando: clic arriba = subir, abajo = bajar
+    else irCarril(Math.floor((e.clientX-r.left)/r.width*3))}                         // toque = carril
   else if(Math.abs(dx)>Math.abs(dy))irCarril(S.lane+(dx>0?1:-1));
   else dy<0?saltar():agachar();
   down=null;
 });
+// ratón / cursor del mando (Silk en Fire TV): el carril sigue al cursor
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!S||S.estado==='jefe')return;const r=cv.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right)return;irCarril(Math.floor((e.clientX-r.left)/r.width*3))});
 function pausar(){
   if(!S)return;
   if(S.estado==='pausa'){S.estado=S.prev;$('ovPause').classList.remove('on')}
