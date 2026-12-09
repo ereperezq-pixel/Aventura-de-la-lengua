@@ -1,4 +1,4 @@
-/* El Nido Matemático (v3.10.0): hub dentro de Tablas (Corral Matemático) con 4 actividades: Contrarreloj por niveles, Practica una tabla, Reto de 60 segundos y Empareja las multiplicaciones.
+/* El Nido Matemático (v3.12.0): hub dentro de Tablas (Corral Matemático) con 4 actividades: Contrarreloj por niveles, Practica una tabla, Reto de 60 segundos y Empareja las multiplicaciones.
    Cargar DESPUÉS de sec-mates.js. Imágenes: repositorio aparte (IMG_BASE); si no cargan, se prueba en la raíz de la app. */
 (function () {
   const IMG_BASE = 'https://ereperezq-pixel.github.io/Imagenes/';
@@ -259,7 +259,7 @@
        <button class="nd-lv" onclick="app.nidoTablaMenu()"><span class="k">🎯</span><span class="t">Practica una tabla<small>Elige la tabla del 1 al 12</small></span></button>
        <button class="nd-lv" onclick="app.nidoRetoMenu()"><span class="k">⚡</span><span class="t">Reto de 60 segundos<small>¡Cuántos huevos llevas en un minuto!</small></span></button>
        <button class="nd-lv" onclick="app.nidoParesMenu()"><span class="k">🔗</span><span class="t">Empareja las multiplicaciones<small>Une cada operación con su resultado</small></span></button>
-       ${app.runnerOpen ? '<button class="nd-lv" onclick="app.runnerOpen()"><span class="k">🏃</span><span class="t">Corredor de las Tablas<small>Esquiva obstáculos y vence al dragón</small></span></button>' : ''}
+       ${app.runnerOpen ? '<button class="nd-lv" onclick="app.runnerOpen()"><span class="k">🏃</span><span class="t">Corredor de las Tablas<small>Por carretera o volando, y vence al dragón</small></span></button>' : ''}
       </div></div></div>`;
   }
   const sub = (t, p, body, back) => { scr().innerHTML = `<div class="nd-app"><div class="nd-sun"></div><div class="nd-menu"><div style="width:100%;display:flex"><button class="nd-x" onclick="${back}">✕</button></div><h1>${t}</h1>${im(HEN, 'nd-hen')}<p>${p}</p>${body}</div></div>`; };
