@@ -1,4 +1,4 @@
-/* Corredor de las Tablas (v3.12.4): juego en iframe (corredor-tablas.html). Cargar DESPUÉS de sec-nido.js. */
+/* Corredor de las Tablas (v3.13.0): juego en iframe (corredor-tablas.html). Cargar DESPUÉS de sec-nido.js. */
 (function () {
   const $ = id => document.getElementById(id);
   registrarSeccion({ pantallas: '<div id="screen-rn" class="hidden" style="position:fixed;inset:0;z-index:50;background:#000"></div>' });
@@ -33,6 +33,6 @@
     };
     const mover = d => scroller().scrollBy({ top: d * innerHeight * 0.7, behavior: 'smooth' });
     box.children[0].onclick = () => mover(-1); box.children[1].onclick = () => mover(1);
-    setInterval(() => box.classList.toggle('on', !app._rnActivo), 400);   // se esconden mientras se juega al Corredor
+    setInterval(() => box.classList.toggle('on', !(app._rnActivo || app._slActivo)), 400);   // se esconden mientras se juega al Corredor
   })();
 })();

@@ -128,6 +128,8 @@ sec-lengua.js + dat-lengua.js (v3.4.0): juegos de Lengua añadidos a screen-leng
 [3.8.1] sec-nido.js: para abrir el nivel siguiente hacen falta NEED=2 estrellas en el anterior (antes bastaba con superarlo). Estrellas: 3 si sobra ≥50% del tiempo, 2 si ≥25%, 1 si menos.
 [3.9.0] sec-nido.js: El Nido Matemático pasa a ser un hub dentro de Tablas con 4 actividades: Contrarreloj por niveles (antes), Practica una tabla, Reto de 60 segundos (10 niveles, récords en la misma clave owl_academy_reto60_v1) y Empareja las multiplicaciones, todas con la estética del nido (gallina, pollitos, huevos, teclado numérico). Quita de Tablas las 3 tarjetas antiguas de sec-mates.js (se siguen cargando pero ya no se ven). Diplomas: ids nuevos mx-nido, nd-tabla, nd-reto, nd-pares (los antiguos mx-tabla/mx-reto/mx-pares ya no reciben premios nuevos). Para ajustar: tabla LV (contrarreloj), GOAL y RTXT (reto 60 s).
 
+3.13.0: Salta y Escribe (Isla de las Palabras): plataformas de ortografía b/v, g/j, h, mezcla; 5 niveles con dragón; repaso de fallos (localStorage salta_escribe_fallos_v1). sec-salta.js + salta-escribe.html; tarjeta insertada en #screen-lengua; usa solo imágenes ya subidas (pol-*, ob-*, dn-*, huevos). Registra diploma sl-salta.
+3.12.5: Corredor: botones grandes laterales (◀ ▲ ▼ ▶) en pantallas apaisadas grandes, para el cursor del mando (Silk no envía el cursor al juego al pasar, solo al pulsar).
 3.12.4: botones ▲▼ de scroll (sec-runner.js) en pantallas apaisadas grandes, para el cursor del mando.
 3.12.3: Corredor con cursor (Silk/Fire TV): el carril sigue al cursor; clic en mitad superior = saltar/subir, inferior = agacharse/bajar.
 3.12.2: el menú compacto del Nido se activa en cualquier pantalla apaisada (tele con pantalla alta en píxeles).
