@@ -81,7 +81,7 @@ let AC=null;function tono(f,d,t,v,f2){try{AC=AC||new(window.AudioContext||window
 const SND={salto:()=>tono(300,.18,'square',.07,620),ok:()=>{tono(660,.12,'triangle',.14);setTimeout(()=>tono(990,.2,'triangle',.14),110)},mal:()=>tono(220,.35,'sawtooth',.12,110),star:()=>tono(1200,.1,'triangle',.08),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tono(f,.25,'triangle',.14),i*140))};
 /* ====== lienzo ====== */
 const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,sc,VW,VH,GY,PX;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;sc=Math.min(H/400,W/480);VW=W/sc;VH=H/sc;GY=VH*(VW>VH?.82:.74);PX=VW*.24}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';sc=Math.min(H/400,W/480);VW=W/sc;VH=H/sc;GY=VH*(VW>VH?.82:.74);PX=VW*.24}
 addEventListener('resize',resize);resize();
 /* ====== estado ====== */
 let tema='bv',G=null;
