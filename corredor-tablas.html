@@ -22,6 +22,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #msg.on{opacity:1}#msg.ok{border-color:#16a34a;color:#15803d}
 .ov{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;background:rgba(30,60,25,.72);text-align:center;overflow:auto}
 .ov.on{display:flex}
+@media (max-height:760px){.ov>*{zoom:.92}}@media (max-height:640px){.ov>*{zoom:.78}}@media (max-height:560px){.ov>*{zoom:.68}}@media (max-height:480px){.ov>*{zoom:.58}}   /* pantallas bajas (tele): todo cabe sin hacer scroll */
 .ov h1,.ov h2{margin:0;color:#fff;text-shadow:0 3px 0 #b5651d,0 6px 12px rgba(0,0,0,.3);line-height:1.05}
 .ov h1{font-size:34px}.ov h2{font-size:30px}.ov p{margin:0;color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .card{background:rgba(255,248,225,.96);border-radius:20px;padding:12px;width:100%;max-width:400px;box-shadow:0 6px 0 rgba(120,80,20,.35);text-align:left}
