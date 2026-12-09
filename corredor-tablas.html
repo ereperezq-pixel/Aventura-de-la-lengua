@@ -70,7 +70,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div class="card"><h3>2 · ¿Qué tablas practicas?</h3><div class="chips" id="chips"></div>
    <div class="mini"><button data-p="all">Todas</button><button data-p="easy">Fáciles 2·5·10</button><button data-p="hard">Difíciles 6·7·8·9</button><button data-p="none">Borrar</button></div></div>
   <div class="card"><h3>3 · Velocidad</h3><div class="seg" id="seg"><button data-v="0">🐢 Tranquilo</button><button data-v="1" class="on">🏃 Normal</button><button data-v="2">🚀 Rápido</button></div></div>
-  <button class="big" id="bPlay">▶ ¡A correr!</button><button class="big b2" id="bSalir1" style="padding:9px">🏠 Salir</button>
+  <button class="big" id="bPlay">▶ ¡A correr!</button><button class="big b2" id="bRep1" style="display:none"></button><button class="big b2" id="bSalir1" style="padding:9px">🏠 Salir</button>
   <p id="rec"></p><p style="font-size:13px">Flechas / A D: carril · ↑ W: saltar · ↓ S: agacharse · en el móvil: desliza o toca un carril</p>
  </div>
  <!-- ===== Intro de nivel ===== -->
@@ -83,7 +83,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  <div class="ov" id="ovEnd"><h2 id="endT"></h2><p id="endP"></p>
   <div class="stats"><div><b id="eS">0</b><small>Puntos</small></div><div><b id="eK">0</b><small>Mejor racha</small></div><div><b id="eP">0%</b><small>Aciertos</small></div></div>
   <div id="prize"></div><div class="fails" id="eF"></div>
-  <button class="big" id="bAgain">🔁 Jugar otra vez</button><button class="big b2" id="bAjustes2">⚙️ Cambiar tablas/ajustes</button><button class="big b2" id="bSalir3">🏠 Salir</button></div>
+  <button class="big" id="bAgain">🔁 Jugar otra vez</button><button class="big b2" id="bRep2" style="display:none"></button><button class="big b2" id="bAjustes2">⚙️ Cambiar tablas/ajustes</button><button class="big b2" id="bSalir3">🏠 Salir</button></div>
 </div>
 <script>
 /* =====================================================================
@@ -144,10 +144,17 @@ const SND={
 
 /* ---------- 4) PREGUNTAS ---------- */
 let cfg={mascota:'pollito',tablas:[2,3,4,5],vel:1};
+const FK='corredor_tablas_fallos_v1';          // operaciones falladas, guardadas entre partidas
+const leerF=()=>{try{return JSON.parse(localStorage.getItem(FK)||'{}')||{}}catch(e){return{}}};
+const guardarF=o=>{try{localStorage.setItem(FK,JSON.stringify(o))}catch(e){}};
+function anotaFallo(q){const o=leerF(),k=q.t+'×'+q.b;o[k]=(o[k]||0)+1;guardarF(o)}
+function marcaAcierto(q){if(S&&S.repaso)S.repOk[q.t+'×'+q.b]=1}
+const REP_MAX=8;      // operaciones por repaso
 let fallosPool=[];   // operaciones falladas pendientes de repetir
 function nuevaPregunta(){
   let t,b;
-  if(fallosPool.length&&Math.random()<CFG.REPETIR_FALLOS){({t,b}=fallosPool.shift())}
+  if(S&&S.repaso){const it=S.rep[S.repI++%S.rep.length];t=it.t;b=it.b}
+  else if(fallosPool.length&&Math.random()<CFG.REPETIR_FALLOS){({t,b}=fallosPool.shift())}
   else{t=pick(cfg.tablas);b=rnd(1,10)}
   const ans=t*b;
   // distractores plausibles de la misma tabla (resultado vecino) para que no se adivine por descarte
@@ -181,7 +188,7 @@ function nueva(){
 // Empieza (o reinicia) la carrera del nivel actual
 function iniciarNivel(){
   Object.assign(S,{estado:'listo',D:0,v:0,px:1,lane:1,salto:-1,desl:-1,objs:[],genZ:36,generadas:0,resp:0,aciertos:0,cuenta:3.2,fin:0,enJefe:0,jefe:null,
-    puertasN:CFG.PUERTAS(S.nivel),vidasIni:S.vidas,imune:0});
+    puertasN:S.repaso?Math.max(6,S.rep.length):CFG.PUERTAS(S.nivel),vidasIni:S.vidas,imune:0});
   generar();$('hud').style.visibility='visible';$('hp').style.display='none';$('jefeAns').style.display='none';$('q').dataset.t='';
   document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));actualizarHUD();
 }
@@ -190,8 +197,26 @@ function mostrarIntro(){
   const L=S.nivel;S.estado='intro';$('hud').style.visibility='visible';
   $('lvT').textContent=`Nivel ${L} de ${CFG.NIVELES}`;$('lvImg').src=url('jf-'+jefeSkin(L)+'-idle');$('lvImg').onerror=function(){this.onerror=null;this.src=nombre('jf-'+jefeSkin(L)+'-idle')};
   $('lvP').innerHTML=`Cruza <b>${CFG.PUERTAS(L)}</b> carteles eligiendo la respuesta correcta y luego <b>derrota al dragón</b>: ¡acierta <b>${CFG.JEFE_GOLPES}</b> multiplicaciones!`;
+  if(S.repaso){$('lvT').textContent='🎯 Repaso de fallos';$('lvP').innerHTML=`Practica las <b>${S.rep.length}</b> operaciones que más te cuestan. ¡Sin dragón! Las que aciertes saldrán de tu lista.`}
   $('ovLevel').classList.add('on');
 }
+function pendientes(){return Object.entries(leerF()).sort((a,b)=>b[1]-a[1]).map(([k])=>{const[t,b]=k.split('×').map(Number);return{t,b,k}})}
+function empezarRepaso(){
+  const lista=pendientes().slice(0,REP_MAX);if(!lista.length)return;
+  [...document.querySelectorAll('.ov')].forEach(o=>o.classList.remove('on'));
+  nueva();S.repaso=1;S.rep=shuf(lista);S.repI=0;S.repOk={};
+  mostrarIntro();$('q').dataset.t='';$('hp').style.display='none';$('jefeAns').style.display='none';
+  try{(AC=AC||new(window.AudioContext||window.webkitAudioContext)()).resume()}catch(e){}
+}
+function finRepaso(){
+  const o=leerF();let ok=0;
+  S.rep.forEach(it=>{if(S.repOk[it.k]&&!S.fallos[it.k]){delete o[it.k];ok++}});guardarF(o);
+  S.estado='fin';terminar(true);
+  $('endT').textContent=ok===S.rep.length?'🎯 ¡Repaso perfecto!':'🎯 ¡Repaso terminado!';
+  $('endP').textContent=`Has dominado ${ok} de ${S.rep.length} operaciones.`+(ok<S.rep.length?' Las que faltan seguirán en tu lista.':'');
+  $('prize').innerHTML='';refrescaRepaso();
+}
+function refrescaRepaso(){const n=pendientes().length;['bRep1','bRep2'].forEach(id=>{const b=$(id);b.style.display=n?'':'none';b.textContent=`🎯 Repasar mis fallos (${n})`})}
 // Crea obstáculos, estrellas y carteles de respuesta por delante del jugador
 function generar(){
   while(S.genZ<S.D+86&&S.generadas<S.puertasN){
@@ -223,11 +248,11 @@ function resolverPuerta(g){
   g.done=1;const q=g.q,carril=Math.round(S.px),ok=carril===q.lane;S.resp++;S.respT++;if(ok)S.aciertosT++;g.res=ok;g.elegido=carril;
   const px=gx(S.px,1),py=YB-LW*.5;
   if(ok){
-    estrella();S.aciertos++;S.racha++;S.mejor=Math.max(S.mejor,S.racha);S.puntos+=CFG.PUNTOS_ACIERTO+CFG.PUNTOS_RACHA*Math.min(S.racha,10);SND.ok();
+    estrella();marcaAcierto(q);S.aciertos++;S.racha++;S.mejor=Math.max(S.mejor,S.racha);S.puntos+=CFG.PUNTOS_ACIERTO+CFG.PUNTOS_RACHA*Math.min(S.racha,10);SND.ok();
     particulas(px,py,'#ffd24a',22);textoFlot(px,py-60,'+'+(CFG.PUNTOS_ACIERTO+CFG.PUNTOS_RACHA*Math.min(S.racha,10)),'#fff');
     const kq=$('q');kq.classList.add('pop');setTimeout(()=>kq.classList.remove('pop'),180);
   }else{
-    const key=q.t+'×'+q.b;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});
+    const key=q.t+'×'+q.b;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});anotaFallo(q);
     SND.mal();aviso(`${q.txt} = ${q.ans}`,false,1800);perderVida('respuesta');
   }
   actualizarHUD();
@@ -238,7 +263,7 @@ function actualizar(dt){
   if(S.estado==='listo'){S.cuenta-=dt;const n=Math.ceil(S.cuenta);const c=$('count');
     if(S.cuenta>0){const nt=n>3?'':String(n);if(c.textContent!==nt){c.textContent=nt;if(nt)SND.tic()}}
     else{c.textContent='¡YA!';if(S.cuenta<-.5){c.textContent='';S.estado='juego'}}}
-  if(S.estado==='cayendo'||S.estado==='ganando'){S.tFin-=dt;if(S.tFin<=0){S.estado==='ganando'?empezarJefe():terminar(false)}}
+  if(S.estado==='cayendo'||S.estado==='ganando'){S.tFin-=dt;if(S.tFin<=0){S.estado==='ganando'?(S.repaso?finRepaso():empezarJefe()):terminar(false)}}
   if(S.enJefe){actualizarJefe(dt);return}
   const corre=S.estado==='juego'||S.estado==='ganando'||S.estado==='listo';
   // velocidad: crece poco a poco con la racha
@@ -274,7 +299,7 @@ function actualizar(dt){
 function actualizarHUD(){
   $('lives').textContent='❤️'.repeat(Math.max(0,S.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-S.vidas))+(S.escudo?' 🛡️':'');
   $('score').textContent='⭐ '+S.puntos;
-  $('sub').textContent=S.enJefe?`Nivel ${S.nivel} · 🐉 ¡Combate con el dragón!`:`Nivel ${S.nivel} · Cartel ${Math.min(S.resp+1,S.puertasN)}/${S.puertasN} · 🔥 ${S.racha} · 🛡️ ${S.estrellasT%CFG.ESTRELLAS_ESCUDO}/${CFG.ESTRELLAS_ESCUDO}`;
+  $('sub').textContent=S.repaso?`🎯 Repaso · Cartel ${Math.min(S.resp+1,S.puertasN)}/${S.puertasN} · 🔥 ${S.racha}`:S.enJefe?`Nivel ${S.nivel} · 🐉 ¡Combate con el dragón!`:`Nivel ${S.nivel} · Cartel ${Math.min(S.resp+1,S.puertasN)}/${S.puertasN} · 🔥 ${S.racha} · 🛡️ ${S.estrellasT%CFG.ESTRELLAS_ESCUDO}/${CFG.ESTRELLAS_ESCUDO}`;
 }
 // ----- Combate final contra el dragón -----
 function empezarJefe(){
@@ -293,7 +318,7 @@ function responderJefe(i){
   const J=S.jefe;if(!J||S.estado!=='jefe'||J.fase!=='vuela')return;
   const q=J.q,ok=i===q.lane;S.respT++;J.fp=Math.min(1,J.t/J.T);$('jefeAns').classList.add('off');
   if(ok){estrella();S.aciertosT++;S.racha++;S.mejor=Math.max(S.mejor,S.racha);SND.ok();J.fase='ataque';J.t=0}
-  else{S.racha=0;const key=q.t+'×'+q.b;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});SND.mal();aviso(`${q.txt} = ${q.ans}`,false,1700);J.fase='golpe';J.t=0}
+  else{S.racha=0;const key=q.t+'×'+q.b;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});anotaFallo(q);SND.mal();aviso(`${q.txt} = ${q.ans}`,false,1700);J.fase='golpe';J.t=0}
   actualizarHUD();
 }
 function actualizarJefe(dt){
@@ -301,7 +326,7 @@ function actualizarJefe(dt){
   for(const p of S.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.txt)p.vy+=700*dt}S.parts=S.parts.filter(p=>p.life>0);
   if(J.fase==='espera'&&J.t>.9){J.q=nuevaPregunta();J.fase='vuela';J.t=0;$('q').textContent=J.q.txt+' = ?';botonesJefe();tono(300,.3,'sawtooth',.06,0,700)}
   else if(J.fase==='vuela'&&J.t>=J.T){          // se acabó el tiempo: la bola te alcanza
-    const q=J.q,key=q.t+'×'+q.b;S.respT++;S.racha=0;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});aviso(`¡Tiempo! ${q.txt} = ${q.ans}`,false,1700);
+    const q=J.q,key=q.t+'×'+q.b;S.respT++;S.racha=0;S.fallos[key]=(S.fallos[key]||0)+1;fallosPool.push({t:q.t,b:q.b});anotaFallo(q);aviso(`¡Tiempo! ${q.txt} = ${q.ans}`,false,1700);
     $('jefeAns').classList.add('off');J.fp=1;J.fase='golpe';J.t=.3;SND.mal();actualizarHUD()}
   else if(J.fase==='golpe'&&J.t>=.3){SND.golpe();particulas(W*.27,H*.55,'#ef4444',16);perderVida('jefe');if(J.fase==='golpe'){J.fase='espera';J.t=0}}
   else if(J.fase==='ataque'&&J.t>=.5){
@@ -331,7 +356,8 @@ function terminar(gana){
   $('prize').innerHTML=gana?premio():'';
   const f=Object.entries(S.fallos);
   $('eF').innerHTML=f.length?'<div style="margin-bottom:4px">Para repasar:</div>'+f.map(([k,n])=>{const[t,b]=k.split('×').map(Number);return`<span>${t} × ${b} = ${t*b}${n>1?' (×'+n+')':''}</span>`}).join(''):'🎉 ¡No has fallado ninguna operación!';
-  $('ovEnd').classList.add('on');
+  if(S.repaso&&!gana){$('endT').textContent='💪 ¡Casi!';$('endP').textContent='Te quedaste sin corazones. Prueba otra vez el repaso.'}
+  refrescaRepaso();$('ovEnd').classList.add('on');
 }
 
 /* ---------- 7) DIBUJO ---------- */
@@ -516,14 +542,14 @@ function jugar(){
   nueva();mostrarIntro();$('q').dataset.t='';$('hp').style.display='none';$('jefeAns').style.display='none';try{(AC=AC||new(window.AudioContext||window.webkitAudioContext)()).resume()}catch(e){}
 }
 function ajustes(){[...document.querySelectorAll('.ov')].forEach(o=>o.classList.remove('on'));$('ovSetup').classList.add('on');$('hud').style.visibility='hidden';if(S)S.estado='ajustes';$('count').textContent=''}
-$('bPause').onclick=pausar;$('bResume').onclick=pausar;$('bRestart').onclick=jugar;$('bAgain').onclick=jugar;$('bPlay').onclick=jugar;
+$('bPause').onclick=pausar;$('bResume').onclick=pausar;$('bRestart').onclick=jugar;$('bAgain').onclick=jugar;$('bPlay').onclick=jugar;$('bRep1').onclick=empezarRepaso;$('bRep2').onclick=empezarRepaso;
 $('bAjustes1').onclick=ajustes;$('bAjustes2').onclick=ajustes;$('bSalir1').onclick=salir;$('bSalir2').onclick=salir;$('bSalir3').onclick=salir;
 if(!AP)$('bSalir1').style.display='none';   // fuera de la app no hay a dónde salir
 $('bSound').onclick=()=>{mudo=!mudo;$('bSound').textContent=mudo?'🔇':'🔊'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
 // pantalla de ajustes
 function pintaAjustes(){
-  const rc=leerRecord();$('rec').textContent=rc.nivel?`🏅 Récord: nivel ${rc.nivel} · ${rc.puntos} puntos`:'';
+  refrescaRepaso();const rc=leerRecord();$('rec').textContent=rc.nivel?`🏅 Récord: nivel ${rc.nivel} · ${rc.puntos} puntos`:'';
   $('mas').innerHTML=MASCOTAS.map(m=>`<button data-m="${m.id}" class="${cfg.mascota===m.id?'on':''}" title="${m.n}"><img src="${url(PREV[m.id])}" alt="${m.n}" onerror="this.onerror=null;this.src='${nombre(PREV[m.id])}'"></button>`).join('');
   $('chips').innerHTML=Array.from({length:12},(_,i)=>`<button class="chip ${cfg.tablas.includes(i+1)?'on':''}" data-t="${i+1}">${i+1}</button>`).join('');
   $('bPlay').disabled=!cfg.tablas.length;
