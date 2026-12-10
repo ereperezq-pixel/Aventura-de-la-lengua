@@ -10,7 +10,7 @@ main{max-width:620px;margin:0 auto;padding:12px 14px 40px}
 h1{font-size:26px;margin:6px 0 2px;color:var(--a)}h2{font-size:19px;margin:0 0 8px}
 .sub{margin:0 0 10px;font-weight:700;opacity:.8;font-size:14px}
 .tabs{display:flex;gap:6px;margin:8px 0 12px}
-.tab{flex:1;border:0;border-radius:14px;padding:10px 4px;font-weight:900;font-size:14px;background:#e5e7eb;color:var(--m);box-shadow:0 3px 0 #b8bcc4;font-family:inherit}
+.tab{flex:1;border:0;border-radius:14px;padding:10px 2px;font-weight:900;font-size:12.5px;background:#e5e7eb;color:var(--m);box-shadow:0 3px 0 #b8bcc4;font-family:inherit}
 .tab.on{background:#ffd24a;box-shadow:0 3px 0 #c28a12}
 .card{background:var(--c);border-radius:20px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.12);margin-bottom:12px}
 label{display:block;font-weight:900;font-size:14px;margin:8px 0 4px}
@@ -44,7 +44,7 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
 <button class="btn b2" id="bIsla" style="float:right;margin-top:6px">🏝️ Isla</button>
 <h1>🦉 El Dictado del Búho</h1>
 <p class="sub">Crea una historia, pégala y deja que el búho te la dicte.</p>
-<div class="tabs"><button class="tab on" data-p="p1">1 · Crear</button><button class="tab" data-p="p2">2 · Pegar</button><button class="tab" data-p="p3">3 · Dictar</button></div>
+<div class="tabs"><button class="tab on" data-p="p1">1 · Crear</button><button class="tab" data-p="p2">2 · Pegar</button><button class="tab" data-p="p3">3 · Dictar</button><button class="tab" data-p="p4">✏️ Palabras</button></div>
 
 <!-- 1. CREAR EL PROMPT -->
 <section id="p1">
@@ -84,10 +84,7 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
   <div class="ctl"><button id="bPrev" title="Parte anterior">⏮</button><button id="bPlay" class="main">▶</button><button id="bRep" title="Repetir esta parte">🔁</button><button id="bNext" title="Siguiente parte">⏭</button></div>
  </div>
  <div class="card"><h2>⚙️ Cómo dicta el búho</h2>
-  <div class="opt"><button class="btn b2" id="bProbar">🔊 Probar la voz</button><span class="ok" id="vozInfo"></span></div>
-  <div class="opt">Velocidad de la voz<select id="vel"><option value=".7">Lenta</option><option value=".85" selected>Normal</option><option value="1">Rápida</option></select></div>
   <div class="opt">Tiempo para escribir<select id="pau"><option value=".6">Poco</option><option value="1" selected>Medio</option><option value="1.6">Mucho</option><option value="2.4">Muchísimo</option></select></div>
-  <div class="opt">Voz<select id="voz"></select></div>
   <div class="opt">Leer la historia entera antes<button class="tg on" id="tgIntro"></button></div>
   <div class="opt">Decir los signos: «coma», «punto»…<button class="tg on" id="tgSignos"></button></div>
   <div class="opt">Decir cada parte dos veces<button class="tg" id="tgDos"></button></div>
@@ -97,6 +94,35 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
  <div class="card hide" id="cFin"><h2>🎉 ¡Dictado terminado!</h2><p class="sub">Ahora corrige tu texto comparándolo con el original.</p>
   <button class="btn" id="bMostrar">👀 Mostrar el texto</button><div id="texto" class="hide" style="margin-top:10px"></div><p id="repasar" class="sub"></p></div>
 </section>
+
+<!-- 4. PALABRAS -->
+<section id="p4" class="hide">
+ <div class="card"><h2>✏️ Dictado de palabras</h2>
+  <label for="palTxt">Escribe o pega las palabras (separadas por comas o una por línea)</label>
+  <textarea id="palTxt" style="min-height:110px" placeholder="Ej.: hermano, vaca, jirafa, huevo, bicicleta…"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn b2" id="bPalRep">➕ Palabras de la historia</button><button class="btn b2" id="bPalBorrar">🗑 Borrar</button></div>
+  <p class="sub" id="palInfo" style="margin-top:6px"></p></div>
+ <div class="card"><h2>⏱️ Tiempos</h2>
+  <div class="opt">Pausa para escribir cada palabra<b id="vPau">8 s</b></div><input type="range" id="palPau" min="2" max="40" step="1" value="8" style="width:100%">
+  <div class="opt">Veces que dice la palabra<select id="palVeces"><option>1</option><option selected>2</option><option>3</option></select></div>
+  <div class="opt">Espera entre repeticiones<b id="vGap">2 s</b></div><input type="range" id="palGap" min="1" max="8" step="1" value="2" style="width:100%">
+  <div class="opt">Decir «Número 1», «Número 2»…<button class="tg on" id="tgNum"></button></div>
+  <div class="opt">Mezclar el orden<button class="tg" id="tgMez"></button></div>
+  <div class="opt">Ver la palabra en pantalla<button class="tg" id="tgVerP"></button></div>
+  <div class="opt">Deletrear al terminar la pausa (para corregir)<button class="tg" id="tgDel"></button></div>
+ </div>
+ <div class="card" id="playerP">
+  <div id="nowP" style="background:#fff;border-radius:18px;border:4px solid #ffd24a;padding:16px 10px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:4px 0"><div class="big" style="font-size:34px;font-weight:900;color:#c2410c">🎧</div><div class="st" style="font-weight:800">Pulsa ▶ para empezar</div></div>
+  <div class="bar"><i id="progP"></i></div><div class="st" id="cuentaP" style="font-weight:800;font-size:13px;text-align:center"></div>
+  <div class="ctl"><button id="pPrev">⏮</button><button id="pPlay" class="main">▶</button><button id="pRep">🔁</button><button id="pNext">⏭</button></div>
+ </div>
+ <div class="card hide" id="cFinP"><h2>🎉 ¡Dictado de palabras terminado!</h2><p class="sub">Corrige tus palabras con esta lista:</p><div id="listaFin" style="background:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:800;line-height:1.7"></div></div>
+</section>
+<div class="card hide" id="cVoz"><h2>🔊 Voz</h2>
+  <div class="opt"><button class="btn b2" id="bProbar">🔊 Probar la voz</button><span class="ok" id="vozInfo"></span></div>
+  <div class="opt">Velocidad de la voz<select id="vel"><option value=".7">Lenta</option><option value=".85" selected>Normal</option><option value="1">Rápida</option></select></div>
+    <div class="opt">Voz<select id="voz"></select></div>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -108,7 +134,7 @@ function chips(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b
 chips('gen',v=>genSel=v);chips('cur');chips('lon');
 const val=id=>($(id).querySelector('.on')||{dataset:{}}).dataset.v;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ir(b.dataset.p));
-function ir(p){['p1','p2','p3'].forEach(i=>$(i).classList.toggle('hide',i!==p));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));if(p==='p2')lib()}
+function ir(p){try{parar();pararP()}catch(e){}$('cVoz').classList.toggle('hide',p!=='p3'&&p!=='p4');['p1','p2','p3','p4'].forEach(i=>$(i).classList.toggle('hide',i!==p));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));if(p==='p2')lib()}
 function _x(){}
 
 /* ============ 1. PROMPT ============ */
@@ -292,6 +318,48 @@ $('bProbar').onclick=()=>{const i=$('vozInfo');
   u.onstart=()=>{oyo=true;i.style.color='';i.textContent='¡Funciona! ✔'};u.onerror=e=>{i.style.color='#b91c1c';i.textContent='Error de voz: '+(e.error||'')};
   speechSynthesis.cancel();speechSynthesis.speak(u);
   setTimeout(()=>{if(!oyo){i.style.color='#b91c1c';i.textContent='No suena: instala «Servicios de voz de Google» y activa una voz en español (Ajustes → Texto a voz).'}},2500)};
-$('bIsla').onclick=()=>{try{parar();window.parent.app.dictadoExit()}catch(e){history.back()}};
+
+/* ============ 4. DICTADO DE PALABRAS ============ */
+const PK='dictado_pal_v1';
+try{$('palTxt').value=localStorage.getItem(PK)||''}catch(e){}
+const palabras=()=>$('palTxt').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+const infoP=()=>{const n=palabras().length;$('palInfo').textContent=n?n+' palabras':'';try{localStorage.setItem(PK,$('palTxt').value)}catch(e){}};
+$('palTxt').oninput=infoP;infoP();
+$('bPalRep').onclick=()=>{if(!H||!H.repasar.length){$('palInfo').textContent='Carga primero una historia con palabras para repasar.';return}const t=$('palTxt').value.trim();$('palTxt').value=(t?t+', ':'')+H.repasar.join(', ');infoP()};
+$('bPalBorrar').onclick=()=>{$('palTxt').value='';infoP()};
+$('palPau').oninput=()=>$('vPau').textContent=$('palPau').value+' s';
+$('palGap').oninput=()=>$('vGap').textContent=$('palGap').value+' s';
+['tgNum','tgMez','tgVerP','tgDel'].forEach(id=>$(id).onclick=()=>$(id).classList.toggle('on'));
+let W=[],wi=0,gw=0,playP=false,premiadoP=0;
+const onP=id=>$(id).classList.contains('on');
+function preparaP(){const l=palabras();if(onP('tgMez'))for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}W=l;wi=0}
+function pintaP(msg,sub){
+  $('nowP').innerHTML=msg;$('cuentaP').textContent=sub||'';
+  $('progP').style.width=(W.length?100*wi/W.length:0)+'%';$('pPlay').textContent=playP?'⏸':'▶'}
+function pararP(){gw++;playP=false;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if($('pPlay'))$('pPlay').textContent='▶'}
+async function correrP(){
+  if(!W.length||wi>=W.length)preparaP();
+  if(!W.length){$('palInfo').textContent='Escribe primero algunas palabras 🙂';return}
+  const g=++gw;playP=true;$('cFinP').classList.add('hide');
+  const rate=+$('vel').value,veces=+$('palVeces').value,pausa=+$('palPau').value,gap=+$('palGap').value;
+  while(g===gw&&wi<W.length){
+    const w=W[wi],ver=onP('tgVerP');
+    pintaP(`<div class="big" style="font-size:30px;font-weight:900;color:#c2410c">${ver?w:'🔊'}</div><div class="st" style="font-weight:800">Escucha…</div>`,`Palabra ${wi+1} de ${W.length}`);
+    if(onP('tgNum')){await decir('Número '+(wi+1),rate);if(g!==gw)return;await esperar(500);if(g!==gw)return}
+    for(let k=0;k<veces;k++){await decir(w,Math.min(rate,.8));if(g!==gw)return;if(k<veces-1){await esperar(gap*1000);if(g!==gw)return}}
+    for(let t=pausa;t>0&&g===gw;t--){pintaP(`<div class="big" style="font-size:40px;font-weight:900;color:#c2410c">✏️ ${t}</div><div class="st" style="font-weight:800">${ver?w:'Escribe la palabra'}</div>`,`Palabra ${wi+1} de ${W.length}`);await esperar(1000)}
+    if(g!==gw)return;
+    if(onP('tgDel')){await decir(w+'. Se escribe: '+w.split('').join(', '),rate);if(g!==gw)return}
+    await esperar(600);if(g!==gw)return;wi++;
+  }
+  if(g===gw){playP=false;pintaP('<div class="big" style="font-size:34px">🎉</div><div class="st" style="font-weight:800">¡Terminado!</div>','');
+    $('listaFin').innerHTML=W.map((w,i)=>`${i+1}. ${w}`).join('<br>');$('cFinP').classList.remove('hide');
+    try{const P=window.parent&&window.parent!==window&&window.parent.app;if(P&&!premiadoP){premiadoP=1;P.awardSharedReward&&P.awardSharedReward(1)}}catch(e){}}
+}
+$('pPlay').onclick=()=>{if(playP){pararP();pintaP($('nowP').innerHTML,'En pausa')}else{premiadoP=0;correrP()}};
+function saltoP(d){if(!W.length)return;const was=playP;pararP();wi=Math.max(0,Math.min(W.length-1,wi+d));pintaP(`<div class="big" style="font-size:24px">Palabra ${wi+1}</div>`,'');if(was)correrP()}
+$('pNext').onclick=()=>saltoP(1);$('pPrev').onclick=()=>saltoP(-1);$('pRep').onclick=()=>saltoP(0);
+
+$('bIsla').onclick=()=>{try{parar();pararP();window.parent.app.dictadoExit()}catch(e){history.back()}};
 lib();
 </script></body></html>
