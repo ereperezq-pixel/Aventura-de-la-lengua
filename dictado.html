@@ -97,17 +97,30 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
 
 <!-- 4. PALABRAS -->
 <section id="p4" class="hide">
+<div class="chips" style="margin-bottom:10px"><button class="chip on" id="mR">🎯 Retos por niveles</button><button class="chip" id="mL">📝 Mi propia lista</button></div>
+<div id="modoRetos">
+ <div class="card"><h2 id="nivT">🎯 Nivel 1</h2>
+  <p class="sub" id="nivI"></p>
+  <p class="sub" style="margin-top:4px">Cada reto son <b>5 palabras</b>. Una es <b>«palabra clave»</b> (el búho te avisa). Al hacer 3 retos seguidos debes recordar y escribir las <b>3 palabras clave</b>, que tienen algo en común, para subir de nivel.</p>
+  <button class="btn b2" id="bReset" style="margin-top:6px">↺ Reiniciar niveles</button></div>
+ <div class="card hide" id="cRev"><h2>✅ Corrige tus 5 palabras</h2><p class="sub">Toca las que hayas escrito mal.</p><div id="revL" style="display:flex;flex-direction:column;gap:6px"></div><div class="row" style="margin-top:10px"><button class="btn" id="bRevOk">Continuar</button></div></div>
+ <div class="card hide" id="cClaves"><h2>🔑 ¿Cuáles eran las 3 palabras clave?</h2><p class="sub">Escríbelas (en cualquier orden).</p>
+  <input type="text" id="k1" autocomplete="off" autocapitalize="off" placeholder="Palabra clave 1" style="margin:4px 0"><input type="text" id="k2" autocomplete="off" autocapitalize="off" placeholder="Palabra clave 2" style="margin:4px 0"><input type="text" id="k3" autocomplete="off" autocapitalize="off" placeholder="Palabra clave 3" style="margin:4px 0">
+  <div class="row" style="margin-top:8px"><button class="btn" id="bComp">Comprobar</button><button class="btn b2" id="bPista">💡 Pista</button><button class="btn b2" id="bRepN">Ver y repetir nivel</button></div><p class="sub" id="kInfo" style="margin-top:8px"></p></div>
+</div>
+<div id="modoLista" class="hide">
  <div class="card"><h2>✏️ Dictado de palabras</h2>
   <label for="palTxt">Escribe o pega las palabras (separadas por comas o una por línea)</label>
   <textarea id="palTxt" style="min-height:110px" placeholder="Ej.: hermano, vaca, jirafa, huevo, bicicleta…"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn b2" id="bPalRep">➕ Palabras de la historia</button><button class="btn b2" id="bPalBorrar">🗑 Borrar</button></div>
   <p class="sub" id="palInfo" style="margin-top:6px"></p></div>
+ </div>
  <div class="card"><h2>⏱️ Tiempos</h2>
   <div class="opt">Pausa para escribir cada palabra<b id="vPau">8 s</b></div><input type="range" id="palPau" min="2" max="40" step="1" value="8" style="width:100%">
   <div class="opt">Veces que dice la palabra<select id="palVeces"><option>1</option><option selected>2</option><option>3</option></select></div>
   <div class="opt">Espera entre repeticiones<b id="vGap">2 s</b></div><input type="range" id="palGap" min="1" max="8" step="1" value="2" style="width:100%">
   <div class="opt">Decir «Número 1», «Número 2»…<button class="tg on" id="tgNum"></button></div>
-  <div class="opt">Mezclar el orden<button class="tg" id="tgMez"></button></div>
+  <div class="opt" id="oMez">Mezclar el orden<button class="tg" id="tgMez"></button></div>
   <div class="opt">Ver la palabra en pantalla<button class="tg" id="tgVerP"></button></div>
   <div class="opt">Deletrear al terminar la pausa (para corregir)<button class="tg" id="tgDel"></button></div>
  </div>
@@ -332,12 +345,13 @@ $('palGap').oninput=()=>$('vGap').textContent=$('palGap').value+' s';
 ['tgNum','tgMez','tgVerP','tgDel'].forEach(id=>$(id).onclick=()=>$(id).classList.toggle('on'));
 let W=[],wi=0,gw=0,playP=false,premiadoP=0;
 const onP=id=>$(id).classList.contains('on');
-function preparaP(){const l=palabras();if(onP('tgMez'))for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}W=l;wi=0}
+function preparaP(){if(modo==='r'){nuevoReto();return}const l=palabras();if(onP('tgMez'))for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}W=l;WK=l.map(()=>false);wi=0}
 function pintaP(msg,sub){
   $('nowP').innerHTML=msg;$('cuentaP').textContent=sub||'';
   $('progP').style.width=(W.length?100*wi/W.length:0)+'%';$('pPlay').textContent=playP?'⏸':'▶'}
 function pararP(){gw++;playP=false;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if($('pPlay'))$('pPlay').textContent='▶'}
 async function correrP(){
+  if(modo==='r'&&(revisando||R.i>=3)){return}
   if(!W.length||wi>=W.length)preparaP();
   if(!W.length){$('palInfo').textContent='Escribe primero algunas palabras 🙂';return}
   const g=++gw;playP=true;$('cFinP').classList.add('hide');
@@ -346,19 +360,91 @@ async function correrP(){
     const w=W[wi],ver=onP('tgVerP');
     pintaP(`<div class="big" style="font-size:30px;font-weight:900;color:#c2410c">${ver?w:'🔊'}</div><div class="st" style="font-weight:800">Escucha…</div>`,`Palabra ${wi+1} de ${W.length}`);
     if(onP('tgNum')){await decir('Número '+(wi+1),rate);if(g!==gw)return;await esperar(500);if(g!==gw)return}
+    if(WK[wi]){await decir('Palabra clave.',rate);if(g!==gw)return;await esperar(500);if(g!==gw)return}
     for(let k=0;k<veces;k++){await decir(w,Math.min(rate,.8));if(g!==gw)return;if(k<veces-1){await esperar(gap*1000);if(g!==gw)return}}
     for(let t=pausa;t>0&&g===gw;t--){pintaP(`<div class="big" style="font-size:40px;font-weight:900;color:#c2410c">✏️ ${t}</div><div class="st" style="font-weight:800">${ver?w:'Escribe la palabra'}</div>`,`Palabra ${wi+1} de ${W.length}`);await esperar(1000)}
     if(g!==gw)return;
     if(onP('tgDel')){await decir(w+'. Se escribe: '+w.split('').join(', '),rate);if(g!==gw)return}
     await esperar(600);if(g!==gw)return;wi++;
   }
+  if(g===gw&&modo==='r'){playP=false;pintaP('<div class="big" style="font-size:34px">✅</div><div class="st" style="font-weight:800">Reto terminado. Corrige tus palabras.</div>','');finReto();return}
   if(g===gw){playP=false;pintaP('<div class="big" style="font-size:34px">🎉</div><div class="st" style="font-weight:800">¡Terminado!</div>','');
     $('listaFin').innerHTML=W.map((w,i)=>`${i+1}. ${w}`).join('<br>');$('cFinP').classList.remove('hide');
     try{const P=window.parent&&window.parent!==window&&window.parent.app;if(P&&!premiadoP){premiadoP=1;P.awardSharedReward&&P.awardSharedReward(1)}}catch(e){}}
 }
-$('pPlay').onclick=()=>{if(playP){pararP();pintaP($('nowP').innerHTML,'En pausa')}else{premiadoP=0;correrP()}};
+$('pPlay').onclick=()=>{if(modo==='r'&&!playP&&(revisando||R.i>=3)){$('cuentaP').textContent=revisando?'Primero corrige las palabras 👇':'Primero escribe las palabras clave 👇';return}
+  if(playP){pararP();pintaP($('nowP').innerHTML,'En pausa')}else{premiadoP=0;correrP()}};
 function saltoP(d){if(!W.length)return;const was=playP;pararP();wi=Math.max(0,Math.min(W.length-1,wi+d));pintaP(`<div class="big" style="font-size:24px">Palabra ${wi+1}</div>`,'');if(was)correrP()}
 $('pNext').onclick=()=>saltoP(1);$('pPrev').onclick=()=>saltoP(-1);$('pRep').onclick=()=>saltoP(0);
+
+
+/* ---- Retos por niveles ---- */
+const BK={
+1:{p:'sol pan luz mar flor casa mesa luna gato pato mano pelo rosa bola cama nube dedo moto lobo mono sapo oso pie tren vaso taza silla libro perro queso pelota camisa camino tomate banana palomitas mochila'.split(' '),
+ t:[['animales de granja','vaca cerdo pato'],['partes del cuerpo','mano pelo dedo'],['frutas','pera uva lima'],['colores','rojo negro rosa'],['muebles de casa','cama mesa silla'],['cosas del cielo','sol luna nube'],['transportes','tren moto bici']]},
+2:{p:'botella ventana llave lluvia chaqueta cuchara guitarra zapato jirafa hermano huevo hielo barco cabeza cielo cebolla abeja cocina cepillo camello caballo bolsillo tortilla gallina calle escalera rueda rama zorro carro ala uva cerilla bocadillo'.split(' '),
+ t:[['animales del mar','pulpo ballena cangrejo'],['verduras','cebolla lechuga calabaza'],['material del cole','cuaderno tijeras mochila'],['ropa','chaqueta zapato bufanda'],['insectos','abeja hormiga mosquito'],['instrumentos','guitarra trompeta tambor']]},
+3:{p:'árbol lápiz camión balón canción corazón azúcar césped fácil móvil difícil ángel cárcel mamá papá jamón melón sofá café reloj nariz lección estación habitación cumpleaños pared hotel cartel sed luz'.split(' '),
+ t:[['familia','mamá papá tío'],['frutas','melón limón sandía'],['transportes','camión avión autobús'],['bebidas','café té zumo'],['animales','ratón gorrión camaleón'],['cosas del cole','lápiz lección reloj']]},
+4:{p:'pingüino cigüeña murciélago plátano página música teléfono número sábado miércoles bolígrafo párrafo huérfano exámenes girasol gimnasio inteligente general imagen ingenio agencia ejercicio agenda excursión experimento extranjero lámpara cámara sílaba'.split(' '),
+ t:[['espacio','cohete órbita galaxia'],['días de la semana','sábado miércoles domingo'],['aves','pingüino cigüeña águila'],['material del cole','lápiz bolígrafo página'],['dentro del cuerpo','hígado estómago músculo'],['tecnología','teléfono ordenador pantalla']]},
+5:{p:'ambulancia exposición inmenso bellísimo vehículo ahorrar exhalar envolver vergüenza bombilla bizcocho envoltorio invierno vivienda abrazar evitar subrayar observar volcán volumen billete bisabuelo bienvenida vigilar nervioso favorito rebelde jardinero ejemplo mensaje garaje paisaje viajero lenguaje aterrizaje trabajador gigante dirigir recoger proteger corregir escoger herramienta'.split(' '),
+ t:[['profesiones','ingeniero bombero jardinero'],['vehículos','vehículo ambulancia bicicleta'],['lugares','hospital biblioteca jardín'],['estaciones del año','invierno verano primavera'],['cocina','bizcocho envase tortilla'],['viajes','pasajero equipaje billete']]},
+6:{p:'electricidad extraordinario hipopótamo rinoceronte atmósfera hexágono geografía mayúscula ortografía invisible abreviatura exhausto exhibición hemisferio helicóptero hipótesis huracán humedad ayuntamiento subterráneo vocabulario vegetación observatorio aprovechar bibliotecario convivencia civilización sobresaliente desvanecer ilustración inexplicable exagerado excavadora expedición extinguir exclamación oxígeno reflexión'.split(' '),
+ t:[['geografía','hemisferio continente atmósfera'],['figuras geométricas','hexágono rectángulo círculo'],['el tiempo','huracán tormenta humedad'],['ciencia','hipótesis experimento observación'],['lengua','ortografía mayúscula vocabulario'],['máquinas','helicóptero excavadora submarino']]}
+};
+BK[1].t=BK[1].t.map(x=>x);BK[1].t[6]=['transportes','tren moto bicicleta'];
+const NIV=6,RK='dictado_niv_v1';
+const aza=a=>a[Math.floor(Math.random()*a.length)];
+const bar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let R={n:1,i:0,tri:-1,k:[],f:0,fallos:0},modo='r',pend=null;
+try{const g=JSON.parse(localStorage.getItem(RK)||'null');if(g&&g.n)R=Object.assign(R,g)}catch(e){}
+const svR=()=>{try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}};
+const norm=x=>x.toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+function infoR(){
+  $('nivT').textContent='🎯 Nivel '+R.n+' de '+NIV;
+  $('nivI').innerHTML='Reto <b>'+Math.min(R.i+1,3)+'</b> de 3 · palabras hechas en este nivel: <b>'+(R.i*5)+'/15</b><br>Palabras clave oídas: '+'🔑'.repeat(R.i)+'▫️'.repeat(3-R.i)}
+function nuevoReto(){
+  const B=BK[R.n];
+  if(R.tri<0||R.i===0){R.tri=Math.floor(Math.random()*B.t.length);R.k=[];R.f=0}
+  const tri=B.t[R.tri][1].split(' '),clave=tri[R.i];
+  const usadas=new Set([clave,...tri]);
+  const pool=B.p.filter(w=>!usadas.has(w)).slice().sort((a,b)=>a.length-b.length),t3=Math.floor(pool.length/3);
+  const ant=R.n>1?BK[R.n-1].p.filter(w=>!usadas.has(w)):[];
+  const el=[aza(pool.slice(0,t3)),aza(pool.slice(-t3))];
+  while(el.length<4){const w=(ant.length&&Math.random()<.25)?aza(ant):aza(pool);if(!el.includes(w))el.push(w)}
+  const l=bar(el.map(w=>({w,k:false})).concat([{w:clave,k:true}]));
+  W=l.map(x=>x.w);WK=l.map(x=>x.k);wi=0;pend={claveIdx:l.findIndex(x=>x.k),claves:tri};
+}
+let WK=[],revisando=false;
+function finReto(){revisando=true;
+  $('revL').innerHTML=W.map((w,i)=>`<button class="chip" data-i="${i}" style="font-size:20px;text-align:left">${i+1}. ${w}</button>`).join('');
+  $('cRev').classList.remove('hide');$('cRev').scrollIntoView({behavior:'smooth'})}
+$('revL').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
+$('bRevOk').onclick=()=>{
+  R.fallos+=$('revL').querySelectorAll('.on').length;R.f+=$('revL').querySelectorAll('.on').length;
+  R.k.push(W[pend.claveIdx]);R.i++;pend=null;revisando=false;W=[];WK=[];$('cRev').classList.add('hide');
+  if(R.i>=3){$('cClaves').classList.remove('hide');$('kInfo').textContent='';['k1','k2','k3'].forEach(i=>$(i).value='');$('nowP').innerHTML='<div class="big" style="font-size:34px">🔑</div><div class="st" style="font-weight:800">¡Ahora las palabras clave!</div>';$('cClaves').scrollIntoView({behavior:'smooth'})}
+  else{$('nowP').innerHTML='<div class="big" style="font-size:34px">👍</div><div class="st" style="font-weight:800">¡Bien! Pulsa ▶ para el siguiente reto</div>';$('cuentaP').textContent='';$('progP').style.width='0'}
+  svR();infoR()};
+$('bComp').onclick=()=>{
+  const claves=BK[R.n].t[R.tri][1].split(' '),dados=['k1','k2','k3'].map(i=>$(i).value.trim());let ok=0,aviso='';
+  const usadas=new Set();
+  dados.forEach(d=>{const j=claves.findIndex((c,ix)=>!usadas.has(ix)&&norm(c)===norm(d)&&d);if(j>=0){usadas.add(j);ok++;if(claves[j]!==d.toLowerCase()&&d)aviso+=' Ojo con la tilde de «'+claves[j]+'».'}});
+  if(ok===3){
+    const P=(()=>{try{return window.parent&&window.parent!==window&&window.parent.app}catch(e){return null}})();
+    try{if(P){P.awardSharedReward&&P.awardSharedReward(1);if(P.awardPrize)P.awardPrize('chicks')}}catch(e){}
+    const era=R.n;R.n=Math.min(NIV,R.n+1);R.i=0;R.k=[];R.tri=-1;R.f=0;svR();infoR();
+    $('cClaves').classList.add('hide');
+    $('nowP').innerHTML=era>=NIV?'<div class="big" style="font-size:30px">🏆</div><div class="st" style="font-weight:800">¡Has superado todos los niveles! Puedes seguir en el nivel '+NIV+'.</div>':'<div class="big" style="font-size:30px">🎉</div><div class="st" style="font-weight:800">¡Nivel '+era+' superado! Ahora el nivel '+R.n+'.</div>';
+    $('cuentaP').textContent=aviso.trim();
+  }else{R.f2=(R.f2||0)+1;$('kInfo').textContent='Has acertado '+ok+' de 3.'+(ok?' ':' ')+'Puedes probar otra vez, pedir una 💡 pista o repetir el nivel.'+aviso}};
+$('bPista').onclick=()=>{$('kInfo').textContent='💡 Las tres palabras clave son de: '+BK[R.n].t[R.tri][0]+'.'};
+$('bRepN').onclick=()=>{const c=BK[R.n].t[R.tri];$('kInfo').textContent='Eran: '+c[1].split(' ').join(', ')+'. Empiezas el nivel otra vez.';R.i=0;R.k=[];R.tri=-1;svR();infoR();setTimeout(()=>$('cClaves').classList.add('hide'),3500)};
+$('bReset').onclick=()=>{if(!confirm('¿Volver al nivel 1?'))return;R={n:1,i:0,tri:-1,k:[],f:0,fallos:0};svR();infoR();$('cRev').classList.add('hide');$('cClaves').classList.add('hide');pararP();W=[];WK=[]};
+function ponModo(m){modo=m;$('mR').classList.toggle('on',m==='r');$('mL').classList.toggle('on',m==='l');$('modoRetos').classList.toggle('hide',m!=='r');$('modoLista').classList.toggle('hide',m!=='l');$('oMez').classList.toggle('hide',m==='r');pararP();W=[];WK=[];wi=0;revisando=false;$('cFinP').classList.add('hide');pend=null;$('cRev').classList.add('hide');$('cClaves').classList.add('hide');$('nowP').innerHTML='<div class="big" style="font-size:34px;font-weight:900;color:#c2410c">🎧</div><div class="st" style="font-weight:800">Pulsa ▶ para empezar</div>';$('cuentaP').textContent='';$('progP').style.width='0';if(m==='r')infoR()}
+$('oMez').classList.add('hide');$('mR').onclick=()=>ponModo('r');$('mL').onclick=()=>ponModo('l');
+infoR();
 
 $('bIsla').onclick=()=>{try{parar();pararP();window.parent.app.dictadoExit()}catch(e){history.back()}};
 lib();
