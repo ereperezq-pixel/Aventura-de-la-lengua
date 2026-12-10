@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>El Dictado del Búho – demo</title>
+<style>
+:root{--m:#5b3510;--o:#f58a1f;--c:#fff8e1;--a:#4338ca}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(#dbeafe,#fef3c7);font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;color:var(--m);min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:26px;margin:6px 0 2px;color:var(--a)}h2{font-size:19px;margin:0 0 8px}
+.sub{margin:0 0 10px;font-weight:700;opacity:.8;font-size:14px}
+.tabs{display:flex;gap:6px;margin:8px 0 12px}
+.tab{flex:1;border:0;border-radius:14px;padding:10px 4px;font-weight:900;font-size:14px;background:#e5e7eb;color:var(--m);box-shadow:0 3px 0 #b8bcc4;font-family:inherit}
+.tab.on{background:#ffd24a;box-shadow:0 3px 0 #c28a12}
+.card{background:var(--c);border-radius:20px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.12);margin-bottom:12px}
+label{display:block;font-weight:900;font-size:14px;margin:8px 0 4px}
+textarea,input[type=text],select{width:100%;border:3px solid #fcd34d;border-radius:14px;padding:10px;font-size:16px;font-family:inherit;color:var(--m);background:#fff}
+textarea{min-height:90px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:14px;padding:8px 11px;font-weight:900;font-size:14px;background:#e5e7eb;color:var(--m);box-shadow:0 3px 0 #b8bcc4;font-family:inherit}
+.chip.on{background:#ffd24a;box-shadow:0 3px 0 #c28a12}
+.btn{border:0;border-radius:16px;padding:12px 20px;font-weight:900;font-size:18px;background:var(--o);color:#fff;box-shadow:0 5px 0 #b45309;font-family:inherit}
+.btn.b2{background:#fff;color:var(--m);box-shadow:0 4px 0 #c8b88a;font-size:15px;padding:9px 14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border-radius:14px;padding:10px;font-size:13px;max-height:260px;overflow:auto;font-family:ui-monospace,monospace}
+.hide{display:none}
+#player{text-align:center}
+#now{background:#fff;border-radius:18px;border:4px solid #ffd24a;padding:16px 10px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:8px 0}
+#now .big{font-size:34px;font-weight:900;color:#c2410c;line-height:1.2}
+#now .st{font-size:15px;font-weight:800;opacity:.75}
+.bar{height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#10b981);transition:width .3s}
+.ctl{display:flex;justify-content:center;gap:10px;margin:10px 0}
+.ctl button{width:62px;height:62px;border-radius:50%;border:0;font-size:26px;background:#fff;box-shadow:0 4px 0 #c8b88a;color:var(--m)}
+.ctl button.main{width:80px;height:80px;font-size:34px;background:var(--o);color:#fff;box-shadow:0 5px 0 #b45309}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-weight:800;font-size:14px}
+.opt select{width:auto;padding:6px;font-size:14px}
+.tg{width:48px;height:28px;border-radius:14px;background:#cbd5e1;border:0;position:relative;flex:none}.tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}.tg.on{background:#10b981}.tg.on::after{left:23px}
+#lib .it{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0;font-weight:800;font-size:14px}
+#texto{background:#fff;border-radius:14px;padding:12px;font-size:17px;line-height:1.5;white-space:pre-wrap}
+#texto h3{margin:10px 0 2px;color:var(--a)}
+.ok{color:#047857;font-weight:800;font-size:13px}
+</style></head><body><main>
+<button class="btn b2" id="bIsla" style="float:right;margin-top:6px">🏝️ Isla</button>
+<h1>🦉 El Dictado del Búho</h1>
+<p class="sub">Crea una historia, pégala y deja que el búho te la dicte.</p>
+<div class="tabs"><button class="tab on" data-p="p1">1 · Crear</button><button class="tab" data-p="p2">2 · Pegar</button><button class="tab" data-p="p3">3 · Dictar</button></div>
+
+<!-- 1. CREAR EL PROMPT -->
+<section id="p1">
+ <div class="card"><h2>📝 ¿De qué quieres la historia?</h2>
+  <label for="idea">Cuéntame la idea (personajes, lugar, qué pasa…)</label>
+  <textarea id="idea" placeholder="Ej.: Dos hermanos pequeños se pierden en un bosque y encuentran un dragón que tiene miedo de la oscuridad."></textarea>
+  <label for="nombre">Nombre del protagonista (opcional)</label><input type="text" id="nombre" placeholder="Ej.: Lucía">
+  <label>Tipo de historia</label>
+  <div class="chips" id="gen"></div>
+  <label>Curso</label>
+  <div class="chips" id="cur"><button class="chip" data-v="2º">2º</button><button class="chip on" data-v="3º">3º</button><button class="chip" data-v="4º">4º</button></div>
+  <label>Longitud</label>
+  <div class="chips" id="lon"><button class="chip" data-v="1">Corta · 1 parte (≈300 palabras)</button><button class="chip on" data-v="2">Media · 2 capítulos (≈550)</button><button class="chip" data-v="3">Larga · 3 capítulos (≈800)</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="bPrompt">✨ Crear el prompt</button></div>
+ </div>
+ <div class="card hide" id="resP"><h2>📋 Tu prompt</h2><pre id="prompt"></pre>
+  <div class="row" style="margin-top:8px"><button class="btn" id="bCopiar">📋 Copiar</button><span class="ok" id="okc"></span></div>
+  <p class="sub" style="margin-top:8px">Pégalo en tu IA (ChatGPT, Claude, Gemini…). Cuando te dé la historia, cópiala y ve al paso 2.</p>
+  <button class="btn b2" id="bIr2">Ya tengo la historia → Paso 2</button></div>
+</section>
+
+<!-- 2. PEGAR -->
+<section id="p2" class="hide">
+ <div class="card"><h2>📥 Pega aquí la historia</h2>
+  <textarea id="pega" style="min-height:230px" placeholder="Pega aquí el texto que te ha dado la IA (con su título y capítulos)…"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn" id="bCargar">✅ Cargar la historia</button><button class="btn b2" id="bEjemplo">Usar un ejemplo</button></div>
+  <p class="sub" id="infoCarga" style="margin-top:8px"></p></div>
+ <div class="card"><h2>📚 Mis dictados guardados</h2><div id="lib"></div></div>
+</section>
+
+<!-- 3. DICTAR -->
+<section id="p3" class="hide">
+ <div class="card" id="player">
+  <h2 id="ptitulo">Sin historia</h2>
+  <div id="now"><div class="big">🎧</div><div class="st">Pulsa ▶ para empezar el dictado</div></div>
+  <div class="bar"><i id="prog"></i></div><div class="st" id="cuenta" style="font-weight:800;font-size:13px"></div>
+  <div class="ctl"><button id="bPrev" title="Parte anterior">⏮</button><button id="bPlay" class="main">▶</button><button id="bRep" title="Repetir esta parte">🔁</button><button id="bNext" title="Siguiente parte">⏭</button></div>
+ </div>
+ <div class="card"><h2>⚙️ Cómo dicta el búho</h2>
+  <div class="opt"><button class="btn b2" id="bProbar">🔊 Probar la voz</button><span class="ok" id="vozInfo"></span></div>
+  <div class="opt">Velocidad de la voz<select id="vel"><option value=".7">Lenta</option><option value=".85" selected>Normal</option><option value="1">Rápida</option></select></div>
+  <div class="opt">Tiempo para escribir<select id="pau"><option value=".6">Poco</option><option value="1" selected>Medio</option><option value="1.6">Mucho</option><option value="2.4">Muchísimo</option></select></div>
+  <div class="opt">Voz<select id="voz"></select></div>
+  <div class="opt">Leer la historia entera antes<button class="tg on" id="tgIntro"></button></div>
+  <div class="opt">Decir los signos: «coma», «punto»…<button class="tg on" id="tgSignos"></button></div>
+  <div class="opt">Decir cada parte dos veces<button class="tg" id="tgDos"></button></div>
+  <div class="opt">Leer todo otra vez al final (repaso)<button class="tg on" id="tgFinal"></button></div>
+  <div class="opt">Ver el texto mientras dicta<button class="tg" id="tgVer"></button></div>
+ </div>
+ <div class="card hide" id="cFin"><h2>🎉 ¡Dictado terminado!</h2><p class="sub">Ahora corrige tu texto comparándolo con el original.</p>
+  <button class="btn" id="bMostrar">👀 Mostrar el texto</button><div id="texto" class="hide" style="margin-top:10px"></div><p id="repasar" class="sub"></p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const T=window.TURBO||1;                       // (solo para pruebas)
+const GEN=[['😂','Humor'],['🎄','Navidad'],['🎃','Halloween'],['🐰','Pascua'],['🎮','Juegos'],['🧙','Fantasía'],['🕵️','Misterio'],['🐾','Animales'],['🚀','Ciencia ficción'],['🏴‍☠️','Aventuras'],['⚽','Deportes'],['🌍','Naturaleza']];
+let genSel='Fantasía';
+$('gen').innerHTML=GEN.map(([e,n])=>`<button class="chip${n===genSel?' on':''}" data-v="${n}">${e} ${n}</button>`).join('');
+function chips(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(c=>c.classList.toggle('on',c===b));cb&&cb(b.dataset.v)}}
+chips('gen',v=>genSel=v);chips('cur');chips('lon');
+const val=id=>($(id).querySelector('.on')||{dataset:{}}).dataset.v;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>ir(b.dataset.p));
+function ir(p){['p1','p2','p3'].forEach(i=>$(i).classList.toggle('hide',i!==p));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));if(p==='p2')lib()}
+function _x(){}
+
+/* ============ 1. PROMPT ============ */
+function crearPrompt(){
+  const idea=$('idea').value.trim()||'(elige tú una idea original y divertida)',nom=$('nombre').value.trim(),curso=val('cur'),n=+val('lon'),edad={'2º':'7-8','3º':'8-9','4º':'9-10'}[curso];
+  const pal=n===1?'unas 300 palabras':n===2?'entre 500 y 600 palabras en total':'entre 750 y 850 palabras en total';
+  const caps=n===1?'un único texto, sin capítulos':`${n} capítulos de longitud parecida`;
+  return `Eres un maestro de primaria en España y un buen escritor de cuentos infantiles. Escribe una historia para hacer un DICTADO a un alumno de ${curso} de primaria (${edad} años).
+
+TIPO DE HISTORIA: ${genSel}.
+IDEA DEL ALUMNO: ${idea}
+${nom?`PROTAGONISTA: se llama ${nom}.\n`:''}
+CONDICIONES:
+- Extensión: ${pal}, repartidas en ${caps}.
+- Debe ENGANCHAR: empieza con algo intrigante, personajes con nombre, un problema, un giro inesperado y un final con sorpresa o moraleja${genSel==='Humor'?'. Que haga reír.':'.'}
+- Lenguaje claro y cercano. Frases cortas y medias (máximo 20 palabras). Vocabulario adecuado a la edad, con alguna palabra nueva que se entienda por el contexto.
+- Ortografía variada sin que parezca forzada: b/v, g/j, h, ll/y, c/z/qu/k, r/rr, m antes de p y b, palabras con tilde.
+- Puntuación variada y correcta, para practicar al dictar: comas, puntos, dos puntos, punto y coma, signos de interrogación y exclamación, y diálogos cortos con raya (—).
+- Escribe los números con letras. No uses paréntesis, abreviaturas, siglas, palabras en otros idiomas, emojis ni cursivas.
+
+FORMATO EXACTO DE LA RESPUESTA (sin ningún comentario antes ni después):
+# Título de la historia
+${n===1?'(el texto, en párrafos)':Array.from({length:n},(_,i)=>`## Capítulo ${i+1}: título del capítulo\n(texto del capítulo, en párrafos)`).join('\n')}
+## Palabras para repasar
+(cinco palabras difíciles del texto, separadas por comas)`;
+}
+$('bPrompt').onclick=()=>{$('prompt').textContent=crearPrompt();$('resP').classList.remove('hide');$('resP').scrollIntoView({behavior:'smooth'})};
+$('bCopiar').onclick=async()=>{const t=$('prompt').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents($('prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}$('okc').textContent='¡Copiado! ✔';setTimeout(()=>$('okc').textContent='',2500)};
+$('bIr2').onclick=()=>ir('p2');
+
+/* ============ 2. PEGAR / ANALIZAR ============ */
+function analizar(txt){
+  const lineas=txt.replace(/\r/g,'').split('\n').map(l=>l.trim());let titulo='',caps=[],cur=null,repasar=[];let modo='';
+  const nuevoCap=t=>{cur={titulo:t,parrafos:[]};caps.push(cur)};
+  for(const l of lineas){
+    if(!l)continue;
+    let m;
+    if((m=l.match(/^#\s+(.+)/))&&!titulo){titulo=limpia(m[1]);continue}
+    if((m=l.match(/^#{2,3}\s+(.+)/))){const t=limpia(m[1]);if(/palabras (para )?repasar|palabras clave/i.test(t)){modo='rep';continue}modo='';nuevoCap(t);continue}
+    if(modo==='rep'){repasar.push(...limpia(l).split(/[,;]\s*/).filter(Boolean));continue}
+    if(!titulo&&!/[.!?…]$/.test(l)&&l.length<80){titulo=limpia(l);continue}
+    if(/^cap[ií]tulo\s+\S+/i.test(l)&&l.length<80&&!/[.!?]$/.test(l)){modo='';nuevoCap(limpia(l));continue}
+    if(!cur)nuevoCap('');
+    cur.parrafos.push(limpia(l));
+  }
+  caps=caps.filter(c=>c.parrafos.length);
+  return{titulo:titulo||'Mi dictado',caps,repasar};
+}
+function limpia(s){return s.replace(/[*_`#]+/g,'').replace(/\s+/g,' ').trim()}
+let H=null;                                    // historia cargada
+$('bCargar').onclick=()=>{const t=$('pega').value;if(t.trim().length<40){$('infoCarga').textContent='Pega primero el texto de la historia 🙂';return}cargar(analizar(t))};
+function cargar(h){
+  H=h;const pal=h.caps.reduce((s,c)=>s+c.parrafos.join(' ').split(/\s+/).length,0);
+  $('infoCarga').innerHTML=`✅ <b>${h.titulo}</b> · ${h.caps.length} ${h.caps.length===1?'parte':'capítulos'} · ${pal} palabras`;
+  guarda(h);prepara();ir('p3');
+}
+const LK='dictados_v1';
+const L=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}};
+function guarda(h){let l=L().filter(x=>x.titulo!==h.titulo);l.unshift(h);try{localStorage.setItem(LK,JSON.stringify(l.slice(0,30)))}catch(e){}}
+function lib(){const l=L();$('lib').innerHTML=l.length?l.map((h,i)=>`<div class="it"><span>📖 ${h.titulo}</span><span><button class="btn b2" data-a="v" data-i="${i}">Dictar</button> <button class="btn b2" data-a="x" data-i="${i}">🗑</button></span></div>`).join(''):'<p class="sub">Todavía no hay dictados guardados.</p>'}
+$('lib').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=L(),i=+b.dataset.i;if(b.dataset.a==='v'){H=l[i];prepara();ir('p3')}else{l.splice(i,1);try{localStorage.setItem(LK,JSON.stringify(l))}catch(x){}lib()}};
+$('bEjemplo').onclick=()=>{$('pega').value=EJ;cargar(analizar(EJ))};
+const EJ=`# El dragón que temía a la oscuridad
+## Capítulo 1: El bosque de las luciérnagas
+Lucía y su hermano Pablo vivían junto a un bosque enorme, donde las luciérnagas encendían sus lucecitas cada noche. Aquella tarde, mientras jugaban a las escondidas, se alejaron tanto de casa que no supieron volver.
+—¿Dónde estamos, Pablo? —preguntó Lucía, con la voz temblorosa.
+—No lo sé, pero no te asustes. Seguiremos el camino de piedras blancas.
+Caminaron durante mucho rato. De pronto, oyeron un ruido extraño detrás de unos arbustos: alguien lloraba bajito.
+## Capítulo 2: Un dragón muy miedoso
+Los niños se asomaron con cuidado y vieron un pequeño dragón verde, escondido bajo una hoja gigante. Tenía los ojos llenos de lágrimas.
+—Me llamo Bruno —dijo el dragón—. Cuando llega la noche me da miedo la oscuridad, ¡y no encuentro mi cueva!
+Lucía sonrió, sacó de su mochila una linterna y exclamó: «¡Yo te ayudaré!». Entre risas, los tres siguieron la luz hasta la cueva de Bruno, que brillaba llena de luciérnagas.
+Desde aquel día, los hermanos visitaron cada semana a su nuevo amigo. Y colorín colorado, este cuento se ha acabado.
+## Palabras para repasar
+luciérnagas, arbustos, escondido, exclamó, hermanos`;
+
+/* ============ 3. DICTADO ============ */
+const NSIG={',':'coma','.':'punto',';':'punto y coma',':':'dos puntos','…':'puntos suspensivos'};
+function trozos(par){
+  // frases → partes cortas como las diría una maestra
+  const out=[];const fr=par.split(/(?<=[.!?…])\s+/).filter(Boolean);
+  fr.forEach((f,fi)=>{
+    let partes=f.split(/(?<=[,;:])\s+/).filter(Boolean);
+    // unir las muy cortas (<3 palabras)
+    const nw=s=>s.split(/\s+/).length;let m=[];
+    for(const p of partes){if(m.length&&nw(m[m.length-1])<3)m[m.length-1]+=' '+p;else m.push(p)}
+    if(m.length>1&&nw(m[m.length-1])<3){const u=m.pop();m[m.length-1]+=' '+u}
+    // partir las muy largas (>10 palabras) por una conjunción
+    const fin=[];for(const p of m){if(nw(p)<=10){fin.push(p);continue}
+      const w=p.split(/\s+/);let cut=-1,best=1e9;w.forEach((x,i)=>{if(i>2&&i<w.length-2&&/^(y|pero|que|cuando|donde|porque|mientras|aunque|con|sin|para|de|en)$/i.test(x)&&Math.abs(i-w.length/2)<best){best=Math.abs(i-w.length/2);cut=i}});
+      if(cut<0)cut=Math.round(w.length/2);fin.push(w.slice(0,cut).join(' '),w.slice(cut).join(' '))}
+    fin.forEach((p,pi)=>out.push({t:p,finPar:fi===fr.length-1&&pi===fin.length-1}));
+  });
+  return out;
+}
+function hablado(t,signos){
+  if(!signos)return t.replace(/[—–]/g,', ').replace(/[«»"“”]/g,'');
+  const M={'—':'guion','–':'guion','¿':'abrir interrogación','?':'cerrar interrogación','¡':'abrir exclamación','!':'cerrar exclamación','«':'abrir comillas','“':'abrir comillas','"':'abrir comillas','»':'cerrar comillas','”':'cerrar comillas',',':'coma','.':'punto',';':'punto y coma',':':'dos puntos','…':'puntos suspensivos'};
+  let o='';for(let i=0;i<t.length;i++){const c=t[i];
+    if(c==='.'&&/\d/.test(t[i-1]||'')&&/\d/.test(t[i+1]||'')){o+=c;continue}
+    if(M[c])o+=' , '+M[c]+' , ';else o+=c}
+  return o.replace(/(,\s*){2,}/g,', ').replace(/\s+/g,' ').replace(/^[\s,]+/,'').trim();
+}
+let steps=[],idx=0,gen=0,playing=false,voces=[];
+function prepara(){
+  steps=[];const o=opts();const tit=H.titulo;
+  if(o.intro){steps.push({k:'say',txt:'Voy a leer el texto completo. Escucha con atención y no escribas todavía.',pau:1200,lab:'Presentación',ver:'Lectura completa'});
+    steps.push({k:'say',txt:tit+'.',pau:900,lab:'Lectura completa',ver:tit});
+    H.caps.forEach(c=>{if(c.titulo)steps.push({k:'say',txt:c.titulo+'.',pau:700,lab:'Lectura completa',ver:c.titulo});c.parrafos.forEach(p=>steps.push({k:'say',txt:p.replace(/[—–]/g,', '),pau:1000,lab:'Lectura completa',ver:p}))});
+    steps.push({k:'say',txt:'Ahora empezamos el dictado. ¡Coge el lápiz!',pau:2500,lab:'Presentación',ver:'¡Empezamos!'})}
+  const sg=o.signos;
+  steps.push({k:'say',txt:'Título. '+tit,pau:ms(3,0),lab:'Dictado',ver:tit,d:1});
+  H.caps.forEach(c=>{
+    if(c.titulo)steps.push({k:'say',txt:c.titulo.replace(/^cap[ií]tulo\s+(\d+)\s*[:.-]?\s*/i,(m,n)=>'Capítulo '+n+'. '),pau:ms(3,0),lab:'Dictado',ver:c.titulo,d:1});
+    c.parrafos.forEach(par=>{const tz=trozos(par);tz.forEach((z,i)=>{
+      const w=z.t.split(/\s+/).length,fin=/[.!?…]$/.test(z.t),pa=ms(w,fin?1:0);
+      steps.push({k:'say',txt:hablado(z.t,sg)+(z.finPar&&sg&&i===tz.length-1?' punto y aparte':''),pau:pa+(z.finPar?800:0),lab:'Dictado',ver:z.t,d:1,dos:o.dos})})});
+  });
+  steps.push({k:'say',txt:'Hemos terminado el dictado.',pau:1500,lab:'Fin',ver:'Fin del dictado',d:1,finD:1});
+  if(o.final){steps.push({k:'say',txt:'Ahora lo leo otra vez para que revises lo que has escrito.',pau:1200,lab:'Repaso',ver:'Repaso final'});
+    steps.push({k:'say',txt:tit+'.',pau:900,lab:'Repaso',ver:tit});
+    H.caps.forEach(c=>{if(c.titulo)steps.push({k:'say',txt:c.titulo+'.',pau:700,lab:'Repaso',ver:c.titulo});c.parrafos.forEach(p=>steps.push({k:'say',txt:p.replace(/[—–]/g,', '),pau:1000,lab:'Repaso',ver:p}))})}
+  steps.push({k:'fin'});
+  premiado=0;idx=0;playing=false;gen++;speechSynthesis&&speechSynthesis.cancel();
+  $('ptitulo').textContent=H.titulo;$('cFin').classList.add('hide');$('texto').classList.add('hide');pinta();
+}
+const ms=(w,fin)=>Math.round((900+w*520+(fin?700:0)));    // ms base antes de multiplicar por "tiempo para escribir"
+function opts(){return{intro:$('tgIntro').classList.contains('on'),signos:$('tgSignos').classList.contains('on'),dos:$('tgDos').classList.contains('on'),final:$('tgFinal').classList.contains('on'),ver:$('tgVer').classList.contains('on'),vel:+$('vel').value,pau:+$('pau').value}}
+['tgIntro','tgSignos','tgDos','tgFinal','tgVer'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');if(id==='tgVer')pinta();else if(H&&!playing){const i=idx;prepara();}})
+$('pau').onchange=$('vel').onchange=()=>{};
+function pinta(){
+  const s=steps[Math.min(idx,steps.length-1)],tot=steps.filter(x=>x.d).length,n=steps.slice(0,idx+1).filter(x=>x.d).length;
+  const o=opts();
+  if(!s||s.k==='fin'){$('now').innerHTML='<div class="big">🎉</div><div class="st">¡Terminado!</div>'}
+  else{const oculto=!o.ver&&s.d;$('now').innerHTML=oculto?`<div class="big">✏️</div><div class="st">${s.lab} · escucha y escribe</div>`:`<div class="st">${s.lab}</div><div class="big" style="font-size:${s.ver.length>60?22:30}px">${s.ver}</div>`}
+  $('prog').style.width=(100*Math.min(idx,steps.length-1)/Math.max(1,steps.length-1))+'%';
+  $('cuenta').textContent=s&&s.d?`Parte ${Math.min(n,tot)} de ${tot}`:'';
+  $('bPlay').textContent=playing?'⏸':'▶';
+}
+function elegirVoces(){
+  const todas=window.speechSynthesis?speechSynthesis.getVoices():[];
+  const es=todas.filter(v=>/^es/i.test(v.lang)).sort((a,b)=>(/es[-_]ES/i.test(b.lang)?1:0)-(/es[-_]ES/i.test(a.lang)?1:0));
+  const otras=todas.filter(v=>!/^es/i.test(v.lang));
+  voces=es.concat(otras);
+  let g='';try{g=localStorage.getItem('dictado_voz')||''}catch(e){}
+  const op=(v,i)=>`<option value="${i}"${v.name===g?' selected':''}>${v.name.replace(/Microsoft |Google /,'')} (${v.lang})</option>`;
+  $('voz').innerHTML=voces.length?(es.length?'<optgroup label="Español">'+es.map(op).join('')+'</optgroup>':'')+(otras.length?'<optgroup label="Otros idiomas">'+otras.map((v,i)=>op(v,i+es.length)).join('')+'</optgroup>':''):'<option>Voz del dispositivo</option>'}
+$('voz').onchange=()=>{const v=voces[+$('voz').value];try{localStorage.setItem('dictado_voz',v?v.name:'')}catch(e){}$('bProbar').click()};
+if(window.speechSynthesis){elegirVoces();speechSynthesis.onvoiceschanged=elegirVoces}
+function decir(txt,rate){return new Promise(res=>{const g=gen;if(!window.speechSynthesis){setTimeout(res,txt.length*60/T);return}
+  const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';u.rate=rate;const v=voces[+$('voz').value];if(v){u.voice=v;u.lang=v.lang}
+  let ok=false;const fin=()=>{if(!ok){ok=true;clearTimeout(tm);res()}};u.onend=fin;u.onerror=fin;
+  const tm=setTimeout(fin,(txt.length*95/rate+3500)/T);          // por si el móvil no avisa del final
+  try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){fin()}})}
+const esperar=m=>new Promise(r=>setTimeout(r,m/T));
+async function correr(){
+  const g=++gen;playing=true;pinta();
+  while(g===gen&&idx<steps.length){
+    const s=steps[idx];pinta();
+    if(s.k==='fin'){playing=false;terminar();return}
+    const o=opts();
+    await decir(s.txt,o.vel);if(g!==gen)return;
+    if(s.dos){await esperar(500);if(g!==gen)return;await decir(s.txt,o.vel);if(g!==gen)return}
+    await esperar(s.pau*(s.d?o.pau:1));if(g!==gen)return;
+    if(s.finD){$('cFin').classList.remove('hide')}
+    idx++;
+  }
+}
+function parar(){gen++;playing=false;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}pinta()}
+let premiado=0;
+function terminar(){try{const P=window.parent&&window.parent!==window&&window.parent.app;if(P&&!premiado){premiado=1;P.awardSharedReward&&P.awardSharedReward(1);if(P.awardPrize)P.awardPrize('chicks')}}catch(e){}pinta();$('cFin').classList.remove('hide');$('now').innerHTML='<div class="big">🎉</div><div class="st">¡Dictado terminado!</div>'}
+$('bPlay').onclick=()=>{if(!H)return ir('p2');if(playing)parar();else{if(idx>=steps.length-1)idx=0;correr()}};
+function saltoD(dir){if(!H)return;let i=idx+dir;while(i>=0&&i<steps.length&&!(steps[i].d&&!steps[i].finD))i+=dir;if(i<0||i>=steps.length)return;const was=playing;parar();idx=i;pinta();if(was)correr()}
+$('bNext').onclick=()=>saltoD(1);$('bPrev').onclick=()=>saltoD(-1);
+$('bRep').onclick=()=>{if(!H)return;const was=playing;parar();pinta();correr()};
+$('bMostrar').onclick=()=>{$('texto').innerHTML=`<h3>${H.titulo}</h3>`+H.caps.map(c=>(c.titulo?`<h3>${c.titulo}</h3>`:'')+c.parrafos.map(p=>'<p>'+p+'</p>').join('')).join('');$('texto').classList.remove('hide');
+  $('repasar').innerHTML=H.repasar.length?'📌 Palabras para repasar: <b>'+H.repasar.join(', ')+'</b>':''};
+$('bProbar').onclick=()=>{const i=$('vozInfo');
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){i.style.color='#b91c1c';i.textContent='Este navegador no tiene voz. Ábrelo en Chrome (no desde una vista previa).';return}
+  elegirVoces();let oyo=false;const u=new SpeechSynthesisUtterance('Hola, soy el búho. Vamos a dictar.');u.lang='es-ES';u.rate=+$('vel').value;const v=voces[+$('voz').value];if(v){u.voice=v;u.lang=v.lang}
+  u.onstart=()=>{oyo=true;i.style.color='';i.textContent='¡Funciona! ✔'};u.onerror=e=>{i.style.color='#b91c1c';i.textContent='Error de voz: '+(e.error||'')};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  setTimeout(()=>{if(!oyo){i.style.color='#b91c1c';i.textContent='No suena: instala «Servicios de voz de Google» y activa una voz en español (Ajustes → Texto a voz).'}},2500)};
+$('bIsla').onclick=()=>{try{parar();window.parent.app.dictadoExit()}catch(e){history.back()}};
+lib();
+</script></body></html>
