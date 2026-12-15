@@ -5,7 +5,7 @@
 <style>
 :root{--marron:#6b3b0a;--oro:#ffd24a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;height:100%;background:#7cc8ff;font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;color:var(--marron);overflow:hidden;touch-action:none}
+html,body{margin:0;height:100%;background:#7cc8ff;font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;color:var(--marron);overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 canvas{position:fixed;inset:0;display:block}
 #hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;pointer-events:none;gap:8px}
 .pill{background:rgba(255,255,255,.92);border-radius:20px;padding:5px 12px;font-weight:900;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
@@ -121,10 +121,14 @@ function hud(){$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🖤'.r
 function aviso(t,ms){const m=$('msg');m.innerHTML=t;m.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.classList.remove('on'),ms||1500)}
 function part(x,y,col,n){for(let i=0;i<(n||12);i++)G.parts.push({x,y,vx:rnd(-120,120),vy:rnd(-220,60),life:rnd(.5,1),col,r:rnd(2,5)})}
 /* ====== juego ====== */
+let tSalto=0;
 function saltar(){if(!G||G.estado!=='juego')return;
-  if(G.ground){G.vy=CFG.SALTO;G.ground=false;G.dj=false;SND.salto()}
-  else if(!G.dj){G.dj=true;G.vy=CFG.SALTO*CFG.SALTO2;SND.salto2();part(PX,GY-G.y,'#fff',8)}}
-addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;saltar()});
+  const ahora=Date.now();if(ahora-tSalto<90)return;tSalto=ahora;          // pointer/touch/mouse pueden llegar juntos: cuenta una sola vez
+  if(G.ground){G.vy=CFG.SALTO;G.ground=false;G.dj=false;try{SND.salto()}catch(e){}}
+  else if(!G.dj){G.dj=true;G.vy=CFG.SALTO*CFG.SALTO2;try{SND.salto2()}catch(e){}part(PX,GY-G.y,'#fff',8)}}
+// entrada táctil robusta (iPad/Safari: no siempre llega pointerdown a window dentro del iframe)
+const _tocar=e=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,input,select,textarea'))return;if(e.cancelable&&e.type!=='pointerdown')e.preventDefault();saltar()};
+[window,document,cv].forEach(o=>{o.addEventListener('pointerdown',_tocar,{passive:false});o.addEventListener('touchstart',_tocar,{passive:false});o.addEventListener('mousedown',_tocar,{passive:false})});
 addEventListener('keydown',e=>{if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();saltar()}if(e.key==='p'||e.key==='Escape')pausa()});
 function activa(){if(G.boss)return G.bossQ&&!G.bossQ.done?G.bossQ:null;const q=G.qs[G.qi];return q&&!q.done&&q.x-G.wx<VW*.95?q:null}
 function resolver(q,egg,tiempo){
