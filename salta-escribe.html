@@ -40,7 +40,7 @@ canvas{position:fixed;inset:0;display:block}
   <p>Corre, salta y toca el huevo con la letra correcta</p>
   <div class="card"><h3>¿Qué quieres practicar?</h3>
     <div class="chips" id="temas">
-      <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="mix">Mezcla</button>
+      <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="rr">r / rr</button><button class="chip" data-t="mix">Mezcla</button>
     </div></div>
   <div class="card"><h3>Cómo se juega</h3><div style="font-size:14px;font-weight:700">👆 Toca para <b>saltar</b>; <b>dos toques</b> seguidos = salto doble (¡mucho más alto!).<br>🥚 Salta al huevo con la letra correcta.<br>🧱 Golpea con la cabeza los bloques <b>?</b> y coge el 🎁: te haces <b>grande</b> y puedes <b>pisar 3 enemigos</b>.<br>📦 Sube a las cajas y a las plataformas para conseguir ⭐.<br>🐌🦆🐸🦗 Esquiva a los bichos. ❤️ Tienes 3 vidas.<br>🐲 Al final, ¡vence al dragón!</div></div>
   <p id="rec"></p>
@@ -66,9 +66,17 @@ const CFG={CARGAS:3,SALTO2:.95,NIVELES:5,REP_MAX:8,NQ:8,BOSS_HITS:5,VIDAS:3,VEL:
 const BV=[['_aca','v','🐄'],['_arco','b','⛵'],['_entana','v','🪟'],['_otella','b','🍾'],['_ela','v','🕯️'],['_ruja','b','🧙'],['_olcán','v','🌋'],['_alón','b','⚽'],['_isita','v','👋'],['li_ro','b','📖'],['na_e','v','🚢'],['ca_allo','b','🐴'],['o_eja','v','🐑'],['_entilador','v','🌀'],['_olsa','b','👜'],['nu_e','b','☁️'],['lla_e','v','🔑'],['ár_ol','b','🌳'],['u_a','v','🍇'],['_ufanda','b','🧣']];
 const GJ=[['_irafa','j','🦒'],['_ente','g','👥'],['_ugar','j','🎮'],['_irasol','g','🌻'],['_arra','j','🏺'],['_ato','g','🐱'],['_amón','j','🍖'],['_abón','j','🧼'],['_igante','g','🧌'],['ca_ón','j','📦'],['_uego','j','🎲'],['_ugo','j','🧃'],['má_ico','g','🪄'],['_ardín','j','🌷'],['_eografía','g','🌍'],['_inete','j','🏇'],['_usano','g','🐛'],['_elatina','g','🍮'],['_oya','j','💎'],['_eringa','j','💉']];
 const HH=[['_ueso','h','🦴'],['_elado','h','🍦'],['_ormiga','h','🐜'],['_ospital','h','🏥'],['_ongo','h','🍄'],['_uevo','h','🥚'],['_ermano','h','👫'],['_oja','h','🍃'],['_elicóptero','h','🚁'],['_ámster','h','🐹'],['_arina','h','🌾'],['_orno','h','🔥'],['_ora','h','⏰'],['_isla','—','🏝️'],['_oso','—','🐻'],['_uña','—','💅'],['_abeja','—','🐝'],['_erizo','—','🦔'],['_ojo','—','👁️'],['_ola','—','🌊']];
-const OPC={bv:['b','v'],gj:['g','j'],h:['h','—']};
-const BANCO={bv:BV.map(x=>[...x,'bv']),gj:GJ.map(x=>[...x,'gj']),h:HH.map(x=>[...x,'h'])};
-BANCO.mix=[...BANCO.bv,...BANCO.gj,...BANCO.h];
+
+BV.push(['_ombero','b','🚒'],['_ombilla','b','💡'],['_icicleta','b','🚲'],['_allena','b','🐋'],['_ota','b','🥾'],['_ocadillo','b','🥪'],['_andera','b','🚩'],['_arba','b','🧔'],['_osque','b','🌲'],['_ebé','b','👶'],['_oca','b','👄'],['_razo','b','💪'],['_iolín','v','🎻'],['_erano','v','☀️'],['_aso','v','🥛'],['_estido','v','👗'],['_acaciones','v','🏖️'],['_ioleta','v','💜'],['_erdura','v','🥦'],['_aquero','v','🤠'],['_olante','v','🚗'],['_ídeo','v','📹'],['_iento','v','💨'],['sá_ana','b','🛏️'],['ta_la','b','📋'],['ca_ra','b','🐐'],['cuer_o','v','🐦‍⬛'],['lo_o','b','🐺'],['a_ión','v','✈️'],['_uey','b','🐂'],['llu_ia','v','🌧️'],['_otón','b','🔘'],['_alle','v','🏞️'],['_apor','v','♨️'],['_olígrafo','b','🖊️'],['cu_o','b','🪣']);
+GJ.push(['_enio','g','🧞'],['_emelos','g','👯'],['_imnasta','g','🤸'],['_ermen','g','🌱'],['_arabe','j','🧴'],['_ersey','j','🧥'],['_ardinero','j','🧑‍🌾'],['_uguete','j','🧸'],['_uez','j','⚖️'],['_ungla','j','🌴'],['tar_eta','j','💳'],['relo_','j','⌚'],['ca_a','j','📦'],['ore_a','j','👂'],['naran_a','j','🍊'],['mu_er','j','👩'],['via_e','j','🧳'],['cone_o','j','🐇'],['te_ado','j','🏠'],['espe_o','j','🪞'],['ti_eras','j','✂️'],['tri_o','g','🌾'],['_allina','g','🐔'],['ti_re','g','🐯'],['dra_ón','g','🐉'],['_uitarra','g','🎸'],['_ente_','g','🧑‍🤝‍🧑']);
+GJ.pop();
+HH.push(['_ielo','h','🧊'],['_ierba','h','🌿'],['_ada','h','🧚'],['_ombre','h','👨'],['_otel','h','🏨'],['_ucha','h','🐷'],['_erramienta','h','🔧'],['_umo','h','💨'],['_ipopótamo','h','🦛'],['_acha','h','🪓'],['_amaca','h','🛌'],['_amburguesa','h','🍔'],['_ierro','h','⚙️'],['_ilo','h','🧵'],['_uerto','h','🌱'],['_ogar','h','🏡'],['_alcón','h','🦅'],['_alo','h','😇'],['_ombro','h','🤷'],['zana_oria','h','🥕'],['ve_ículo','h','🚗'],['pro_ibido','h','🚫'],['co_ete','h','🚀'],['_abuelo','—','👴'],['_aire','—','🌬️'],['_ala','—','🪽'],['_ave','—','🐦'],['_anillo','—','💍'],['_aceite','—','🫒'],['_águila','—','🦅'],['_ardilla','—','🐿️'],['_abrazo','—','🤗'],['_escalera','—','🪜'],['_estrella','—','⭐'],['_elefante','—','🐘'],['_oro','—','🥇'],['_otoño','—','🍂'],['_ordenador','—','💻']);
+const RR=[['pe_o','rr','🐕'],['zo_o','rr','🦊'],['ca_o','rr','🚗'],['ti_a','rr','🌍'],['to_e','rr','🗼'],['guita_a','rr','🎸'],['ba_er','rr','🧹'],['co_er','rr','🏃'],['pa_illa','rr','🍖'],['ga_a','rr','🦅'],['bo_ador','rr','🧽'],['bu_o','rr','🫏'],['a_oz','rr','🍚'],['ca_etera','rr','🛣️'],['ce_ar','rr','🔒'],['piza_a','rr','🧑‍🏫'],['ba_il','rr','🛢️'],['gue_a','rr','⚔️'],['ba_a','rr','🍫'],['ca_era','rr','🏁'],
+ ['_atón','r','🐭'],['_ueda','r','🛞'],['_osa','r','🌹'],['_ana','r','🐸'],['_egalo','r','🎁'],['_obot','r','🤖'],['_ey','r','🤴'],['_ío','r','🏞️'],['_isa','r','😄'],['_adio','r','📻'],['_amo','r','💐'],['_eina','r','👸'],['_ayo','r','⚡'],
+ ['ca_acol','r','🐌'],['pe_a','r','🍐'],['pa_aguas','r','☔'],['co_azón','r','❤️'],['to_o','r','🐂'],['ma_iposa','r','🦋'],['a_ena','r','🏖️'],['ca_ta','r','✉️'],['ta_ta','r','🎂'],['pa_que','r','🛝'],['co_ona','r','👑'],['to_tuga','r','🐢'],['tibu_ón','r','🦈'],['ca_ne','r','🥩'],['son_isa','r','😊'],['en_edadera','r','🌿'],['al_ededor','r','⭕']];
+const OPC={bv:['b','v'],gj:['g','j'],h:['h','—'],rr:['r','rr']};
+const BANCO={bv:BV.map(x=>[...x,'bv']),gj:GJ.map(x=>[...x,'gj']),h:HH.map(x=>[...x,'h']),rr:RR.map(x=>[...x,'rr'])};
+BANCO.mix=[...BANCO.bv,...BANCO.gj,...BANCO.h,...BANCO.rr];
 /* ====== datos guardados ====== */
 const FK='salta_escribe_fallos_v1',RK='salta_escribe_rec_v1';
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}},guarda=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
@@ -91,7 +99,9 @@ const ENE={caracol:{e:'🐌',w:34,h:30,vx:-14},pato:{e:'🦆',w:38,h:36,vx:-42},
 const POOLS=[['caracol','pato'],['caracol','pato','rana'],['pato','rana','saltamontes'],['rana','saltamontes','cangrejo'],['pato','rana','saltamontes','cangrejo']];
 function nuevo(o){
   o=o||{};const rep=!!o.rep;nivel=o.nivel||1;
-  const base=rep?shuf(pend()).slice(0,CFG.REP_MAX):shuf(BANCO[tema]);
+  const VK='salta_vistas_v1',vistas=lee(VK);
+  const base=rep?shuf(pend()).slice(0,CFG.REP_MAX):shuf(BANCO[tema]).sort((a,b)=>(vistas[a[0]]||0)-(vistas[b[0]]||0));   // las que no han salido (o salieron hace más) van primero
+  if(!rep){const t=Date.now();base.slice(0,10).forEach((it,i)=>vistas[it[0]]=t+i);const ks=Object.keys(vistas);if(ks.length>600)ks.sort((a,b)=>vistas[a]-vistas[b]).slice(0,200).forEach(k=>delete vistas[k]);guarda(VK,vistas)}
   if(!base.length)return menu();
   const NQ=rep?Math.max(5,base.length):CFG.NQ,banco=base.slice();
   const qs=[],objs=[],solids=[],en=[];let cur=560;
