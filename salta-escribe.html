@@ -18,8 +18,9 @@ canvas{position:fixed;inset:0;display:block}
 #msg.on{opacity:1}
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,40,80,.55);padding:14px;text-align:center;overflow:auto}
 .ov.on{display:flex}
+body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
 .ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
-#bIslaM{align-self:flex-start;flex:none;border:0;border-radius:999px;padding:9px 14px;font:900 15px ui-rounded,system-ui;background:#fff;color:#5b3510;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#bIslaM{align-self:flex-start;flex:none;border:0;border-radius:999px;padding:8px 14px;font:900 14px ui-rounded,system-ui;background:#fff;color:#5b3510;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .ov h1,.ov h2{margin:0;color:#fff;text-shadow:0 3px 0 #b5651d,0 6px 12px rgba(0,0,0,.3);line-height:1.05}.ov h1{font-size:34px}.ov h2{font-size:30px}
 .ov p{margin:0;color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .card{background:#fff8e1;border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 rgba(0,0,0,.2);max-width:420px;width:100%}
@@ -58,10 +59,10 @@ const IMG_BASE='https://ereperezq-pixel.github.io/Imagenes/';
 const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]||k+'.png';
 const IM={};['huevo','huevo2','pol-run1','pol-run2','pol-jump','pol-hit','pol-win','ob-estrella','ob-huevo-roto','dn-idle','dn-hit','dn-fuego','dn-down'].forEach(k=>{const i=new Image();i.onerror=function(){this.onerror=null;this.src=nombre(k)};i.src=IMG_BASE+nombre(k);IM[k]=i});
 /* ====== conexión con la app (si estamos dentro de ella) ====== */
-const AP=(()=>{try{return window.parent&&window.parent!==window?window.parent.app:null}catch(e){return null}})();
+const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (p.eval('app') por si 'app' es una variable global let/const y no cuelga de window)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
 const premio=()=>{try{if(AP){AP._slActivo=true;return '<div class="pz">'+AP.prizeBoxHtml(AP.awardPrize('chicks'))+'</div>'}}catch(e){}return ''};
-const salir=()=>{try{if(AP&&AP.saltaExit)return AP.saltaExit()}catch(e){}location.href='./'};
+const salir=()=>{try{if(AP&&AP.saltaExit)return AP.saltaExit();if(AP&&AP.openLengua){const e=window.parent.document.getElementById('screen-sl');if(e){e.classList.add('hidden');e.innerHTML=''}return AP.openLengua()}}catch(e){}location.href='./'};
 const $=id=>document.getElementById(id);
 /* ====== AJUSTES (todo se cambia aquí) ====== */
 const CFG={CARGAS:3,SALTO2:.95,NIVELES:5,REP_MAX:8,NQ:8,BOSS_HITS:5,VIDAS:3,VEL:150,GRAV:1500,SALTO:560,SEPARA:170,PH:64,SLOW:.55};

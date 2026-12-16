@@ -139,6 +139,7 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const getApp=()=>(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();
 const T=window.TURBO||1;                       // (solo para pruebas)
 const GEN=[['😂','Humor'],['🎄','Navidad'],['🎃','Halloween'],['🐰','Pascua'],['🎮','Juegos'],['🧙','Fantasía'],['🕵️','Misterio'],['🐾','Animales'],['🚀','Ciencia ficción'],['🏴‍☠️','Aventuras'],['⚽','Deportes'],['🌍','Naturaleza']];
 let genSel='Fantasía';
@@ -318,7 +319,7 @@ async function correr(){
 }
 function parar(){gen++;playing=false;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}pinta()}
 let premiado=0;
-function terminar(){try{const P=window.parent&&window.parent!==window&&window.parent.app;if(P&&!premiado){premiado=1;P.awardSharedReward&&P.awardSharedReward(1);if(P.awardPrize)P.awardPrize('chicks')}}catch(e){}pinta();$('cFin').classList.remove('hide');$('now').innerHTML='<div class="big">🎉</div><div class="st">¡Dictado terminado!</div>'}
+function terminar(){try{const P=getApp();if(P&&!premiado){premiado=1;P.awardSharedReward&&P.awardSharedReward(1);if(P.awardPrize)P.awardPrize('chicks')}}catch(e){}pinta();$('cFin').classList.remove('hide');$('now').innerHTML='<div class="big">🎉</div><div class="st">¡Dictado terminado!</div>'}
 $('bPlay').onclick=()=>{if(!H)return ir('p2');if(playing)parar();else{if(idx>=steps.length-1)idx=0;correr()}};
 function saltoD(dir){if(!H)return;let i=idx+dir;while(i>=0&&i<steps.length&&!(steps[i].d&&!steps[i].finD))i+=dir;if(i<0||i>=steps.length)return;const was=playing;parar();idx=i;pinta();if(was)correr()}
 $('bNext').onclick=()=>saltoD(1);$('bPrev').onclick=()=>saltoD(-1);
@@ -370,7 +371,7 @@ async function correrP(){
   if(g===gw&&modo==='r'){playP=false;pintaP('<div class="big" style="font-size:34px">✅</div><div class="st" style="font-weight:800">Reto terminado. Corrige tus palabras.</div>','');finReto();return}
   if(g===gw){playP=false;pintaP('<div class="big" style="font-size:34px">🎉</div><div class="st" style="font-weight:800">¡Terminado!</div>','');
     $('listaFin').innerHTML=W.map((w,i)=>`${i+1}. ${w}`).join('<br>');$('cFinP').classList.remove('hide');
-    try{const P=window.parent&&window.parent!==window&&window.parent.app;if(P&&!premiadoP){premiadoP=1;P.awardSharedReward&&P.awardSharedReward(1)}}catch(e){}}
+    try{const P=getApp();if(P&&!premiadoP){premiadoP=1;P.awardSharedReward&&P.awardSharedReward(1)}}catch(e){}}
 }
 $('pPlay').onclick=()=>{if(modo==='r'&&!playP&&(revisando||R.i>=3)){$('cuentaP').textContent=revisando?'Primero corrige las palabras 👇':'Primero escribe las palabras clave 👇';return}
   if(playP){pararP();pintaP($('nowP').innerHTML,'En pausa')}else{premiadoP=0;correrP()}};
@@ -432,7 +433,7 @@ $('bComp').onclick=()=>{
   const usadas=new Set();
   dados.forEach(d=>{const j=claves.findIndex((c,ix)=>!usadas.has(ix)&&norm(c)===norm(d)&&d);if(j>=0){usadas.add(j);ok++;if(claves[j]!==d.toLowerCase()&&d)aviso+=' Ojo con la tilde de «'+claves[j]+'».'}});
   if(ok===3){
-    const P=(()=>{try{return window.parent&&window.parent!==window&&window.parent.app}catch(e){return null}})();
+    const P=getApp();
     try{if(P){P.awardSharedReward&&P.awardSharedReward(1);if(P.awardPrize)P.awardPrize('chicks')}}catch(e){}
     const era=R.n;R.n=Math.min(NIV,R.n+1);R.i=0;R.k=[];R.tri=-1;R.f=0;svR();infoR();
     $('cClaves').classList.add('hide');
@@ -446,6 +447,6 @@ function ponModo(m){modo=m;$('mR').classList.toggle('on',m==='r');$('mL').classL
 $('oMez').classList.add('hide');$('mR').onclick=()=>ponModo('r');$('mL').onclick=()=>ponModo('l');
 infoR();
 
-$('bIsla').onclick=()=>{try{parar();pararP();window.parent.app.dictadoExit()}catch(e){history.back()}};
+$('bIsla').onclick=()=>{try{parar();pararP()}catch(e){}try{const P=getApp();if(P&&P.dictadoExit)return P.dictadoExit();if(P&&P.openLengua){const e=window.parent.document.getElementById('screen-dc');if(e){e.classList.add('hidden');e.innerHTML=''}return P.openLengua()}}catch(e){}location.href='./'};
 lib();
 </script></body></html>
