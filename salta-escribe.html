@@ -262,7 +262,7 @@ function entraCueva(s){
   let pool=shuf(BANCO[tema]).filter(it=>!usadas.has(it[0]));if(pool.length<CFG.CUEVA)pool=shuf(BANCO[tema]);
   const tipos=shuf(['cajas','monedas','bloques'].concat(shuf(['cajas','monedas','bloques']).slice(0,CFG.CUEVA-3)));
   const sp={cajas:110,monedas:125,bloques:150};
-  const zonas=tipos.map((t,i)=>{const it=pool[i%pool.length],opts=shuf(OPC[it[3]]);return{t,it,opts,x0:520+i*880,sp:sp[t],done:false,res:null,items:opts.map((l,k)=>({l,k,x:520+i*880+200+k*sp[t]})),alt:shuf([46,150])}});
+  const zonas=tipos.map((t,i)=>{const it=pool[i%pool.length],opts=shuf(OPC[it[3]]);return{t,it,opts,x0:520+i*880,sp:sp[t],done:false,res:null,items:opts.map((l,k)=>({l,k,x:520+i*880+200+k*sp[t]})),alt:shuf([100,160])}});
   C={zonas,zi:0,ac:0,wx:0,y:0,vy:0,ground:true,dj:false,t:0,fase:'intro',ft:0,fin:520+(CFG.CUEVA-1)*880+200+125+300,hq:0,sx:s};
   aviso('🕳️ ¡Tubería secreta!<br>Acierta las '+CFG.CUEVA+' para ganar la capa',2300);hud();
 }
@@ -286,7 +286,7 @@ function actC(dt){
     if(!z.shown&&z.x0-C.wx<VW*.75){z.shown=true;$('q').style.display='';$('qe').textContent=z.it[2];$('qw').innerHTML=z.it[0].replace('_','<b>?</b>');$('q').querySelector('small').textContent=CTXT[z.t];C.hq=0}
     if(!z.done){for(const o of z.items){
       if(z.t==='cajas'){if(Math.abs(C.wx-o.x)<28&&C.vy>0&&C.y+PHC>=96&&py+PHC<110){eligeC(z,o.l);break}}
-      else if(z.t==='monedas'){if(Math.abs(C.wx-o.x)<30&&Math.abs(C.y+30-z.alt[o.k])<36){eligeC(z,o.l);break}}
+      else if(z.t==='monedas'){if(Math.abs(C.wx-o.x)<30&&C.y+PHC>z.alt[o.k]-26&&C.y<z.alt[o.k]+26){eligeC(z,o.l);break}}
       else{if(Math.abs(C.wx-o.x)<40&&C.vy<=0&&py>=40&&C.y<=46){C.y=46;C.vy=380;C.ground=false;eligeC(z,o.l);break}}}
       if(!z.done&&C.wx>z.x0+200+(z.opts.length-1)*z.sp+150){eligeC(z,null)}}
     if(z.done&&C.wx>z.x0+200+(z.opts.length-1)*z.sp+260){C.zi++}
