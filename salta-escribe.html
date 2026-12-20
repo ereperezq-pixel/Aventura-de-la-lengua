@@ -51,7 +51,7 @@ body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
   <button class="big" id="bPlay">▶ ¡A jugar!</button><button class="big b2" id="bRep" style="display:none"></button><button class="big b2" id="bSalirM">🏝️ Volver a la Isla</button>
 </div>
 <div class="ov" id="ovRegla"><h2 id="rgT"></h2><div class="card" id="rgC"></div><button class="big" id="bRg">▶ ¡A jugar!</button></div>
-<div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
+<div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #7a4210,0 0 10px rgba(0,0,0,.5)"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
 <div class="ov" id="ovPapel"></div>
 <div class="ov" id="ovPausa"><h2>⏸ Pausa</h2><button class="big" id="bSeguir">▶ Seguir</button><button class="big b2" id="bMenu1">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 <div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
@@ -226,13 +226,13 @@ const _tocar=e=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,input,sel
 addEventListener('keydown',e=>{if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();saltar()}if(e.key==='p'||e.key==='Escape')pausa()});
 function activa(){if(G.boss)return G.bossQ&&!G.bossQ.done?G.bossQ:null;const q=G.qs[G.qi];return q&&!q.done&&q.x-G.wx<VW*.95?q:null}
 function resolver(q,egg,tiempo){
-  q.done=true;let mal=false;
+  q.done=true;let mal=false,ex=false,okp=false;
   if(q.micro){   // micro-pregunta: sin vidas de por medio; la palabra vuelve al repaso si falla
-    if(egg&&egg.ok){egg.picked=true;G.est++;G.aciertos++;estrella();SND.ok();part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);aviso('✅ '+q.exp,2400)}
-    else{SND.mal();G.inv=0;anota(q.w);srsFail(q.w);if(egg)egg.picked=true;aviso((tiempo?'⏰ ':'❌ ')+q.exp,3000)}
+    if(egg&&egg.ok){egg.picked=true;G.est++;G.aciertos++;estrella();SND.ok();part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);ex=true;okp=true}
+    else{SND.mal();G.inv=0;anota(q.w);srsFail(q.w);if(egg)egg.picked=true;ex=true}
   }else if(egg&&egg.ok){
     egg.picked=true;G.est++;G.aciertos++;G.okSet[q.w]=1;estrella();SND.ok();srsOk(q.w);part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);
-    const r=regla(q.it);aviso('✅ <b>'+hl(q.it)+'</b>'+(r.id==='gen'?'':'<br><small style="font-size:.62em;font-weight:700">'+r.t+'</small>'),r.id==='gen'?1300:3200);habla(q.full);
+    ex=true;okp=true;
     if(G.boss){G.hits++;G.dragon='hit';G.dragT=.7}
   }else{
     G.vidas--;G.cape=false;SND.mal();G.inv=1.1;G.fails.push(q.full);G.failSet[q.w]=1;anota(q.w);srsFail(q.w);mal=true;
@@ -250,7 +250,7 @@ function resolver(q,egg,tiempo){
       G.boss=true;G.pend=1.2;aviso('🐲 ¡El dragón del castillo!<br>Acierta '+G.BH+' veces',2200)}
   }
   hud();$('q').style.display='none';
-  if(mal&&G.estado==='juego')setTimeout(()=>aprende(q,tiempo),350);
+  if(ex&&G.estado==='juego')setTimeout(()=>aprende(q,tiempo,okp),350);
 }
 function bossQ(){const it=G.banco[(G.bi++)%G.banco.length];G.bossQ=mkQ(it,G.wx+VW*.95);G.bw.push(fullOf(it))}
 function golpeBloque(s){SND.golpe();s.bump=.22;part(PX,GY-s.y0,'#d9783a',6);
@@ -349,14 +349,26 @@ function muestraRegla(){
   $('ovRegla').classList.add('on');habla('Nivel '+nivel+'. '+r.t.replace(/<[^>]+>/g,''),.9);
 }
 $('bRg').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('ovRegla').classList.remove('on');if(!G)return;G.espera=false;G.estado='juego';if(nivel===1)aviso('💡 Dos toques = salto doble<br>Golpea los bloques ? con la cabeza',2600)};
-let apQ=null;
-function aprende(q,tiempo){
-  if(!G||G.estado!=='juego')return;apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;const r=regla(q.it);
-  $('apW').innerHTML=(tiempo?'⏰ ':'')+hl(q.it);$('apR').innerHTML=r.id==='gen'?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;
-  $('ovAprende').classList.add('on');habla(q.full);
+let apQ=null,apTok=0;
+const limpia=t=>String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+function aprende(q,tiempo,ok){
+  if(!G||G.estado!=='juego')return;apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;
+  const w=$('apW'),b=$('bEnt'),tok=++apTok;
+  let txt,voz;
+  if(q.micro){txt=q.exp;w.innerHTML=(ok?'✅ ':'❌ ')+fullOf(q.it);voz=fullOf(q.it)+'. '+limpia(q.exp)}
+  else{const r=regla(q.it);txt=r.id==='gen'?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;w.innerHTML=(ok?'✅ ':tiempo?'⏰ ':'❌ ')+hl(q.it);voz=q.full+'. '+(r.id==='gen'?'':limpia(r.t))}
+  $('apR').innerHTML=txt;$('msg').classList.remove('on');
+  w.style.whiteSpace='nowrap';const len=limpia(w.textContent).length+2;w.style.fontSize=Math.max(22,Math.min(46,innerWidth*.92/(len*.62)))+'px';
+  b.disabled=true;b.style.opacity=.45;$('ovAprende').classList.add('on');
+  const min=Math.max(3500,limpia(txt).length*85);let t0=Date.now(),hecho=false;
+  const libera=()=>{if(hecho||tok!==apTok)return;hecho=true;b.disabled=false;b.style.opacity=1};
+  const ya=()=>{const r=min-(Date.now()-t0);r>0?setTimeout(libera,r):libera()};
+  apV=()=>{vozP(voz,.85).then(()=>{if(tok===apTok)ya()})};apV();
+  setTimeout(libera,min+9000);
 }
-$('bOye').onclick=()=>{if(apQ)habla(apQ.full)};
-$('bEnt').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('ovAprende').classList.remove('on');if(G&&G.espera){G.espera=false;G.estado='juego'}};
+let apV=()=>{};
+$('bOye').onclick=()=>{if(apQ)apV()};
+$('bEnt').onclick=()=>{if($('bEnt').disabled)return;apTok++;try{speechSynthesis.cancel()}catch(e){}$('ovAprende').classList.remove('on');if(G&&G.espera){G.espera=false;G.estado='juego'}};
 let papelTok=0;
 function vozP(t,r){return new Promise(res=>{if(!window.speechSynthesis){setTimeout(res,1200);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=r||.8;let g='';try{g=localStorage.getItem('dictado_voz')||''}catch(e){}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)),v=vs.find(v=>v.name===g)||vs[0];if(v){u.voice=v;u.lang=v.lang}let ok=false;const f=()=>{if(!ok){ok=true;res()}};u.onend=f;u.onerror=f;setTimeout(f,3000+t.length*150);speechSynthesis.speak(u)}catch(e){res()}})}
 const espP=ms=>new Promise(r=>setTimeout(r,ms));
@@ -453,7 +465,16 @@ function dibujaC(){
 /* ====== dibujo ====== */
 const CIE_A=[[124,200,255],[214,200,150],[120,134,150],[40,46,61]],CIE_B=[[205,236,255],[245,230,190],[170,178,190],[90,98,120]];
 function d0(){if(!G)return 0;return G.boss?1:Math.min(.75,G.qi/G.NQ*.75)}
-function spr(k,cx,by,h,flip,al){const im=IM[k];if(!im||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(al!==undefined)ctx.globalAlpha=al;ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+const MOR={};
+function morado(k){if(MOR[k])return MOR[k];const im=IM[k];if(!im||!im.naturalWidth)return null;
+  try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  const hsl2=(h,sa,l)=>{const C=(1-Math.abs(2*l-1))*sa,X=C*(1-Math.abs((h/60)%2-1)),m=l-C/2,t=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(h/60)%6];return[(t[0]+m)*255,(t[1]+m)*255,(t[2]+m)*255]};
+  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;if(df<.015&&mx>.9)continue;
+    let h=0;if(df>0){if(mx===r)h=((g-b)/df+6)%6;else if(mx===g)h=(b-r)/df+2;else h=(r-g)/df+4}h*=60;
+    if(df>.2&&(h<150||h>270))continue;   // ojos rojos, fuego, etc. se quedan igual
+    const l=(mx+mn)/2,sa=df===0?0:df/(1-Math.abs(2*l-1)),o=hsl2(278,Math.min(1,Math.max(sa,.5)),Math.min(.8,l*1.12+.04));a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2]}
+  x.putImageData(d,0,0);return MOR[k]=c}catch(e){return MOR[k]=im}}
+function spr(k,cx,by,h,flip,al){if(k.slice(0,3)==='dn-'){const m=morado(k);if(m&&m!==IM[k]){const w=h*m.width/m.height;ctx.save();if(al!==undefined)ctx.globalAlpha=al;ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(m,-w/2,-h,w,h);ctx.restore();return}}const im=IM[k];if(!im||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(al!==undefined)ctx.globalAlpha=al;ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
 function nube(x,y,r,c,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();[[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.35,-.35,.7],[.45,-.3,.62]].forEach(([dx,dy,k])=>{ctx.moveTo(x+dx*r+r*k,y+dy*r);ctx.arc(x+dx*r,y+dy*r,r*k,0,7)});ctx.fill();ctx.restore()}
 const hash=n=>{const h=Math.sin(n*12.9898)*43758.5;return h-Math.floor(h)};
 function fondo(wx,d){
@@ -537,7 +558,7 @@ $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true})
 $('bSig').onclick=()=>nuevo({nivel:nivel+1});
 $('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
-const menu=()=>{G=null;C=null;papelTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
+const menu=()=>{G=null;C=null;papelTok++;apTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
 document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);$('bSalirM').onclick=salir;
 
