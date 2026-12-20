@@ -50,6 +50,9 @@ body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
   <p id="rec"></p>
   <button class="big" id="bPlay">▶ ¡A jugar!</button><button class="big b2" id="bRep" style="display:none"></button><button class="big b2" id="bSalirM">🏝️ Volver a la Isla</button>
 </div>
+<div class="ov" id="ovRegla"><h2 id="rgT"></h2><div class="card" id="rgC"></div><button class="big" id="bRg">▶ ¡A jugar!</button></div>
+<div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
+<div class="ov" id="ovPapel"></div>
 <div class="ov" id="ovPausa"><h2>⏸ Pausa</h2><button class="big" id="bSeguir">▶ Seguir</button><button class="big b2" id="bMenu1">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 <div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 
@@ -78,9 +81,59 @@ HH.push(['_ielo','h','🧊'],['_ierba','h','🌿'],['_ada','h','🧚'],['_ombre'
 const RR=[['pe_o','rr','🐕'],['zo_o','rr','🦊'],['ca_o','rr','🚗'],['ti_a','rr','🌍'],['to_e','rr','🗼'],['guita_a','rr','🎸'],['ba_er','rr','🧹'],['co_er','rr','🏃'],['pa_illa','rr','🍖'],['ga_a','rr','🦅'],['bo_ador','rr','🧽'],['bu_o','rr','🫏'],['a_oz','rr','🍚'],['ca_etera','rr','🛣️'],['ce_ar','rr','🔒'],['piza_a','rr','🧑‍🏫'],['ba_il','rr','🛢️'],['gue_a','rr','⚔️'],['ba_a','rr','🍫'],['ca_era','rr','🏁'],
  ['_atón','r','🐭'],['_ueda','r','🛞'],['_osa','r','🌹'],['_ana','r','🐸'],['_egalo','r','🎁'],['_obot','r','🤖'],['_ey','r','🤴'],['_ío','r','🏞️'],['_isa','r','😄'],['_adio','r','📻'],['_amo','r','💐'],['_eina','r','👸'],['_ayo','r','⚡'],
  ['ca_acol','r','🐌'],['pe_a','r','🍐'],['pa_aguas','r','☔'],['co_azón','r','❤️'],['to_o','r','🐂'],['ma_iposa','r','🦋'],['a_ena','r','🏖️'],['ca_ta','r','✉️'],['ta_ta','r','🎂'],['pa_que','r','🛝'],['co_ona','r','👑'],['to_tuga','r','🐢'],['tibu_ón','r','🦈'],['ca_ne','r','🥩'],['son_isa','r','😊'],['en_edadera','r','🌿'],['al_ededor','r','⭕']];
+
+/* palabras que son formas de un verbo (micro-pregunta: ¿de qué verbo viene?) y palabras polisémicas (micro-pregunta: ¿qué puede ser?) */
+BV.push(['_anco','b','🪑'],['_omba','b','💣'],['ha_laba','b','🗣️'],['su_ió','b','🧗'],['escri_ió','b','✍️'],['reci_ió','b','📬'],['de_e','b','🙏'],['lle_aba','v','🛒'],['mo_ió','v','🚶'],['vol_ió','v','🔙'],['anda_a','b','🚶‍♂️'],['sal_ó','v','🛟'],['lava_a','b','🧼'],['vi_ió','v','🏠'],['be_ía','b','🥤']);
+GJ.push(['ho_a','j','🍃'],['_oma','g','🧽'],['ju_ando','g','🎮'],['ju_aba','g','🎲'],['co_emos','g','🍎'],['esco_ió','g','👆'],['diri_ió','g','🧭'],['prote_ió','g','🛡️'],['ele_ía','g','🗳️'],['tra_o','j','🎁'],['di_o','j','💬'],['via_aba','j','🧳'],['traba_aba','j','🔨'],['ba_aba','j','⬇️']);
+HH.push(['_ablando','h','🗣️'],['_acía','h','🔧'],['_abía','h','📖'],['_ice','h','🛠️'],['_ubo','h','📌'],['_ervía','h','🍲'],['_uyó','h','🏃‍♂️'],['a_orrando','h','💰']);
+RR.push(['co_ió','rr','🏃'],['ba_ía','rr','🧹'],['ce_ó','rr','🚪'],['ce_aba','rr','🔒'],['_ompió','r','💥'],['_eía','r','😂'],['_ecibió','r','📦'],['ti_ó','r','🎯'],['mi_ó','r','👀'],['llo_aba','r','😢'],['abu_ía','rr','😴']);
+const VERB={'ha_laba':'hablar','su_ió':'subir','escri_ió':'escribir','reci_ió':'recibir','de_e':'deber','lle_aba':'llevar','mo_ió':'mover','vol_ió':'volver','anda_a':'andar','sal_ó':'salvar','lava_a':'lavar','vi_ió':'vivir','be_ía':'beber',
+ 'ju_ando':'jugar','ju_aba':'jugar','co_emos':'coger','esco_ió':'escoger','diri_ió':'dirigir','prote_ió':'proteger','ele_ía':'elegir','tra_o':'traer','di_o':'decir','via_aba':'viajar','traba_aba':'trabajar','ba_aba':'bajar',
+ '_ablando':'hablar','_acía':'hacer','_abía':'haber','_ice':'hacer','_ubo':'haber','_ervía':'hervir','_uyó':'huir','a_orrando':'ahorrar',
+ 'co_ió':'correr','ba_ía':'barrer','ce_ó':'cerrar','ce_aba':'cerrar','_ompió':'romper','_eía':'reír','_ecibió':'recibir','ti_ó':'tirar','mi_ó':'mirar','llo_aba':'llorar','abu_ía':'aburrir'};
+const POLI={'_ela':['una luz de cera','la tela de un barco'],'_ota':['un zapato alto','un recipiente de vino'],'cu_o':['un recipiente para agua','una figura de 6 caras'],'ta_la':['una plancha de madera','la lista de multiplicar'],'_aso':['para beber','un tubo por donde va la sangre'],'_anco':['un asiento','donde se guarda el dinero','un grupo de peces'],'_omba':['para sacar agua','un explosivo'],'_olsa':['un saco para llevar cosas','donde se compran acciones'],
+ '_ato':['un animal','una herramienta del coche'],'_oma':['para borrar','un material elástico'],'ho_a':['la de un árbol','la de un cuaderno','la de un cuchillo'],'ca_a':['donde se guarda algo','donde se paga en la tienda'],
+ '_osa':['una flor','un color'],'co_ona':['la de un rey','una de flores','una parte del diente'],'ca_ta':['la que se envía por correo','la de la baraja','la del restaurante'],'ca_era':['correr una carrera','los estudios de la universidad']};
 const OPC={bv:['b','v'],gj:['g','j'],h:['h','—'],rr:['r','rr']};
 const BANCO={bv:BV.map(x=>[...x,'bv']),gj:GJ.map(x=>[...x,'gj']),h:HH.map(x=>[...x,'h']),rr:RR.map(x=>[...x,'rr'])};
 BANCO.mix=[...BANCO.bv,...BANCO.gj,...BANCO.h,...BANCO.rr];
+/* ====== reglas de ortografía (una por nivel) ====== */
+const REGLAS=[
+ {id:'mb',g:'bv',t:'Antes de <b>b</b> siempre se escribe <b>m</b> (mb): bombero, ombligo.',f:(p,c)=>c==='b'&&/mb/.test(p)},
+ {id:'bl',g:'bv',t:'Antes de <b>l</b> o <b>r</b> siempre va <b>b</b> (bl, br): blanco, brazo.',f:(p,c,gi,w)=>c==='b'&&/[lr]/.test(p[gi+1]||'')},
+ {id:'aba',g:'bv',t:'El pasado de los verbos en <b>-ar</b> termina en <b>-aba</b>, con <b>b</b>: hablaba, andaba.',f:(p,c,gi)=>c==='b'&&p.substr(gi-1,3)==='aba'},
+ {id:'bir',g:'bv',t:'Los verbos terminados en <b>-bir</b> llevan <b>b</b>: escribir, recibir, subir (excepciones: hervir, servir, vivir).',f:(p,c,gi,w)=>c==='b'&&/(bir)$/.test(VERB[w]||'')},
+ {id:'vir',g:'bv',t:'Los verbos <b>vivir, servir y hervir</b> y los que empiezan por <b>lle-</b>, <b>mo-</b>, <b>vol-</b> se escriben con <b>v</b>.',f:(p,c,gi,w)=>c==='v'&&!!VERB[w]},
+ {id:'bu',g:'bv',t:'Las palabras que empiezan por <b>bu-</b>, <b>bus-</b>, <b>bur-</b>, <b>bi-</b>, <b>bis-</b> llevan <b>b</b>: bus, burro, bicicleta, bizcocho.',f:(p,c,gi)=>c==='b'&&gi===0&&/^b(u|i)/.test(p)},
+ {id:'ger',g:'gj',t:'Los verbos terminados en <b>-ger</b> y <b>-gir</b> llevan <b>g</b>: coger, proteger, dirigir, elegir (excepciones: tejer, crujir).',f:(p,c,gi,w)=>c==='g'&&/(ger|gir)$/.test(VERB[w]||'')},
+ {id:'jug',g:'gj',t:'El verbo <b>jugar</b> se escribe con <b>j</b> al principio y con <b>g</b>: jugar, jugando, jugaba, jugamos.',f:(p,c,gi,w)=>VERB[w]==='jugar'},
+ {id:'traj',g:'gj',t:'El pasado de <b>decir</b> y <b>traer</b> lleva <b>j</b>: dijo, trajo. Los verbos <b>viajar, trabajar, bajar</b> también.',f:(p,c,gi,w)=>c==='j'&&!!VERB[w]},
+ {id:'aje',g:'gj',t:'Las palabras terminadas en <b>-aje</b> y <b>-eje</b> llevan <b>j</b>: viaje, mensaje, garaje.',f:(p,c)=>c==='j'&&/(aje|eje)$/.test(p)},
+ {id:'gei',g:'gj',t:'Con <b>ge</b> y <b>gi</b> se escribe <b>g</b> en muchas palabras: gente, gigante, gimnasio. ¡Ojo! Algunas llevan <b>j</b>: jirafa, jinete.',f:(p,c,gi)=>c==='g'&&/[ei]/.test(p[gi+1]||'')},
+ {id:'gaou',g:'gj',t:'Con <b>ga, go, gu, gl, gr</b> el sonido suave se escribe con <b>g</b>: gato, tigre, goma.',f:(p,c,gi)=>c==='g'},
+ {id:'jota',g:'gj',t:'Con <b>ja, jo, ju</b> se escribe <b>j</b>: jamón, hoja, jugo. Con <b>je, ji</b> hay que aprenderlas: jirafa, jersey.',f:(p,c)=>c==='j'},
+ {id:'hverbo',g:'h',t:'Los verbos <b>haber, hacer, hablar, hervir, huir</b> y <b>ahorrar</b> llevan <b>h</b> en todas sus formas: había, hacía, hice, hubo.',f:(p,c,gi,w)=>c==='h'&&!!VERB[w]},
+ {id:'hue',g:'h',t:'Las palabras que empiezan por <b>hue-</b>, <b>hie-</b>, <b>hui-</b> y <b>hia-</b> llevan <b>h</b>: huevo, hielo, huir.',f:(p,c)=>c==='h'&&/^(hue|hie|hui|hia)/.test(p)},
+ {id:'hmedia',g:'h',t:'Hay <b>h</b> en medio de palabras que no suenan: zanahoria, vehículo, prohibido, cohete. ¡Hay que memorizarlas!',f:(p,c,gi)=>c==='h'&&gi>0},
+ {id:'sinh',g:'h',t:'Hay palabras que <b>no llevan h</b>: abuelo, aire, escalera, estrella. Si empieza por vocal y no es de la familia de una con h, no la lleva.',f:(p,c)=>c==='—'},
+ {id:'hini',g:'h',t:'Hay palabras con <b>h</b> al principio que no suena y hay que memorizar: hombre, hotel, hacha, humo.',f:(p,c)=>c==='h'},
+ {id:'rr',g:'rr',t:'La <b>rr</b> solo va <b>entre vocales</b> y suena fuerte: perro, tierra, guitarra.',f:(p,c)=>c==='rr'},
+ {id:'rini',g:'rr',t:'Al <b>principio de palabra</b> la r suena fuerte pero se escribe con <b>una sola r</b>: ratón, rosa, rana.',f:(p,c,gi)=>c==='r'&&gi===0},
+ {id:'rnls',g:'rr',t:'Después de <b>n, l, s</b> la r suena fuerte pero se escribe con <b>una sola r</b>: sonrisa, alrededor, enredadera.',f:(p,c,gi)=>c==='r'&&/[nls]/.test(p[gi-1]||'')},
+ {id:'rsuave',g:'rr',t:'Entre vocales, la <b>r suave</b> se escribe con <b>una sola r</b>: pera, toro, caracol, miró.',f:(p,c)=>c==='r'}
+];
+const REGLA_GEN={id:'gen',t:'Fíjate bien en cada palabra y en su letra. Léela en voz baja antes de saltar.'};
+const fullOf=it=>it[0].replace('_',it[1]==='—'?'':it[1]);
+function regla(it){const w=it[0],gi=w.indexOf('_'),p=fullOf(it);for(const r of REGLAS)if(r.g===it[3]&&r.f(p,it[1],gi,w))return r;return REGLA_GEN}
+const hl=it=>it[0].replace('_','<u style="color:#16a34a;text-decoration:none;border-bottom:4px solid #16a34a">'+(it[1]==='—'?'·':it[1])+'</u>');
+/* ====== repaso espaciado: una palabra fallada vuelve a los 1, 3 y 7 días; se da por aprendida con 3 aciertos ====== */
+const SK='salta_srs_v1',DIA=864e5,INTV=[1,3,7];
+const srsFail=w=>{const o=lee(SK);o[w]={b:0,d:Date.now()+20*36e5};guarda(SK,o)};
+const srsOk=w=>{const o=lee(SK),r=o[w];if(!r||r.d>Date.now())return;r.b++;if(r.b>=3)delete o[w];else r.d=Date.now()+INTV[r.b]*DIA;guarda(SK,o)};
+const srsDue=()=>{const o=lee(SK),n=Date.now();return Object.keys(o).filter(k=>o[k].d<=n)};
+/* ====== voz del dispositivo (la que se eligió en el dictado, si hay) ====== */
+function habla(t,r){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=r||.85;let g='';try{g=localStorage.getItem('dictado_voz')||''}catch(e){}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));const v=vs.find(v=>v.name===g)||vs[0];if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u);return true}catch(e){return false}}
+
 /* ====== datos guardados ====== */
 const FK='salta_escribe_fallos_v1',RK='salta_escribe_rec_v1';
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}},guarda=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
@@ -104,12 +157,26 @@ const POOLS=[['caracol','pato'],['caracol','pato','rana'],['pato','rana','saltam
 function nuevo(o){
   o=o||{};C=null;const rep=!!o.rep;nivel=o.nivel||1;
   const VK='salta_vistas_v1',vistas=lee(VK);
-  const base=rep?shuf(pend()).slice(0,CFG.REP_MAX):shuf(BANCO[tema]).sort((a,b)=>(vistas[a[0]]||0)-(vistas[b[0]]||0));   // las que no han salido (o salieron hace más) van primero
-  if(!rep){const t=Date.now();base.slice(0,10).forEach((it,i)=>vistas[it[0]]=t+i);const ks=Object.keys(vistas);if(ks.length>600)ks.sort((a,b)=>vistas[a]-vistas[b]).slice(0,200).forEach(k=>delete vistas[k]);guarda(VK,vistas)}
+  const ord=rep?[]:shuf(BANCO[tema]).sort((a,b)=>(vistas[a[0]]||0)-(vistas[b[0]]||0));   // las que no han salido (o salieron hace más) van primero
+  let rl=null,base;
+  if(rep)base=shuf(pend()).slice(0,CFG.REP_MAX);
+  else{
+    // regla de este nivel: las reglas de las que hay palabras de sobra, una por nivel
+    const cnt={};ord.forEach(it=>{const r=regla(it);cnt[r.id]=(cnt[r.id]||0)+1});
+    const rs=[];REGLAS.forEach(r=>{if((cnt[r.id]||0)>=5&&(tema==='mix'||r.g===tema)&&!rs.includes(r))rs.push(r)});
+    rl=rs.length?rs[(nivel-1)%rs.length]:REGLA_GEN;
+    const due=srsDue().map(w=>ord.find(it=>it[0]===w)).filter(Boolean).slice(0,3);
+    const delRegla=ord.filter(it=>regla(it).id===rl.id&&!due.includes(it)),resto=ord.filter(it=>!due.includes(it)&&regla(it).id!==rl.id);
+    base=[...due,...delRegla,...resto];
+    // al menos 2 palabras con micro-pregunta (verbo o significados) entre las del nivel
+    const meta=it=>VERB[it[0]]||POLI[it[0]];let k=base.slice(0,CFG.NQ).filter(meta).length;
+    for(const it of base.slice(CFG.NQ)){if(k>=2)break;if(meta(it)){const j=CFG.NQ-1-(k);base.splice(base.indexOf(it),1);base.splice(Math.max(due.length,j),0,it);k++}}
+    base.splice(0,CFG.NQ,...shuf(base.slice(0,CFG.NQ)));
+    const t=Date.now();base.slice(0,10).forEach((it,i)=>vistas[it[0]]=t+i);const ks=Object.keys(vistas);if(ks.length>600)ks.sort((a,b)=>vistas[a]-vistas[b]).slice(0,200).forEach(k=>delete vistas[k]);guarda(VK,vistas)}
   if(!base.length)return menu();
   const NQ=rep?Math.max(5,base.length):CFG.NQ,banco=base.slice();
   const qs=[],objs=[],solids=[],en=[];let cur=560;
-  const addEn=x=>{const k=shuf(POOLS[Math.min(nivel,5)-1])[0];en.push({k,d:ENE[k],x,y:0,vy:0,t:0,next:rnd(.2,.9),dead:0,dt:0});objs.push({t:'st',x:x-8,h:112,got:0})};
+  const addEn=x=>{const k=shuf(POOLS[1])[0];en.push({k,d:ENE[k],x,y:0,vy:0,t:0,next:rnd(.2,.9),dead:0,dt:0});objs.push({t:'st',x:x-8,h:112,got:0})};
   const bl=(x0,y0,y1,kind)=>solids.push({kind,x0,x1:x0+44,y0,y1,used:false,bump:0});
   function segmento(cur,prim){
     const pats=prim?['bloques']:shuf(['enemigos','enemigos','escaleras','bloques','alta']).slice(0,2);
@@ -120,16 +187,28 @@ function nuevo(o){
       else{const x=cur+80;[0,1,2].forEach(k=>bl(x+k*44,132,168,'ladrillo'));[0,1,2].forEach(k=>objs.push({t:'st',x:x+22+k*44,h:210,got:0}));cur=x+132+260}
     }
     return cur}
-  for(let i=0;i<NQ;i++){cur=segmento(cur,i===0)+160;qs.push(mkQ(banco[i%banco.length],cur));cur+=CFG.SEPARA*2+520}
-  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:false,cargas:0,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,pend:0,cape:false,cuevaOk:rep,tj:false,
-     NQ,rep,nivel,BH:Math.min(8,CFG.BOSS_HITS+nivel-1),vel:CFG.VEL*(1+.1*(nivel-1)),okSet:{},failSet:{},base};
-  ['ovMenu','ovFin','ovPausa'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
+  let nMicro=0;
+  for(let i=0;i<NQ;i++){const it=banco[i%banco.length];cur=segmento(cur,i===0)+160;qs.push(mkQ(it,cur));cur+=CFG.SEPARA*2+520;
+    if(!rep&&nMicro<3&&(VERB[it[0]]||POLI[it[0]])){nMicro++;cur=segmento(cur,false)+160;qs.push(mkMicro(it,cur));cur+=240*2+520}}
+  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:false,cargas:0,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:false,cuevaOk:rep,tj:false,
+     NQ:qs.length,NB:NQ,rep,nivel,rl,espera:false,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base};
+  ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
+  if(!rep)return muestraRegla();
   if(rep)aviso('🎯 Repaso de tus fallos',1600);else if(nivel>1)aviso('⭐ Nivel '+nivel,1400);else aviso('💡 Dos toques = salto doble<br>Golpea los bloques ? con la cabeza',2600);
+}
+
+function mkMicro(it,x){
+  const w=it[0],full=fullOf(it),sep=240,hs=shuf([92,134,176]);let pregunta,ok,dis,exp;
+  if(VERB[w]){const inf=VERB[w],todos=[...new Set(Object.values(VERB))].filter(v=>v!==inf);ok=inf;dis=shuf(todos).slice(0,2);pregunta=`¿De qué <b>verbo</b> viene «${full}»?`;exp=`«${full}» viene del verbo <b>${inf}</b>`}
+  else{const m=POLI[w],mine=new Set(m);ok=shuf(m)[0];const otros=[...new Set(Object.values(POLI).flat())].filter(v=>!mine.has(v));dis=shuf(otros).slice(0,2);pregunta=`«${full}» puede ser…`;exp=`«${full}» puede ser: <b>${m.join('</b> / <b>')}</b>`}
+  const opts=shuf([ok,...dis]),ctx2=document.createElement('canvas').getContext('2d');ctx2.font='800 17px ui-rounded,system-ui';
+  return{x,w,c:ok,e:it[2],grp:it[3],micro:true,kind:VERB[w]?'verbo':'poli',pregunta,exp,base:it,sep,done:false,
+    eggs:opts.map((l,i)=>({x:x+i*sep,h:hs[i],l,ok:l===ok,plate:true,hw:Math.max(40,Math.min(118,ctx2.measureText(l).width/2+16)),picked:false,gone:0})),full:ok}
 }
 function mkQ(it,x){
   const [w,c,e,grp]=it;const ops=OPC[grp],n=ops.length;
   const alturas=shuf([92,134,176]).slice(0,n),orden=shuf(ops);
-  return{x,w,c,e,grp,done:false,eggs:orden.map((l,i)=>({x:x+i*CFG.SEPARA,h:alturas[i],l,ok:l===c,img:i%2?'huevo2':'huevo',picked:false,gone:0})),full:w.replace('_',c==='—'?'':c)};
+  return{x,w,c,e,grp,it,done:false,eggs:orden.map((l,i)=>({x:x+i*CFG.SEPARA,h:alturas[i],l,ok:l===c,img:i%2?'huevo2':'huevo',picked:false,gone:0})),full:w.replace('_',c==='—'?'':c)};
 }
 function hud(){$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-G.vidas));$('hs').textContent='⭐ '+G.est;$('hc').style.display=G.cape?'':'none';$('hp').textContent=(C&&G.estado==='cueva')?`🕳️ ${Math.min(C.zi+1,C.zonas.length)}/${C.zonas.length}`:G.boss?`🐲 ${G.hits}/${G.BH}`:`${Math.min(G.qi+1,G.NQ)}/${G.NQ}`;$('hb').style.display=G.big?'':'none';$('hb').textContent='💪 ×'+G.cargas}
 function aviso(t,ms){const m=$('msg');m.innerHTML=t;m.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.classList.remove('on'),ms||1500)}
@@ -147,12 +226,16 @@ const _tocar=e=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,input,sel
 addEventListener('keydown',e=>{if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();saltar()}if(e.key==='p'||e.key==='Escape')pausa()});
 function activa(){if(G.boss)return G.bossQ&&!G.bossQ.done?G.bossQ:null;const q=G.qs[G.qi];return q&&!q.done&&q.x-G.wx<VW*.95?q:null}
 function resolver(q,egg,tiempo){
-  q.done=true;
-  if(egg&&egg.ok){
-    egg.picked=true;G.est++;G.aciertos++;G.okSet[q.w]=1;estrella();SND.ok();part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);aviso('✅ '+q.full,1100);
+  q.done=true;let mal=false;
+  if(q.micro){   // micro-pregunta: sin vidas de por medio; la palabra vuelve al repaso si falla
+    if(egg&&egg.ok){egg.picked=true;G.est++;G.aciertos++;estrella();SND.ok();part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);aviso('✅ '+q.exp,2400)}
+    else{SND.mal();G.inv=0;anota(q.w);srsFail(q.w);if(egg)egg.picked=true;aviso((tiempo?'⏰ ':'❌ ')+q.exp,3000)}
+  }else if(egg&&egg.ok){
+    egg.picked=true;G.est++;G.aciertos++;G.okSet[q.w]=1;estrella();SND.ok();srsOk(q.w);part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);
+    const r=regla(q.it);aviso('✅ <b>'+hl(q.it)+'</b>'+(r.id==='gen'?'':'<br><small style="font-size:.62em;font-weight:700">'+r.t+'</small>'),r.id==='gen'?1300:3200);habla(q.full);
     if(G.boss){G.hits++;G.dragon='hit';G.dragT=.7}
   }else{
-    G.vidas--;G.cape=false;SND.mal();G.inv=1.1;G.fails.push(q.full);G.failSet[q.w]=1;anota(q.w);aviso(tiempo?'⏰ Era <u>'+q.full+'</u>':'❌ Era <u>'+q.full+'</u>',1900);
+    G.vidas--;G.cape=false;SND.mal();G.inv=1.1;G.fails.push(q.full);G.failSet[q.w]=1;anota(q.w);srsFail(q.w);mal=true;
     if(egg)egg.picked=true;if(G.boss){G.dragon='fuego';G.dragT=.8}
   }
   hud();
@@ -167,8 +250,9 @@ function resolver(q,egg,tiempo){
       G.boss=true;G.pend=1.2;aviso('🐲 ¡El dragón del castillo!<br>Acierta '+G.BH+' veces',2200)}
   }
   hud();$('q').style.display='none';
+  if(mal&&G.estado==='juego')setTimeout(()=>aprende(q,tiempo),350);
 }
-function bossQ(){const it=G.banco[(G.bi++)%G.banco.length];G.bossQ=mkQ(it,G.wx+VW*.95);}
+function bossQ(){const it=G.banco[(G.bi++)%G.banco.length];G.bossQ=mkQ(it,G.wx+VW*.95);G.bw.push(fullOf(it))}
 function golpeBloque(s){SND.golpe();s.bump=.22;part(PX,GY-s.y0,'#d9783a',6);
   if(s.kind==='regalo'&&!s.used){s.used=true;const kind=(Math.random()<.25&&G.vidas<CFG.VIDAS)?'corazon':'grande';G.gifts.push({x:(s.x0+s.x1)/2,y:s.y1,vy:380,vx:25,kind,t:0});SND.regalo()}}
 function dañar(){
@@ -185,7 +269,7 @@ function actualizar(dt){
   if(G.boss&&!G.bossQ&&G.pend>0){G.pend-=dt;if(G.pend<=0)bossQ()}
   if(G.boss&&G.bossQ&&G.bossQ.done&&G.pend>0){G.pend-=dt;if(G.pend<=0)bossQ()}
   const q=activa();let mult=1;
-  if(q&&G.wx>q.x-320&&G.wx<q.x+(q.eggs.length-1)*CFG.SEPARA+90)mult=CFG.SLOW;
+  if(q&&G.wx>q.x-320&&G.wx<q.x+(q.eggs.length-1)*(q.sep||CFG.SEPARA)+90)mult=CFG.SLOW;
   G.wx+=G.vel*mult*dt;
   const ph=G.big?84:58,hw=G.big?19:15;
   // las cajas bloquean de lado
@@ -223,15 +307,15 @@ function actualizar(dt){
   }
   if(G.estado==='cae')return;
   // mostrar pregunta
-  if(q&&q.x-G.wx<VW*.8){$('q').style.display='';$('qe').textContent=q.e;$('qw').innerHTML=q.w.replace('_','<b>?</b>')}
+  if(q&&q.x-G.wx<VW*.8){$('q').style.display='';$('qe').textContent=q.e;$('qw').innerHTML=q.micro?q.pregunta:q.w.replace('_','<b>?</b>');$('q').querySelector('small').textContent=q.micro?'Salta sobre la respuesta correcta':'Salta al huevo con la letra correcta'}
   // colisiones (la cabeza cuenta como 58 aunque seas grande)
   const pl=G.wx-hw,pr=G.wx+hw,pb=G.y,pt=G.y+58;
   for(const o of G.objs){
     if(o.t==='st'&&!o.got&&Math.abs(o.x-G.wx)<26&&G.y+ph>o.h-20&&pb<o.h+20){o.got=1;G.est++;SND.star();hud();part(PX+o.x-G.wx,GY-o.h,'#ffd24a',8)}
   }
   if(q){
-    for(const e of q.eggs){if(e.picked)continue;const cx=Math.max(pl,Math.min(pr,e.x)),cy=Math.max(pb,Math.min(pt,e.h)),dx=e.x-cx,dy=e.h-cy;if(dx*dx+dy*dy<26*26){resolver(q,e);break}}
-    if(!q.done&&G.wx>q.x+(q.eggs.length-1)*CFG.SEPARA+80)resolver(q,null,true);
+    for(const e of q.eggs){if(e.picked)continue;const cx=Math.max(pl,Math.min(pr,e.x)),cy=Math.max(pb,Math.min(pt,e.h));let dx=e.x-cx;const dy=e.h-cy;if(e.hw)dx=Math.sign(dx)*Math.max(0,Math.abs(dx)-(e.hw-26));if(dx*dx+dy*dy<26*26){resolver(q,e);break}}
+    if(!q.done&&G.wx>q.x+(q.eggs.length-1)*(q.sep||CFG.SEPARA)+80)resolver(q,null,true);
   }
 }
 function terminar(gana){
@@ -248,10 +332,53 @@ function terminar(gana){
   }else t='💪 ¡Casi!';
   $('fT').textContent=t;$('fP').innerHTML=p;
   const u=[...new Set(G.fails)];$('fCard').style.display=u.length?'':'none';$('fF').innerHTML=u.map(w=>'✏️ '+w).join('<br>');
-  refrescaRep();$('q').style.display='none';$('ovFin').classList.add('on');
+  refrescaRep();$('q').style.display='none';
+  const mostrar=()=>$('ovFin').classList.add('on');
+  if(gana&&!G.rep){const its=[];G.qs.forEach(q=>{if(!q.micro&&!its.some(x=>x[0]===q.it[0]))its.push(q.it)});
+    papel(its,mal=>{if(mal.length){const f=$('fF');f.innerHTML=(f.innerHTML?f.innerHTML+'<br>':'')+mal.map(w=>'✏️ '+w).join('<br>');$('fCard').style.display=''}mostrar()})}
+  else mostrar();
 }
-function pausa(){if(!G||G.fin||G.estado==='cae'||G.estado==='gana')return;if(G.estado==='pausa'){G.estado=G.prev;$('ovPausa').classList.remove('on')}else{G.prev=G.estado;G.estado='pausa';$('ovPausa').classList.add('on')}}
+function pausa(){if(!G||G.fin||G.espera||G.estado==='cae'||G.estado==='gana')return;if(G.estado==='pausa'){G.estado=G.prev;$('ovPausa').classList.remove('on')}else{G.prev=G.estado;G.estado='pausa';$('ovPausa').classList.add('on')}}
 
+
+/* ====== regla del nivel, explicación tras fallar y dictado en papel ====== */
+function muestraRegla(){
+  G.prev='juego';G.estado='pausa';G.espera=true;const r=G.rl,ej=G.banco.filter(it=>regla(it).id===r.id).slice(0,4).map(fullOf);
+  $('rgT').textContent='⭐ Nivel '+nivel;
+  $('rgC').innerHTML='<div style="font-weight:900;margin-bottom:6px">📌 Regla de este nivel</div>'+r.t+(ej.length&&r.id!=='gen'?'<div style="margin-top:8px">Ejemplos: <b>'+ej.join(' · ')+'</b></div>':'');
+  $('ovRegla').classList.add('on');habla('Nivel '+nivel+'. '+r.t.replace(/<[^>]+>/g,''),.9);
+}
+$('bRg').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('ovRegla').classList.remove('on');if(!G)return;G.espera=false;G.estado='juego';if(nivel===1)aviso('💡 Dos toques = salto doble<br>Golpea los bloques ? con la cabeza',2600)};
+let apQ=null;
+function aprende(q,tiempo){
+  if(!G||G.estado!=='juego')return;apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;const r=regla(q.it);
+  $('apW').innerHTML=(tiempo?'⏰ ':'')+hl(q.it);$('apR').innerHTML=r.id==='gen'?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;
+  $('ovAprende').classList.add('on');habla(q.full);
+}
+$('bOye').onclick=()=>{if(apQ)habla(apQ.full)};
+$('bEnt').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('ovAprende').classList.remove('on');if(G&&G.espera){G.espera=false;G.estado='juego'}};
+let papelTok=0;
+function vozP(t,r){return new Promise(res=>{if(!window.speechSynthesis){setTimeout(res,1200);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=r||.8;let g='';try{g=localStorage.getItem('dictado_voz')||''}catch(e){}const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)),v=vs.find(v=>v.name===g)||vs[0];if(v){u.voice=v;u.lang=v.lang}let ok=false;const f=()=>{if(!ok){ok=true;res()}};u.onend=f;u.onerror=f;setTimeout(f,3000+t.length*150);speechSynthesis.speak(u)}catch(e){res()}})}
+const espP=ms=>new Promise(r=>setTimeout(r,ms));
+function papel(items,cb){
+  const box=$('ovPapel'),tok=++papelTok,n=items.length,sinVoz=!window.speechSynthesis;
+  box.innerHTML=`<h1>✍️ ¡A escribir!</h1><p>Coge <b>papel y lápiz</b>.<br>Te voy a dictar las <b>${n} palabras</b> de este nivel, dos veces cada una.</p><div style="font-weight:800">Tiempo para escribir cada palabra:<br><select id="ppPau" style="font-size:18px;padding:8px;border-radius:12px;margin-top:6px"><option value="6">Poco</option><option value="10" selected>Medio</option><option value="16">Mucho</option><option value="25">Muchísimo</option></select></div><button class="big" id="ppGo">▶ Empezar el dictado</button>`;
+  box.classList.add('on');
+  $('ppGo').onclick=async()=>{
+    const pau=+$('ppPau').value;
+    for(let i=0;i<n&&tok===papelTok;i++){
+      const it=items[i],w=fullOf(it);
+      box.innerHTML=`<h2>Palabra ${i+1} de ${n}</h2><div style="font-size:60px">🎧</div><div id="ppS" style="font-weight:800">${sinVoz?'<span style="font-size:36px">'+w+'</span>':'Escucha…'}</div>`;
+      await vozP('Palabra número '+(i+1));if(tok!==papelTok)return;await espP(400);if(tok!==papelTok)return;
+      await vozP(w);if(tok!==papelTok)return;await espP(1800);if(tok!==papelTok)return;await vozP(w);if(tok!==papelTok)return;
+      for(let t=pau;t>0&&tok===papelTok;t--){box.innerHTML=`<h2>Palabra ${i+1} de ${n}</h2><div style="font-size:64px;font-weight:900">✏️ ${t}</div><div style="font-weight:800">Escribe la palabra en tu papel</div>`;await espP(1000)}
+    }
+    if(tok!==papelTok)return;
+    box.innerHTML=`<h2>✅ ¡Corrige tus palabras!</h2><p>Compara con tu papel y <b>toca las que hayas escrito mal</b>.</p><div id="ppL" style="display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow:auto;width:min(92vw,420px)">${items.map((it,i)=>`<button class="chip" data-i="${i}" style="font-size:22px;text-align:left;border:0;border-radius:14px;padding:10px 14px;background:#fff8e1;color:#5b3510;font-weight:800;box-shadow:0 3px 0 #c8b88a">${i+1}. ${fullOf(it)}</button>`).join('')}</div><button class="big" id="ppFin">Terminar ✔</button>`;
+    $('ppL').onclick=e=>{const b=e.target.closest('button');if(b){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.background=on?'#fecaca':'#fff8e1';b.style.textDecoration=on?'line-through':''}};
+    $('ppFin').onclick=()=>{const mal=[...$('ppL').querySelectorAll('button')].filter(b=>b.dataset.on==='1').map(b=>items[+b.dataset.i]);mal.forEach(it=>{anota(it[0]);srsFail(it[0])});box.classList.remove('on');box.innerHTML='';cb(mal.map(fullOf))};
+  };
+}
 /* ====== la cueva secreta (tubería de la caja central de la escalera) ====== */
 let C=null;
 function capa(x,by,h,t){const o=Math.sin(t*14)*h*.08,sx=x-h*.12,sy=by-h*.62;ctx.save();ctx.fillStyle='#e11d2e';ctx.strokeStyle='#9b1020';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx-h*.45,sy-h*.05+o,sx-h*.78,sy+h*.22+o*1.4);ctx.quadraticCurveTo(sx-h*.5,sy+h*.3,sx-h*.42,sy+h*.4+o);ctx.quadraticCurveTo(sx-h*.2,sy+h*.3,sx-h*.02,sy+h*.22);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
@@ -268,8 +395,8 @@ function entraCueva(s){
 }
 function saltarC(){if(C.fase!=='juego')return;if(C.ground){C.vy=CFG.SALTO;C.ground=false;C.dj=false;try{SND.salto()}catch(e){}}else if(!C.dj){C.dj=true;C.vy=CFG.SALTO*CFG.SALTO2;try{SND.salto2()}catch(e){}}}
 function eligeC(z,l){if(z.done)return;z.done=true;z.res=l===z.it[1];
-  if(z.res){C.ac++;G.est++;estrella();SND.ok();partC(PX,GY-C.y-30,'#ffd24a',18);aviso('✅ '+z.it[0].replace('_',z.it[1]==='—'?'':z.it[1]),1100)}
-  else{SND.mal();const full=z.it[0].replace('_',z.it[1]==='—'?'':z.it[1]);G.fails.push(full);G.failSet[z.it[0]]=1;anota(z.it[0]);aviso('❌ Era <u>'+full+'</u>',1700)}
+  if(z.res){C.ac++;G.est++;estrella();srsOk(z.it[0]);SND.ok();partC(PX,GY-C.y-30,'#ffd24a',18);aviso('✅ '+z.it[0].replace('_',z.it[1]==='—'?'':z.it[1]),1100)}
+  else{SND.mal();srsFail(z.it[0]);const full=z.it[0].replace('_',z.it[1]==='—'?'':z.it[1]);G.fails.push(full);G.failSet[z.it[0]]=1;anota(z.it[0]);aviso('❌ Era <u>'+full+'</u>',1700)}
   C.hq=1;hud()}
 function partC(x,y,col,n){for(let i=0;i<(n||12);i++)G.parts.push({x,y,vx:rnd(-120,120),vy:rnd(-220,60),life:rnd(.5,1),col,r:rnd(2,5)})}
 function actC(dt){
@@ -378,10 +505,11 @@ function dibuja(){
     spr(k,VW-125,GY-170+bob+(G.dragon==='down'?150:0),130,false,G.dragon==='down'?Math.max(.3,1-(99-G.dragT)*0):1)}
   // huevos de la pregunta activa
   const qs=G.boss?(G.bossQ?[G.bossQ]:[]):G.qs;
-  for(const q of qs){if(q.x-G.wx>VW+60||q.x+q.eggs.length*CFG.SEPARA-G.wx<-80)continue;
+  for(const q of qs){if(q.x-G.wx>VW+60||q.x+q.eggs.length*(q.sep||CFG.SEPARA)-G.wx<-80)continue;
     for(const e of q.eggs){const x=ox(e.x),y=GY-e.h+Math.sin(G.t*3+e.x)*3;
-      if(e.picked&&e.ok){const im=IM['ob-huevo-roto'];if(im.naturalWidth)ctx.drawImage(im,x-34,y-30,68,68*im.naturalHeight/im.naturalWidth);continue}
+      if(e.picked&&e.ok&&!e.plate){const im=IM['ob-huevo-roto'];if(im.naturalWidth)ctx.drawImage(im,x-34,y-30,68,68*im.naturalHeight/im.naturalWidth);continue}
       if(e.picked)continue;
+      if(e.plate){const w=e.hw*2,hh=40;ctx.fillStyle=q.done&&e.ok?'#86efac':'#fff8e1';ctx.strokeStyle='#7a4210';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-e.hw,y-hh/2,w,hh,14):ctx.rect(x-e.hw,y-hh/2,w,hh);ctx.fill();ctx.stroke();ctx.font='800 17px ui-rounded,system-ui';ctx.textBaseline='middle';ctx.fillStyle='#5b3510';ctx.textAlign='center';ctx.fillText(e.l,x,y+1);ctx.textBaseline='alphabetic';continue}
       if(q.done&&e.ok){ctx.fillStyle='rgba(74,222,128,.5)';ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill()}
       const im=IM[e.img],h=60,w=h*im.naturalWidth/im.naturalHeight;if(im.naturalWidth)ctx.drawImage(im,x-w/2,y-h/2,w,h);
       ctx.font='900 26px ui-rounded,system-ui';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle=e.img==='huevo2'?'#7a4210':'#fff';ctx.fillStyle=e.img==='huevo2'?'#fff':'#7a4210';ctx.strokeText(e.l,x,y+3);ctx.fillText(e.l,x,y+3);ctx.textBaseline='alphabetic'}}
@@ -402,14 +530,14 @@ let last=0;function bucle(t){requestAnimationFrame(bucle);const dt=Math.min(.05,
 requestAnimationFrame(bucle);
 /* ====== menús ====== */
 function refrescaRep(){const n=pend().length;['bRep','bRepF'].forEach(id=>{const b=$(id);b.style.display=n?'':'none';b.textContent=`🎯 Repasar mis fallos (${n})`})}
-function refrescaRec(){const b=lee(RK).best;$('rec').textContent=b?'🏅 Tu mejor nivel: '+b:''}
+function refrescaRec(){const b=lee(RK).best,n=srsDue().length;$('rec').textContent=(b?'🏅 Tu mejor nivel: '+b:'')+(n?(b?' · ':'')+'📆 Hoy te tocan '+n+' palabras de repaso':'')}
 $('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c===b))};
 $('bPlay').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}nuevo()};
 $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true});
 $('bSig').onclick=()=>nuevo({nivel:nivel+1});
 $('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
-const menu=()=>{G=null;C=null;['ovFin','ovPausa'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
+const menu=()=>{G=null;C=null;papelTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
 document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);$('bSalirM').onclick=salir;
 

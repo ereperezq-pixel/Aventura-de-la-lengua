@@ -152,3 +152,7 @@ sec-lengua.js + dat-lengua.js (v3.4.0): juegos de Lengua añadidos a screen-leng
 3.11.0: Corredor: Repaso de fallos (las operaciones falladas se guardan en localStorage corredor_tablas_fallos_v1; botón en ajustes y resumen; mini-carrera sin dragón con hasta 8 operaciones; las acertadas salen de la lista). Ajuste: REP_MAX.
 3.10.1: arreglados los botones de respuesta del dragón.
 3.10.0: Corredor de las Tablas. sec-runner.js muestra corredor-tablas.html en un iframe a pantalla completa (screen-rn) desde el hub del Nido (botón solo si existe app.runnerOpen). El juego lee sus 54 imágenes del repo Imagenes (raíz; respaldo: raíz de la app), da estrellas (awardSharedReward) y premio de pollitos (awardPrize('chicks')). Diploma: nd-runner. Ajustes en el bloque CFG del html.
+
+3.22.0 - Salta y Escribe: aprendizaje. Dificultad constante (sin subir velocidad/jefe). Regla ortografica por nivel (REGLAS, tarjeta ovRegla),
+explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) y polisemia (POLI) con placas, repaso espaciado
+(salta_srs_v1: 1/3/7 dias), dictado en papel al vencer al dragon (ovPapel) con autocorreccion. Bancos ampliados.
