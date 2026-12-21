@@ -18,7 +18,7 @@ canvas{position:fixed;inset:0;display:block}
 #msg.on{opacity:1}
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,40,80,.55);padding:14px;text-align:center;overflow:auto}
 .ov.on{display:flex}
-body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
+body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
 .ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
 #bIslaM{align-self:flex-start;flex:none;border:0;border-radius:999px;padding:8px 14px;font:900 14px ui-rounded,system-ui;background:#fff;color:#5b3510;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .ov h1,.ov h2{margin:0;color:#fff;text-shadow:0 3px 0 #b5651d,0 6px 12px rgba(0,0,0,.3);line-height:1.05}.ov h1{font-size:34px}.ov h2{font-size:30px}
@@ -32,6 +32,19 @@ body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
 .big.b2{background:#fff;color:var(--marron);box-shadow:0 5px 0 #c8b88a;font-size:16px;padding:9px 18px}
 .pz{background:rgba(255,255,255,.95);border-radius:16px;padding:6px 10px;color:#4a2c10;font-weight:800}
 .fails{font-size:15px;font-weight:700;text-align:left;max-height:120px;overflow:auto}
+
+#dgImg{height:min(34vh,190px);transition:transform .4s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+#dgBox{position:relative;display:flex;justify-content:center;min-height:min(34vh,190px)}
+#dgTxt{background:#fff8e1;color:#5b3510;border-radius:18px;padding:10px 16px;font-weight:800;font-size:19px;max-width:min(94vw,520px);box-shadow:0 4px 0 #c8b88a}
+#dgOps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#dgOps button{min-width:80px}
+#dgBar{width:min(80vw,380px);height:14px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}#dgBar i{display:block;height:100%;width:100%;background:#a855f7;transform-origin:left}
+#dgEgg{position:absolute;font-size:46px;left:50%;bottom:-20px;opacity:0}
+@keyframes dgEgg{0%{opacity:1;transform:translate(-50%,0) scale(.8)}70%{opacity:1;transform:translate(-50%,-120px) scale(1)}100%{opacity:1;transform:translate(-50%,-135px) scale(1.7)}}
+@keyframes dgRi{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6px)}}
+@keyframes dgFly{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(120vw,-60vh) rotate(25deg)}}
+.dgEgg{animation:dgEgg .55s ease-out forwards}.dgRi{animation:dgRi .25s infinite}.dgFly{animation:dgFly 1.4s ease-in .9s forwards}
+.dgTor{transform:rotate(-14deg) scaleX(.9)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
@@ -53,6 +66,7 @@ body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!important}
 <div class="ov" id="ovRegla"><h2 id="rgT"></h2><div class="card" id="rgC"></div><button class="big" id="bRg">▶ ¡A jugar!</button></div>
 <div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #7a4210,0 0 10px rgba(0,0,0,.5)"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
 <div class="ov" id="ovPapel"></div>
+<div class="ov" id="ovDrag"><h2 id="dgH">🐲 ¡El dragón violeta!</h2><div id="dgBox"><img id="dgImg" alt=""><span id="dgEgg">🥚</span></div><div id="dgTxt"></div><div id="dgBar"><i></i></div><div id="dgOps"></div><button class="big" id="dgGo" style="display:none">Seguir ▶</button></div>
 <div class="ov" id="ovPausa"><h2>⏸ Pausa</h2><button class="big" id="bSeguir">▶ Seguir</button><button class="big b2" id="bMenu1">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 <div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 
@@ -192,7 +206,7 @@ function nuevo(o){
     if(!rep&&nMicro<3&&(VERB[it[0]]||POLI[it[0]])){nMicro++;cur=segmento(cur,false)+160;qs.push(mkMicro(it,cur));cur+=240*2+520}}
   G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:false,cargas:0,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:false,cuevaOk:rep,tj:false,
      NQ:qs.length,NB:NQ,rep,nivel,rl,espera:false,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base};
-  ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
+  ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovDrag'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
   if(!rep)return muestraRegla();
   if(rep)aviso('🎯 Repaso de tus fallos',1600);else if(nivel>1)aviso('⭐ Nivel '+nivel,1400);else aviso('💡 Dos toques = salto doble<br>Golpea los bloques ? con la cabeza',2600);
 }
@@ -269,6 +283,7 @@ function actualizar(dt){
   if(G.estado==='cae'||G.estado==='gana'){return}
   if(G.boss&&!G.bossQ&&G.pend>0){G.pend-=dt;if(G.pend<=0)bossQ()}
   if(G.boss&&G.bossQ&&G.bossQ.done&&G.pend>0){G.pend-=dt;if(G.pend<=0)bossQ()}
+  if(!G.dragDone&&G.dragEv>=0&&G.qi>=G.dragEv&&!G.boss&&!G.espera&&G.estado==='juego'&&!$('msg').classList.contains('on')){G.dragDone=true;drago();return}
   const q=activa();let mult=1;
   if(q&&G.wx>q.x-320&&G.wx<q.x+(q.eggs.length-1)*(q.sep||CFG.SEPARA)+90)mult=CFG.SLOW;
   G.wx+=G.vel*mult*dt;
@@ -343,7 +358,7 @@ function pausa(){if(!G||G.fin||G.espera||G.estado==='cae'||G.estado==='gana')ret
 
 
 /* ====== regla del nivel, explicación tras fallar y dictado en papel ====== */
-function muestraRegla(){G.exc={};if(G.rl&&G.rl.id!=='gen')G.exc[G.rl.id]=1;
+function muestraRegla(){G.dragEv=2+Math.floor(Math.random()*Math.max(1,G.NQ-5));G.dragDone=false;G.exc={};if(G.rl&&G.rl.id!=='gen')G.exc[G.rl.id]=1;
   G.prev='juego';G.estado='pausa';G.espera=true;const r=G.rl,ej=G.banco.filter(it=>regla(it).id===r.id).slice(0,4).map(fullOf);
   $('rgT').textContent='⭐ Nivel '+nivel;
   $('rgC').innerHTML='<div style="font-weight:900;margin-bottom:6px">📌 Regla de este nivel</div>'+r.t+(ej.length&&r.id!=='gen'?'<div style="margin-top:8px">Ejemplos: <b>'+ej.join(' · ')+'</b></div>':'');
@@ -394,6 +409,34 @@ function papel(items,cb){
     $('ppL').onclick=e=>{const b=e.target.closest('button');if(b){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.background=on?'#fecaca':'#fff8e1';b.style.textDecoration=on?'line-through':''}};
     $('ppFin').onclick=()=>{const mal=[...$('ppL').querySelectorAll('button')].filter(b=>b.dataset.on==='1').map(b=>items[+b.dataset.i]);mal.forEach(it=>{anota(it[0]);srsFail(it[0])});box.classList.remove('on');box.innerHTML='';cb(mal.map(fullOf))};
   };
+}
+
+/* ====== el dragón violeta roba estrellas de poder: problema de mates con 15 s ====== */
+function probDrag(){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),t=R(0,2);let txt,ok,pre='';
+  if(t===0){const a=R(25,65),b=R(11,Math.min(29,a-6));ok=a-b;txt=`¡Te ha robado <b>${b}</b> estrellas de poder! Antes tenías <b>${a}</b>. ¿Cuántas te quedan?`}
+  else if(t===1){const a=R(14,48),b=R(12,39);ok=a+b;txt=`El dragón tenía <b>${a}</b> estrellas de poder robadas y ha robado <b>${b}</b> más. ¿Cuántas tiene ahora?`}
+  else{const a=R(2,5),b=R(2,10),sw=Math.random()<.5;ok=a*b;txt=`El dragón ha escondido <b>${a}</b> bolsas con <b>${b}</b> estrellas de poder en cada una. ¿Cuántas estrellas hay en total?`}
+  const set=new Set([ok]);[1,-1,10,-10,2,-2,5].sort(()=>Math.random()-.5).forEach(d=>{if(set.size<4&&ok+d>0)set.add(ok+d)});
+  return{txt,ok,ops:[...set].sort(()=>Math.random()-.5)}
+}
+function imgDrag(k){const m=morado(k);try{return m&&m.toDataURL?m.toDataURL():(IM[k]&&IM[k].src)||''}catch(e){return(IM[k]&&IM[k].src)||''}}
+let dgTok=0;
+function drago(){
+  if(!G||G.estado!=='juego')return;G.prev='juego';G.estado='pausa';G.espera=true;const tok=++dgTok,P=probDrag(),ov=$('ovDrag'),img=$('dgImg'),ops=$('dgOps'),bar=$('dgBar').firstElementChild,go=$('dgGo');
+  $('dgH').textContent='🐲 ¡El dragón violeta!';img.className='';img.style.display='';img.src=imgDrag('dn-idle');$('dgEgg').className='';$('dgEgg').style.opacity=0;go.style.display='none';
+  $('dgTxt').innerHTML=P.txt+'<br><small>Tienes 15 segundos. ¡Solo un intento!</small>';bar.style.transition='none';bar.style.transform='scaleX(1)';
+  ops.innerHTML=P.ops.map(n=>`<button class="big" data-n="${n}" disabled style="opacity:.5">${n}</button>`).join('');ov.classList.add('on');
+  let fin=false,tm=null;
+  const cierra=ok=>{go.style.display='';go.onclick=()=>{dgTok++;ov.classList.remove('on');if(G&&G.espera){G.espera=false;G.estado='juego'}}};
+  const fin_=(ok,tiempo)=>{if(fin||tok!==dgTok)return;fin=true;clearTimeout(tm);ops.querySelectorAll('button').forEach(b=>{b.disabled=true;if(+b.dataset.n===P.ok)b.style.opacity=1,b.style.background='#16a34a'});
+    bar.style.transition='none';
+    if(ok){SND.ok();G.est+=3;G.aciertos++;estrella();estrella();estrella();hud();$('dgH').textContent='🎯 ¡Huevazo al dragón!';$('dgEgg').className='dgEgg';setTimeout(()=>{img.src=imgDrag('dn-hit');img.className='dgTor';$('dgTxt').innerHTML='¡Correcto! <b>'+P.ok+'</b>.<br>Recuperas tus estrellas de poder: <b>+3 ⭐</b><br>¡Al dragón se le ha quedado la cara torcida!'},520)}
+    else{SND.mal();$('dgH').textContent=tiempo?'⏰ ¡Se acabó el tiempo!':'😈 ¡Ja, ja, ja!';img.className='dgRi';$('dgTxt').innerHTML='El dragón se ríe y se lleva tus estrellas de poder.<br>La respuesta era <b>'+P.ok+'</b>.';setTimeout(()=>{img.className='dgFly'},900)}
+    habla(ok?'¡Correcto! '+P.ok:'La respuesta era '+P.ok,.9);setTimeout(()=>cierra(ok),ok?1800:2600)};
+  ops.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fin_(+b.dataset.n===P.ok,false)};
+  const arranca=()=>{if(fin||tok!==dgTok)return;ops.querySelectorAll('button').forEach(b=>{b.disabled=false;b.style.opacity=1});bar.style.transition='transform 15s linear';bar.style.transform='scaleX(0)';tm=setTimeout(()=>fin_(false,true),15000)};
+  vozP(limpia(P.txt),.9).then(arranca);setTimeout(arranca,9000);
 }
 /* ====== la cueva secreta (tubería de la caja central de la escalera) ====== */
 let C=null;
@@ -562,7 +605,7 @@ $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true})
 $('bSig').onclick=()=>nuevo({nivel:nivel+1});
 $('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
-const menu=()=>{G=null;C=null;papelTok++;apTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
+const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
 document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);$('bSalirM').onclick=salir;
 
