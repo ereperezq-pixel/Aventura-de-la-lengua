@@ -343,7 +343,7 @@ function pausa(){if(!G||G.fin||G.espera||G.estado==='cae'||G.estado==='gana')ret
 
 
 /* ====== regla del nivel, explicación tras fallar y dictado en papel ====== */
-function muestraRegla(){
+function muestraRegla(){G.exc={};if(G.rl&&G.rl.id!=='gen')G.exc[G.rl.id]=1;
   G.prev='juego';G.estado='pausa';G.espera=true;const r=G.rl,ej=G.banco.filter(it=>regla(it).id===r.id).slice(0,4).map(fullOf);
   $('rgT').textContent='⭐ Nivel '+nivel;
   $('rgC').innerHTML='<div style="font-weight:900;margin-bottom:6px">📌 Regla de este nivel</div>'+r.t+(ej.length&&r.id!=='gen'?'<div style="margin-top:8px">Ejemplos: <b>'+ej.join(' · ')+'</b></div>':'');
@@ -353,15 +353,18 @@ $('bRg').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('ovRegla').classL
 let apQ=null,apTok=0;
 const limpia=t=>String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 function aprende(q,tiempo,ok){
-  if(!G||G.estado!=='juego')return;apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;
+  if(!G||G.estado!=='juego')return;
+  let dilo=false;if(!q.micro){const r0=regla(q.it);G.exc=G.exc||{};if(r0.id!=='gen'&&(G.exc[r0.id]||0)<2){G.exc[r0.id]=(G.exc[r0.id]||0)+1;dilo=true}
+    if(ok&&!dilo){aviso('✅ <b style="white-space:nowrap">'+hl(q.it)+'</b>',1300);habla(q.full);return}}   // regla ya explicada 2 veces este nivel: solo la palabra, sin parar
+  apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;
   const w=$('apW'),b=$('bEnt'),tok=++apTok;
   let txt,voz;
   if(q.micro){txt=q.exp;w.innerHTML=(ok?'✅ ':'❌ ')+fullOf(q.it);voz=fullOf(q.it)+'. '+limpia(q.exp)}
-  else{const r=regla(q.it);txt=r.id==='gen'?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;w.innerHTML=(ok?'✅ ':tiempo?'⏰ ':'❌ ')+hl(q.it);voz=q.full+'. '+(r.id==='gen'?'':limpia(r.t))}
+  else{const r=regla(q.it);txt=!dilo?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;w.innerHTML=(ok?'✅ ':tiempo?'⏰ ':'❌ ')+hl(q.it);voz=q.full+(dilo?'. '+limpia(r.t):'')}
   $('apR').innerHTML=txt;$('msg').classList.remove('on');
   w.style.whiteSpace='nowrap';const len=limpia(w.textContent).length+2;w.style.fontSize=Math.max(22,Math.min(46,innerWidth*.92/(len*.62)))+'px';
   b.disabled=true;b.style.opacity=.45;$('ovAprende').classList.add('on');
-  const min=Math.max(3500,limpia(txt).length*85);let t0=Date.now(),hecho=false;
+  const min=q.micro||dilo?Math.max(3500,limpia(txt).length*85):2200;let t0=Date.now(),hecho=false;
   const libera=()=>{if(hecho||tok!==apTok)return;hecho=true;b.disabled=false;b.style.opacity=1};
   const ya=()=>{const r=min-(Date.now()-t0);r>0?setTimeout(libera,r):libera()};
   apV=()=>{vozP(voz,.85).then(()=>{if(tok===apTok)ya()})};apV();

@@ -160,3 +160,5 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
 3.22.1 - Salta y Escribe: palabra en una linea, explicacion completa leida con el juego parado (boton Entendido se activa al acabar la voz y un tiempo minimo de lectura), tambien en aciertos y micropreguntas; dragon final morado (tinte por canvas, morado()).
 
 3.22.2 - Salta y Escribe: fix congelacion tras micropregunta (q.it faltaba en mkMicro, aprende lanzaba excepcion con el juego en pausa); palabra del panel #q siempre en una linea (nowrap + ajustaQ escala la fuente).
+
+3.22.3 - Salta y Escribe: cada regla se explica como maximo 2 veces por nivel (G.exc; la tarjeta de inicio cuenta como una). Despues solo se dice la palabra: acierto = aviso breve sin parar; fallo = pantalla corta con la palabra.
