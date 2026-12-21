@@ -326,6 +326,7 @@ function actualizar(dt){
     }
   }
   if(G.estado==='cae')return;
+  if(q&&q.micro&&!q.leida&&G.estado==='juego'&&q.x-G.wx<VW*.8){q.leida=true;leeMicro(q);return}
   // mostrar pregunta
   if(q&&q.x-G.wx<VW*.8){$('q').style.display='';$('qe').textContent=q.e;$('qw').innerHTML=q.micro?q.pregunta:q.w.replace('_','<b>?</b>');ajustaQ(q.micro?q.pregunta:q.w);$('q').querySelector('small').textContent=q.micro?'Salta sobre la respuesta correcta':'Salta al huevo con la letra correcta'}
   // colisiones (la cabeza cuenta como 58 aunque seas grande)
@@ -382,7 +383,7 @@ function aprende(q,tiempo,ok){
   else{const r=regla(q.it);txt=!dilo?'Fíjate cómo se escribe y repítela en voz baja.':'📌 '+r.t;w.innerHTML=(ok?'✅ ':tiempo?'⏰ ':'❌ ')+hl(q.it);voz=q.full+(dilo?'. '+limpia(r.t):'')}
   $('apR').innerHTML=txt;$('msg').classList.remove('on');
   w.style.whiteSpace='nowrap';const len=limpia(w.textContent).length+2;w.style.fontSize=Math.max(22,Math.min(46,innerWidth*.92/(len*.62)))+'px';
-  b.disabled=true;b.style.opacity=.45;$('ovAprende').classList.add('on');
+  b.textContent='Entendido ✔';$('ovAprende').querySelector('h2').textContent='👀 Mira cómo se escribe';b.disabled=true;b.style.opacity=.45;$('ovAprende').classList.add('on');
   const min=q.micro||dilo?Math.max(3500,limpia(txt).length*85):2200;let t0=Date.now(),hecho=false;
   const libera=()=>{if(hecho||tok!==apTok)return;hecho=true;b.disabled=false;b.style.opacity=1};
   const ya=()=>{const r=min-(Date.now()-t0);r>0?setTimeout(libera,r):libera()};
@@ -390,6 +391,15 @@ function aprende(q,tiempo,ok){
   setTimeout(libera,min+9000);
 }
 let apV=()=>{};
+function leeMicro(q){
+  G.prev='juego';G.estado='pausa';G.espera=true;apQ=q;const w=$('apW'),b=$('bEnt'),tok=++apTok;
+  w.style.whiteSpace='normal';w.style.fontSize='34px';w.innerHTML=(q.kind==='verbo'?'🔎 Pregunta del verbo':'🔎 Pregunta de significados');
+  $('apR').innerHTML='<div style="font-size:1.15em;margin-bottom:8px">'+q.pregunta+'</div><div style="font-weight:900">'+q.eggs.map(e=>'<span style="display:inline-block;background:#ede9fe;border-radius:12px;padding:3px 10px;margin:3px">'+e.l+'</span>').join(' ')+'</div><small>Léela con calma. Luego salta sobre la respuesta correcta.</small>';
+  b.textContent='¡Vamos! ▶';$('ovAprende').querySelector('h2').textContent='🧠 Piensa un momento';b.disabled=true;b.style.opacity=.45;$('msg').classList.remove('on');$('ovAprende').classList.add('on');
+  const voz=limpia(q.pregunta)+'. '+q.eggs.map(e=>e.l).join('. o. '),min=Math.max(4500,limpia(q.pregunta+q.eggs.map(e=>e.l).join(' ')).length*70);let t0=Date.now(),hecho=false;
+  const libera=()=>{if(hecho||tok!==apTok)return;hecho=true;b.disabled=false;b.style.opacity=1};
+  apV=()=>{vozP(voz,.85).then(()=>{if(tok===apTok){const r=min-(Date.now()-t0);r>0?setTimeout(libera,r):libera()}})};apV();setTimeout(libera,min+9000);
+}
 $('bOye').onclick=()=>{if(apQ)apV()};
 $('bEnt').onclick=()=>{if($('bEnt').disabled)return;apTok++;try{speechSynthesis.cancel()}catch(e){}$('ovAprende').classList.remove('on');if(G&&G.espera){G.espera=false;G.estado='juego'}};
 let papelTok=0;

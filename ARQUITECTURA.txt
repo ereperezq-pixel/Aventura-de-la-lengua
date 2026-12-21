@@ -170,3 +170,5 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
 3.23.1 - Salta y Escribe: micropregunta de verbo indica el tiempo (presente/pasado; gerundios sin tiempo, mapa TPO); polisemia: se da un significado y hay que elegir el otro (gato: animal / herramienta del coche).
 
 3.23.2 - Salta y Escribe: POLI ampliado a 34 palabras polisemicas (llave, raton, boton, ala, radio, ojo, boca, brazo, barra, estrella, reina, rey, tarjeta, corazon, rayo, ola, bocadillo, volante...). Corregido item tierra (ti_a -> tie_a).
+
+3.23.3 - Salta y Escribe: las micropreguntas (verbo/polisemia) paran el juego al aparecer (leeMicro): se muestra la pregunta y las opciones, se lee en voz alta y el boton Vamos se activa tras la voz y un tiempo minimo de lectura.
