@@ -158,3 +158,5 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
 (salta_srs_v1: 1/3/7 dias), dictado en papel al vencer al dragon (ovPapel) con autocorreccion. Bancos ampliados.
 
 3.22.1 - Salta y Escribe: palabra en una linea, explicacion completa leida con el juego parado (boton Entendido se activa al acabar la voz y un tiempo minimo de lectura), tambien en aciertos y micropreguntas; dragon final morado (tinte por canvas, morado()).
+
+3.22.2 - Salta y Escribe: fix congelacion tras micropregunta (q.it faltaba en mkMicro, aprende lanzaba excepcion con el juego en pausa); palabra del panel #q siempre en una linea (nowrap + ajustaQ escala la fuente).

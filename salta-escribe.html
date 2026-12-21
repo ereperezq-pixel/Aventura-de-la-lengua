@@ -12,7 +12,7 @@ canvas{position:fixed;inset:0;display:block}
 #hud button{pointer-events:auto;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:18px;font-weight:900;color:var(--marron)}
 #q{position:fixed;left:50%;top:54px;transform:translateX(-50%);background:#fff;border:4px solid var(--oro);border-radius:22px;padding:6px 18px;text-align:center;box-shadow:0 5px 0 #c28a12;min-width:210px;pointer-events:none}
 #q .e{font-size:34px;line-height:1}#q .w{font-size:40px;font-weight:900;letter-spacing:3px;color:#c2410c;line-height:1.1}#q .w b{color:#16a34a;background:#dcfce7;border-radius:8px;padding:0 6px}
-#q small{display:block;font-size:13px;font-weight:700;opacity:.75}
+#q{max-width:96vw;box-sizing:border-box}#q .w{white-space:nowrap}#q small{display:block;font-size:13px;font-weight:700;opacity:.75}
 @media (orientation:landscape) and (max-height:480px){#q{top:44px;padding:3px 14px}#q .e{font-size:24px;display:inline}#q .w{font-size:32px;display:inline;margin-left:8px}#q small{display:none}}
 #msg{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);font-weight:900;font-size:24px;color:#fff;text-shadow:0 3px 0 #7a4210;padding:8px 18px;border-radius:16px;background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90%}
 #msg.on{opacity:1}
@@ -202,7 +202,7 @@ function mkMicro(it,x){
   if(VERB[w]){const inf=VERB[w],todos=[...new Set(Object.values(VERB))].filter(v=>v!==inf);ok=inf;dis=shuf(todos).slice(0,2);pregunta=`¿De qué <b>verbo</b> viene «${full}»?`;exp=`«${full}» viene del verbo <b>${inf}</b>`}
   else{const m=POLI[w],mine=new Set(m);ok=shuf(m)[0];const otros=[...new Set(Object.values(POLI).flat())].filter(v=>!mine.has(v));dis=shuf(otros).slice(0,2);pregunta=`«${full}» puede ser…`;exp=`«${full}» puede ser: <b>${m.join('</b> / <b>')}</b>`}
   const opts=shuf([ok,...dis]),ctx2=document.createElement('canvas').getContext('2d');ctx2.font='800 17px ui-rounded,system-ui';
-  return{x,w,c:ok,e:it[2],grp:it[3],micro:true,kind:VERB[w]?'verbo':'poli',pregunta,exp,base:it,sep,done:false,
+  return{x,w,c:ok,e:it[2],grp:it[3],micro:true,it,kind:VERB[w]?'verbo':'poli',pregunta,exp,base:it,sep,done:false,
     eggs:opts.map((l,i)=>({x:x+i*sep,h:hs[i],l,ok:l===ok,plate:true,hw:Math.max(40,Math.min(118,ctx2.measureText(l).width/2+16)),picked:false,gone:0})),full:ok}
 }
 function mkQ(it,x){
@@ -211,6 +211,7 @@ function mkQ(it,x){
   return{x,w,c,e,grp,it,done:false,eggs:orden.map((l,i)=>({x:x+i*CFG.SEPARA,h:alturas[i],l,ok:l===c,img:i%2?'huevo2':'huevo',picked:false,gone:0})),full:w.replace('_',c==='—'?'':c)};
 }
 function hud(){$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-G.vidas));$('hs').textContent='⭐ '+G.est;$('hc').style.display=G.cape?'':'none';$('hp').textContent=(C&&G.estado==='cueva')?`🕳️ ${Math.min(C.zi+1,C.zonas.length)}/${C.zonas.length}`:G.boss?`🐲 ${G.hits}/${G.BH}`:`${Math.min(G.qi+1,G.NQ)}/${G.NQ}`;$('hb').style.display=G.big?'':'none';$('hb').textContent='💪 ×'+G.cargas}
+function ajustaQ(t){const n=String(t).replace(/<[^>]+>/g,'').length+1,land=innerHeight<=480&&innerWidth>innerHeight,base=land?32:40,disp=innerWidth*.96-70-(land?60:0);$('qw').style.fontSize=Math.max(14,Math.min(base,disp/(n*.68)))+'px'}
 function aviso(t,ms){const m=$('msg');m.innerHTML=t;m.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.classList.remove('on'),ms||1500)}
 function part(x,y,col,n){for(let i=0;i<(n||12);i++)G.parts.push({x,y,vx:rnd(-120,120),vy:rnd(-220,60),life:rnd(.5,1),col,r:rnd(2,5)})}
 /* ====== juego ====== */
@@ -307,7 +308,7 @@ function actualizar(dt){
   }
   if(G.estado==='cae')return;
   // mostrar pregunta
-  if(q&&q.x-G.wx<VW*.8){$('q').style.display='';$('qe').textContent=q.e;$('qw').innerHTML=q.micro?q.pregunta:q.w.replace('_','<b>?</b>');$('q').querySelector('small').textContent=q.micro?'Salta sobre la respuesta correcta':'Salta al huevo con la letra correcta'}
+  if(q&&q.x-G.wx<VW*.8){$('q').style.display='';$('qe').textContent=q.e;$('qw').innerHTML=q.micro?q.pregunta:q.w.replace('_','<b>?</b>');ajustaQ(q.micro?q.pregunta:q.w);$('q').querySelector('small').textContent=q.micro?'Salta sobre la respuesta correcta':'Salta al huevo con la letra correcta'}
   // colisiones (la cabeza cuenta como 58 aunque seas grande)
   const pl=G.wx-hw,pr=G.wx+hw,pb=G.y,pt=G.y+58;
   for(const o of G.objs){
