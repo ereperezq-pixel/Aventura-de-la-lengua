@@ -354,7 +354,7 @@ let apQ=null,apTok=0;
 const limpia=t=>String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 function aprende(q,tiempo,ok){
   if(!G||G.estado!=='juego')return;
-  let dilo=false;if(!q.micro){const r0=regla(q.it);G.exc=G.exc||{};if(r0.id!=='gen'&&(G.exc[r0.id]||0)<2){G.exc[r0.id]=(G.exc[r0.id]||0)+1;dilo=true}
+  let dilo=false;if(!q.micro){const r0=regla(q.it);G.exc=G.exc||{};if(r0.id!=='gen'&&(G.exc[r0.id]||0)<1){G.exc[r0.id]=(G.exc[r0.id]||0)+1;dilo=true}
     if(ok&&!dilo){aviso('✅ <b style="white-space:nowrap">'+hl(q.it)+'</b>',1300);habla(q.full);return}}   // regla ya explicada 2 veces este nivel: solo la palabra, sin parar
   apQ=q;G.prev='juego';G.estado='pausa';G.espera=true;
   const w=$('apW'),b=$('bEnt'),tok=++apTok;
