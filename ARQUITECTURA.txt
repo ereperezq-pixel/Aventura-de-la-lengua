@@ -166,3 +166,5 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
 3.22.4 - Salta y Escribe: cada regla se explica 1 vez por nivel (tarjeta inicial o primera aparicion).
 
 3.23.0 - Salta y Escribe: evento del dragon violeta (drago(), ovDrag): una vez por nivel (no repaso) en un punto al azar, problema de mates (resta / suma / tablas 2-5) con 4 opciones y 15 s, un intento. Acierto: +3 estrellas, huevazo y dragon con cara torcida (dn-hit). Fallo/tiempo: se rie y se va volando.
+
+3.23.1 - Salta y Escribe: micropregunta de verbo indica el tiempo (presente/pasado; gerundios sin tiempo, mapa TPO); polisemia: se da un significado y hay que elegir el otro (gato: animal / herramienta del coche).

@@ -105,6 +105,9 @@ const VERB={'ha_laba':'hablar','su_ió':'subir','escri_ió':'escribir','reci_ió
  'ju_ando':'jugar','ju_aba':'jugar','co_emos':'coger','esco_ió':'escoger','diri_ió':'dirigir','prote_ió':'proteger','ele_ía':'elegir','tra_o':'traer','di_o':'decir','via_aba':'viajar','traba_aba':'trabajar','ba_aba':'bajar',
  '_ablando':'hablar','_acía':'hacer','_abía':'haber','_ice':'hacer','_ubo':'haber','_ervía':'hervir','_uyó':'huir','a_orrando':'ahorrar',
  'co_ió':'correr','ba_ía':'barrer','ce_ó':'cerrar','ce_aba':'cerrar','_ompió':'romper','_eía':'reír','_ecibió':'recibir','ti_ó':'tirar','mi_ó':'mirar','llo_aba':'llorar','abu_ía':'aburrir'};
+const TPO={'co_emos':'presente','de_e':'presente'};
+['ju_ando','_ablando','a_orrando'].forEach(k=>TPO[k]='');
+const tiempo=w=>VERB[w]?(w in TPO?TPO[w]:'pasado'):'';
 const POLI={'_ela':['una luz de cera','la tela de un barco'],'_ota':['un zapato alto','un recipiente de vino'],'cu_o':['un recipiente para agua','una figura de 6 caras'],'ta_la':['una plancha de madera','la lista de multiplicar'],'_aso':['para beber','un tubo por donde va la sangre'],'_anco':['un asiento','donde se guarda el dinero','un grupo de peces'],'_omba':['para sacar agua','un explosivo'],'_olsa':['un saco para llevar cosas','donde se compran acciones'],
  '_ato':['un animal','una herramienta del coche'],'_oma':['para borrar','un material elástico'],'ho_a':['la de un árbol','la de un cuaderno','la de un cuchillo'],'ca_a':['donde se guarda algo','donde se paga en la tienda'],
  '_osa':['una flor','un color'],'co_ona':['la de un rey','una de flores','una parte del diente'],'ca_ta':['la que se envía por correo','la de la baraja','la del restaurante'],'ca_era':['correr una carrera','los estudios de la universidad']};
@@ -213,8 +216,8 @@ function nuevo(o){
 
 function mkMicro(it,x){
   const w=it[0],full=fullOf(it),sep=240,hs=shuf([92,134,176]);let pregunta,ok,dis,exp;
-  if(VERB[w]){const inf=VERB[w],todos=[...new Set(Object.values(VERB))].filter(v=>v!==inf);ok=inf;dis=shuf(todos).slice(0,2);pregunta=`¿De qué <b>verbo</b> viene «${full}»?`;exp=`«${full}» viene del verbo <b>${inf}</b>`}
-  else{const m=POLI[w],mine=new Set(m);ok=shuf(m)[0];const otros=[...new Set(Object.values(POLI).flat())].filter(v=>!mine.has(v));dis=shuf(otros).slice(0,2);pregunta=`«${full}» puede ser…`;exp=`«${full}» puede ser: <b>${m.join('</b> / <b>')}</b>`}
+  if(VERB[w]){const inf=VERB[w],todos=[...new Set(Object.values(VERB))].filter(v=>v!==inf);ok=inf;dis=shuf(todos).slice(0,2);pregunta=`¿De qué <b>verbo</b> viene «${full}»?`;const tp=tiempo(w);exp=tp?`«${full}» es el <b>${tp}</b> del verbo <b>${inf}</b>`:`«${full}» viene del verbo <b>${inf}</b>`}
+  else{const m=POLI[w],mine=new Set(m),sm=shuf(m),dado=sm[0];ok=sm[1];const otros=[...new Set(Object.values(POLI).flat())].filter(v=>!mine.has(v));dis=shuf([...sm.slice(2),...shuf(otros)]).slice(0,2);pregunta=`«${full}» puede ser <b>${dado}</b>. ¿Qué <b>otro significado</b> tiene?`;exp=`«${full}» tiene varios significados: <b>${m.join('</b> / <b>')}</b>`}
   const opts=shuf([ok,...dis]),ctx2=document.createElement('canvas').getContext('2d');ctx2.font='800 17px ui-rounded,system-ui';
   return{x,w,c:ok,e:it[2],grp:it[3],micro:true,it,kind:VERB[w]?'verbo':'poli',pregunta,exp,base:it,sep,done:false,
     eggs:opts.map((l,i)=>({x:x+i*sep,h:hs[i],l,ok:l===ok,plate:true,hw:Math.max(40,Math.min(118,ctx2.measureText(l).width/2+16)),picked:false,gone:0})),full:ok}
