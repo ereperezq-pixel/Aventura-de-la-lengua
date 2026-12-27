@@ -139,6 +139,7 @@ pre#prompt{white-space:pre-wrap;background:#fff;border:3px dashed #c4b5fd;border
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // el texto pegado se muestra como texto, nunca como HTML
 const getApp=()=>(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();
 const T=window.TURBO||1;                       // (solo para pruebas)
 const GEN=[['😂','Humor'],['🎄','Navidad'],['🎃','Halloween'],['🐰','Pascua'],['🎮','Juegos'],['🧙','Fantasía'],['🕵️','Misterio'],['🐾','Animales'],['🚀','Ciencia ficción'],['🏴‍☠️','Aventuras'],['⚽','Deportes'],['🌍','Naturaleza']];
@@ -202,13 +203,13 @@ let H=null;                                    // historia cargada
 $('bCargar').onclick=()=>{const t=$('pega').value;if(t.trim().length<40){$('infoCarga').textContent='Pega primero el texto de la historia 🙂';return}cargar(analizar(t))};
 function cargar(h){
   H=h;const pal=h.caps.reduce((s,c)=>s+c.parrafos.join(' ').split(/\s+/).length,0);
-  $('infoCarga').innerHTML=`✅ <b>${h.titulo}</b> · ${h.caps.length} ${h.caps.length===1?'parte':'capítulos'} · ${pal} palabras`;
+  $('infoCarga').innerHTML=`✅ <b>${esc(h.titulo)}</b> · ${h.caps.length} ${h.caps.length===1?'parte':'capítulos'} · ${pal} palabras`;
   guarda(h);prepara();ir('p3');
 }
 const LK='dictados_v1';
 const L=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}};
 function guarda(h){let l=L().filter(x=>x.titulo!==h.titulo);l.unshift(h);try{localStorage.setItem(LK,JSON.stringify(l.slice(0,30)))}catch(e){}}
-function lib(){const l=L();$('lib').innerHTML=l.length?l.map((h,i)=>`<div class="it"><span>📖 ${h.titulo}</span><span><button class="btn b2" data-a="v" data-i="${i}">Dictar</button> <button class="btn b2" data-a="x" data-i="${i}">🗑</button></span></div>`).join(''):'<p class="sub">Todavía no hay dictados guardados.</p>'}
+function lib(){const l=L();$('lib').innerHTML=l.length?l.map((h,i)=>`<div class="it"><span>📖 ${esc(h.titulo)}</span><span><button class="btn b2" data-a="v" data-i="${i}">Dictar</button> <button class="btn b2" data-a="x" data-i="${i}">🗑</button></span></div>`).join(''):'<p class="sub">Todavía no hay dictados guardados.</p>'}
 $('lib').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=L(),i=+b.dataset.i;if(b.dataset.a==='v'){H=l[i];prepara();ir('p3')}else{l.splice(i,1);try{localStorage.setItem(LK,JSON.stringify(l))}catch(x){}lib()}};
 $('bEjemplo').onclick=()=>{$('pega').value=EJ;cargar(analizar(EJ))};
 const EJ=`# El dragón que temía a la oscuridad
@@ -283,7 +284,7 @@ function pinta(){
   const s=steps[Math.min(idx,steps.length-1)],tot=steps.filter(x=>x.d).length,n=steps.slice(0,idx+1).filter(x=>x.d).length;
   const o=opts();
   if(!s||s.k==='fin'){$('now').innerHTML='<div class="big">🎉</div><div class="st">¡Terminado!</div>'}
-  else{const oculto=!o.ver&&s.d;$('now').innerHTML=oculto?`<div class="big">✏️</div><div class="st">${s.lab} · escucha y escribe</div>`:`<div class="st">${s.lab}</div><div class="big" style="font-size:${s.ver.length>60?22:30}px">${s.ver}</div>`}
+  else{const oculto=!o.ver&&s.d;$('now').innerHTML=oculto?`<div class="big">✏️</div><div class="st">${esc(s.lab)} · escucha y escribe</div>`:`<div class="st">${esc(s.lab)}</div><div class="big" style="font-size:${s.ver.length>60?22:30}px">${esc(s.ver)}</div>`}
   $('prog').style.width=(100*Math.min(idx,steps.length-1)/Math.max(1,steps.length-1))+'%';
   $('cuenta').textContent=s&&s.d?`Parte ${Math.min(n,tot)} de ${tot}`:'';
   $('bPlay').textContent=playing?'⏸':'▶';
@@ -324,8 +325,8 @@ $('bPlay').onclick=()=>{if(!H)return ir('p2');if(playing)parar();else{if(idx>=st
 function saltoD(dir){if(!H)return;let i=idx+dir;while(i>=0&&i<steps.length&&!(steps[i].d&&!steps[i].finD))i+=dir;if(i<0||i>=steps.length)return;const was=playing;parar();idx=i;pinta();if(was)correr()}
 $('bNext').onclick=()=>saltoD(1);$('bPrev').onclick=()=>saltoD(-1);
 $('bRep').onclick=()=>{if(!H)return;const was=playing;parar();pinta();correr()};
-$('bMostrar').onclick=()=>{$('texto').innerHTML=`<h3>${H.titulo}</h3>`+H.caps.map(c=>(c.titulo?`<h3>${c.titulo}</h3>`:'')+c.parrafos.map(p=>'<p>'+p+'</p>').join('')).join('');$('texto').classList.remove('hide');
-  $('repasar').innerHTML=H.repasar.length?'📌 Palabras para repasar: <b>'+H.repasar.join(', ')+'</b>':''};
+$('bMostrar').onclick=()=>{$('texto').innerHTML=`<h3>${esc(H.titulo)}</h3>`+H.caps.map(c=>(c.titulo?`<h3>${esc(c.titulo)}</h3>`:'')+c.parrafos.map(p=>'<p>'+esc(p)+'</p>').join('')).join('');$('texto').classList.remove('hide');
+  $('repasar').innerHTML=H.repasar.length?'📌 Palabras para repasar: <b>'+H.repasar.map(esc).join(', ')+'</b>':''};
 $('bProbar').onclick=()=>{const i=$('vozInfo');
   if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){i.style.color='#b91c1c';i.textContent='Este navegador no tiene voz. Ábrelo en Chrome (no desde una vista previa).';return}
   elegirVoces();let oyo=false;const u=new SpeechSynthesisUtterance('Hola, soy el búho. Vamos a dictar.');u.lang='es-ES';u.rate=+$('vel').value;const v=voces[+$('voz').value];if(v){u.voice=v;u.lang=v.lang}
@@ -370,7 +371,7 @@ async function correrP(){
   }
   if(g===gw&&modo==='r'){playP=false;pintaP('<div class="big" style="font-size:34px">✅</div><div class="st" style="font-weight:800">Reto terminado. Corrige tus palabras.</div>','');finReto();return}
   if(g===gw){playP=false;pintaP('<div class="big" style="font-size:34px">🎉</div><div class="st" style="font-weight:800">¡Terminado!</div>','');
-    $('listaFin').innerHTML=W.map((w,i)=>`${i+1}. ${w}`).join('<br>');$('cFinP').classList.remove('hide');
+    $('listaFin').innerHTML=W.map((w,i)=>`${i+1}. ${esc(w)}`).join('<br>');$('cFinP').classList.remove('hide');
     try{const P=getApp();if(P&&!premiadoP){premiadoP=1;P.awardSharedReward&&P.awardSharedReward(1)}}catch(e){}}
 }
 $('pPlay').onclick=()=>{if(modo==='r'&&!playP&&(revisando||R.i>=3)){$('cuentaP').textContent=revisando?'Primero corrige las palabras 👇':'Primero escribe las palabras clave 👇';return}
@@ -419,7 +420,7 @@ function nuevoReto(){
 }
 let WK=[],revisando=false;
 function finReto(){revisando=true;
-  $('revL').innerHTML=W.map((w,i)=>`<button class="chip" data-i="${i}" style="font-size:20px;text-align:left">${i+1}. ${w}</button>`).join('');
+  $('revL').innerHTML=W.map((w,i)=>`<button class="chip" data-i="${i}" style="font-size:20px;text-align:left">${i+1}. ${esc(w)}</button>`).join('');
   $('cRev').classList.remove('hide');$('cRev').scrollIntoView({behavior:'smooth'})}
 $('revL').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
 $('bRevOk').onclick=()=>{

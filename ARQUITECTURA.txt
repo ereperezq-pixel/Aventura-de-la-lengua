@@ -172,3 +172,18 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
 3.23.2 - Salta y Escribe: POLI ampliado a 34 palabras polisemicas (llave, raton, boton, ala, radio, ojo, boca, brazo, barra, estrella, reina, rey, tarjeta, corazon, rayo, ola, bocadillo, volante...). Corregido item tierra (ti_a -> tie_a).
 
 3.23.3 - Salta y Escribe: las micropreguntas (verbo/polisemia) paran el juego al aparecer (leeMicro): se muestra la pregunta y las opciones, se lee en voz alta y el boton Vamos se activa tras la voz y un tiempo minimo de lectura.
+
+3.24.0 - Limpieza y rendimiento (fases 1-3 de la revisión; sin tocar progreso ni premios):
+  - sw.js: los juegos en iframe ya no se guardan en caché como index.html (cada uno con su URL);
+    se precargan los 3 HTML de iframe y los archivos diferidos. CACHE pasa a 'nublo-v5'.
+  - lista.js tiene ahora 'diferidos' (dat-pegatinas.js, dat-rangos.js: se cargan en tiempo libre
+    tras el arranque y avisan con el evento 'nublo-diferidos'; quien los usa se repinta al llegar)
+    y 'paginas' (los 3 juegos en iframe, para precargarlos sin conexión).
+  - index.html ya no usa document.write: estilos y scripts se añaden por DOM en el orden de
+    lista.js (async=false en los scripts).
+  - Dictado: el texto pegado se escapa (esc()) antes de mostrarlo; nunca se interpreta como HTML.
+  - Búho principal en WebP y fuente ligada en WOFF2 (misma fuente, mismos glifos).
+  - Retirados los archivos antiguos duplicados/no referenciados (monolitos index (1).html e
+    imdex.html, app.js, imagenes.js, pegatinas.js, styles.css, etc.). La copia completa anterior
+    está en la rama copia-seguridad-2026-12-27. Los sprites pol-*/ob-*/dr-*/jf-*/dn-*/vu-* se
+    quedan: se piden por nombre construido y sirven de respaldo sin conexión.

@@ -3,15 +3,15 @@
       // ---------- El Libro de Nublo: comprensión lectora de los capítulos impresos ----------
       // Para añadir una aventura: crea dat-nublo-capN.js (copia el de la aventura 1), añade su pegatina a dat-pegatinas.js y su nombre de archivo a lista.js.
       // pregunta: { t: 'directa' | 'inferencia', q, ok (respuesta correcta), bad: [error 1, error 2], why }
-      const STICKERS = window.PEGATINAS;
+      const STICKERS = () => window.PEGATINAS || [];   // dat-pegatinas.js se carga diferido (ver lista.js)
       const CAPS = (window.NUBLO_CAPS || []).slice().sort((a, b) => a.n - b.n);
       const NAMES = []; CAPS.forEach(c => { NAMES[c.prize] = c.nombre || c.title; });
       const BOOK = CAPS;   // las aventuras están en dat-nublo-capN.js
       window.NUBLO_BOOK = BOOK;
       // ---- colección de premios: una pegatina por capítulo ----
       const KEY = 'owl_academy_nublo_prizes', PROG = 'owl_academy_nublo_book';
-      const COL = { title: '📚 Aventuras de Nublo', items: STICKERS, names: NAMES, key: KEY, cols: 4, have: [] };
-      try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) COL.have = v.filter(n => Number.isInteger(n) && n >= 0 && n < STICKERS.length); } catch (e) {}
+      const COL = { title: '📚 Aventuras de Nublo', get items() { return STICKERS(); }, names: NAMES, key: KEY, cols: 4, have: [] };
+      try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) COL.have = v.filter(n => Number.isInteger(n) && n >= 0); } catch (e) {}
       if (window.NUBLO_COLLECTIONS) window.NUBLO_COLLECTIONS.nublo = COL;
       let prog = {}; try { prog = JSON.parse(localStorage.getItem(PROG) || '{}') || {}; } catch (e) {}
       const savep = () => { try { localStorage.setItem(PROG, JSON.stringify(prog)); } catch (e) {} };
@@ -25,6 +25,10 @@
         window.scrollTo({ top: 0 });
       }
       let G = null;   // partida en curso
+      document.addEventListener('nublo-diferidos', () => {
+        if (!$('screen-libro-menu').classList.contains('hidden')) app.openLibro();
+        else if ($('screen-ck-gallery') && !$('screen-ck-gallery').classList.contains('hidden') && app.renderChickGallery) app.renderChickGallery();
+      });
       Object.assign(app, {
         openLibro() {
           showOnly('screen-libro-menu');
@@ -32,7 +36,7 @@
           $('lb-chapters').innerHTML = BOOK.map((c, i) => {
             const p = prog[c.id] || {}, won = COL.have.includes(c.prize);
             const st = p.best != null ? `Tu mejor resultado: ${p.best} de ${c.qs.length}${won ? ' · 🏅 ¡Premio conseguido!' : ''}` : 'Lee el capítulo y toca para responder';
-            return `<button class="lb-ch" onclick="app.startLibro(${i})"><img src="${STICKERS[c.prize]}" alt="" class="${won ? '' : 'lb-lock'}"><span><b>Capítulo ${c.n} · ${esc(c.place)}</b><small>${esc(c.title)}</small><small>${st}</small></span></button>`;
+            return `<button class="lb-ch" onclick="app.startLibro(${i})"><img src="${STICKERS()[c.prize] || ''}" alt="" class="${won ? '' : 'lb-lock'}"><span><b>Capítulo ${c.n} · ${esc(c.place)}</b><small>${esc(c.title)}</small><small>${st}</small></span></button>`;
           }).join('');
           app.updateSharedRewards();
         },
