@@ -5,16 +5,17 @@
    - NO toca el progreso: este vive en localStorage, que este archivo nunca borra.
    Cambia CACHE solo si quieres forzar a vaciar la copia offline. */
 importScripts('lista.js');   // la lista de archivos de la app
-const CACHE = 'nublo-v4';
+const CACHE = 'nublo-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
   .concat(LISTA.estilos.map(f => './' + f), LISTA.scripts.map(f => './' + f),
+    (LISTA.diferidos || []).map(f => './' + f), (LISTA.paginas || []).map(f => './' + f),
     ['./icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png']);
 
 self.addEventListener('install', e => {
   // Guarda cada archivo por separado: si falta alguno, no se cancela la instalación entera.
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
+      .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(err => console.warn('[Nublo] No se pudo precargar para uso sin conexión:', u, err)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -31,7 +32,12 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === location.origin;
-  const isPage = req.mode === 'navigate' || (same && (url.pathname.endsWith('/') || url.pathname.endsWith('index.html')));
+  // Solo la página principal se guarda como index.html. Los juegos en iframe
+  // (salta-escribe.html, corredor-tablas.html, dictado.html) también navegan,
+  // pero cada uno se guarda con su propia dirección, sin pisar la principal.
+  const isMainPage = same && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
+  const isGamePage = same && req.mode === 'navigate' && url.pathname.endsWith('.html') && !isMainPage;
+  const isPage = isMainPage || isGamePage;
   const isCode = same && /\.(js|css|webmanifest)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js');
 
   if (isPage) {
@@ -42,9 +48,9 @@ self.addEventListener('fetch', e => {
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
         const res = await fetch(new Request(req.url, { cache: 'no-cache', signal: ctl.signal }));
         clearTimeout(t);
-        if (res && res.ok) { cache.put('./index.html', res.clone()); return res; }
+        if (res && res.ok) { cache.put(isMainPage ? './index.html' : req, res.clone()); return res; }
       } catch (err) { /* sin conexión */ }
-      return (await cache.match('./index.html')) || (await cache.match(req)) || Response.error();
+      return (await cache.match(isMainPage ? './index.html' : req)) || Response.error();
     })());
     return;
   }

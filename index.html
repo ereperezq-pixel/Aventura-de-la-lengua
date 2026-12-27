@@ -20,7 +20,12 @@
 
   <style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
   <script src="lista.js"></script>
-  <script>LISTA.estilos.forEach(function(f){document.write('<link rel="stylesheet" href="'+f+'">');});</script>
+  <script>
+    // Estilos en el orden de lista.js, sin bloquear el arranque.
+    LISTA.estilos.forEach(function(f){
+      var l=document.createElement('link'); l.rel='stylesheet'; l.href=f; document.head.appendChild(l);
+    });
+  </script>
 </head>
 <body>
 
@@ -675,6 +680,32 @@
 
   </div>
 
-  <script>LISTA.scripts.forEach(function(f){document.write('<script src="'+f+'"><\/script>');});</script>
+  <script>
+    // Scripts en el orden exacto de lista.js: async=false hace que se descarguen
+    // en paralelo pero se ejecuten en el orden en que se añaden.
+    LISTA.scripts.forEach(function(f){
+      var sc=document.createElement('script'); sc.src=f; sc.async=false; document.body.appendChild(sc);
+    });
+    // Archivos diferidos (pegatinas y rangos): no hacen falta en la primera pantalla,
+    // así que se cargan en tiempo libre tras el arranque. El service worker los precarga
+    // igualmente, para que estén disponibles sin conexión. Al terminar se avisa con el
+    // evento 'nublo-diferidos' para que quien los usa (rango, Libro de Nublo, galería)
+    // se repinte si ya estaba en pantalla.
+    window.addEventListener('load', function(){
+      var cargar=function(){
+        var pendientes=(LISTA.diferidos||[]).slice();
+        (function siguiente(){
+          var f=pendientes.shift();
+          if(!f){ document.dispatchEvent(new Event('nublo-diferidos')); return; }
+          var sc=document.createElement('script'); sc.src=f; sc.async=false;
+          sc.onload=siguiente;
+          sc.onerror=function(){ console.warn('[Nublo] No se pudo cargar', f); siguiente(); };
+          document.body.appendChild(sc);
+        })();
+      };
+      if('requestIdleCallback' in window) requestIdleCallback(cargar,{timeout:3000});
+      else setTimeout(cargar,800);
+    });
+  </script>
 </body>
 </html>

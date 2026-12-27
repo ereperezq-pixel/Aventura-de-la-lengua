@@ -897,7 +897,7 @@
         if (isCorrect) {
           this.sessionScore++;
           this.awardSharedReward(1);
-          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+          if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
           animateSantaMood(true);
 
           feedbackCard.className = 'feedback-box feedback-correct';
@@ -1043,7 +1043,7 @@
           grade = 'SOBRESALIENTE +';
           sub = '¡Impecable! ¡Has acertado todas las palabras!';
           icon = '👑';
-          confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+          if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
           animateSantaMood(true);
         } else if (this.sessionScore >= 8) {
           grade = 'SOBRESALIENTE';

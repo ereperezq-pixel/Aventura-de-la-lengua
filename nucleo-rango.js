@@ -72,6 +72,7 @@
     if (after > before) { wr(RANK_KEY, after); window.setTimeout(() => levelUp(after), 900); }
   };
   app.rangoPintar = paint;
+  document.addEventListener('nublo-diferidos', paint);   // dat-rangos.js se carga diferido: al llegar, poner la imagen del rango
 
   // al arrancar: poner la imagen del rango (sin celebración) y recordar el rango visto
   paint(); const seen = rd(RANK_KEY); if (typeof seen !== 'number') wr(RANK_KEY, rankIndex(total));

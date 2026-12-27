@@ -150,6 +150,8 @@
     hideAll(); $('screen-arts-menu').classList.remove('hidden'); renderMenu();
     app.currentSectionKey = null; if (app.updateSharedRewards) app.updateSharedRewards();
   };
+  // Las pegatinas de Nublo se cargan diferidas: si Arts ya estaba abierto, repintar al llegar.
+  document.addEventListener('nublo-diferidos', () => { if (!$('screen-arts-menu').classList.contains('hidden')) renderMenu(); });
   app.openArts = function () {
     hideAll(); $('screen-arts-menu').classList.remove('hidden'); renderMenu();
     app.currentSectionKey = null; if (app.updateSharedRewards) app.updateSharedRewards();
