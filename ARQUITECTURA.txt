@@ -187,3 +187,37 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
     imdex.html, app.js, imagenes.js, pegatinas.js, styles.css, etc.). La copia completa anterior
     está en la rama copia-seguridad-2026-12-27. Los sprites pol-*/ob-*/dr-*/jf-*/dn-*/vu-* se
     quedan: se piden por nombre construido y sirven de respaldo sin conexión.
+
+3.25.0 - Reorganización completa de la navegación (sin tocar progreso, premios ni preguntas):
+  - Nuevo archivo sec-inicio.js (última sección en lista.js, antes de nucleo-final.js): es el
+    dueño de la navegación. Contiene el CATÁLOGO de juegos (id -> asignatura, grupo, icono,
+    nombre, subtítulo y función que lo abre) y con él genera el inicio, las parrillas por
+    asignatura y la fila de últimos juegos. Para añadir un juego a los menús basta una línea
+    en ese catálogo (y su sección como siempre).
+  - La app abre directamente en el inicio (screen-inicio), sin tocar «¡Sígueme!». El búho de
+    la antigua portada se mueve tal cual al inicio: sigue siendo el Nublo GRANDE de rango
+    (nucleo-rango.js le pone la imagen según el nivel y el cartel debajo; búho base mientras
+    dat-rangos.js llega diferido) y se mueve al tocarlo (owl-celebrate). NO reducirlo a icono.
+  - Cada asignatura es una sola parrilla de fichas de 2 columnas agrupadas por encabezados
+    (Lengua: Ortografía/Gramática y vocabulario/Lectura; Mates: Tablas/Cálculo/Euros;
+    Conocimiento: Mi cuerpo/Los animales/El mundo), con chips de filtro y buscador por texto.
+    Ya no hay pantallas-carpeta de evaluación ni puertas como pantallas: la evaluación en
+    curso se conserva solo para el Modo examen, que va al final de cada parrilla en una
+    tarjeta pequeña («Practicar como en el examen»).
+  - Barra inferior fija en pantallas de menú (Inicio/Lengua/Mates/Cono/Mochila); se oculta
+    dentro de los juegos. Mi mochila (screen-nav-mochila): Premios y diplomas, Mis diplomas
+    (entrada visible que abre la galería en los diplomas), Colorea tus premios (sin la
+    etiqueta «Arts»), Tienda de vales y El Libro de Nublo (también en Lengua > Lectura).
+  - Últimos juegos en el inicio: clave NUEVA owl_academy_recientes_v1, solo ids y fecha
+    (máx. 6 guardados, se ven 4). No se ha cambiado ninguna clave existente. Sin favoritos
+    ni exportar/importar progreso: varios niños comparten el dispositivo.
+  - Animaciones de entrada del Corral (sec-cole.js) y del Valle (sec-clase.js): una vez al
+    día (SIEMPRE = false), ya no cada vez.
+  - Los menús antiguos (screen-academy, carpetas de evaluación, puertas, screen-lengua,
+    screen-ck-menu, screen-dr-menu, screen-mochila) siguen en el DOM pero ya no se llega a
+    ellos: sec-inicio.js redirige openLengua/openChickMenu/openDragonMenu/goToAcademyMenu/
+    openDoor/evOpen etc. a las parrillas nuevas, llamando antes a la función anterior para
+    conservar su limpieza (parar temporizadores, esconder iframes). Al salir de un juego se
+    vuelve a la parrilla de su asignatura o al inicio, nunca a una carpeta intermedia.
+  - Versión visible en el hueco #nv-version-slot del inicio (nucleo-version.js). CACHE del
+    service worker pasa a 'nublo-v6'; sec-inicio.js se precarga vía lista.js como el resto.
