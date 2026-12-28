@@ -251,3 +251,30 @@ VERSIÓN 3.26.0 (juegos favoritos: Salta y Escribe + Corredor)
   - Ninguna clave de localStorage existente ha cambiado; las nuevas son salta_intro_vista_v1,
     salta_mundos_v1 y salta_ajustes_v1. Sin perfiles ni exportar/importar: varios niños
     comparten el dispositivo. CACHE del service worker: 'nublo-v7'.
+
+VERSIÓN 3.27.0 (correcciones de Ere a Salta y Escribe)
+  - QUITADO el Nublo acompañante volando junto al pollito durante la partida (a Ere no le
+    gusta). Nublo sigue en la intro y en el inicio/mapa como personaje.
+  - Intro de verdad ANIMADA (requestAnimationFrame, movimiento continuo, sin narrador:
+    no se llama a speechSynthesis en la intro; la voz sigue en reglas/explicaciones):
+    el dragón entra volando, agarra el Libro de la Sabiduría, tira a Nublo al suelo,
+    el pollito corre y salta intentando detenerlo pero no llega, al sacudir el libro las
+    hojas se desprenden revoloteando y caen hacia los cuatro mundos, el dragón se va con
+    el libro y Nublo se levanta pidiendo ayuda. Unos 15 s, «Saltar» siempre visible,
+    primera vez automática y después a demanda con «Ver la historia», como ya estaba.
+  - Mapa de mundos con camino SINUOSO ilustrado (SVG): castillo con bandera ondeando,
+    puente sobre el río con agua en movimiento, mazmorra/cueva con rejas y antorcha,
+    montañas, árboles y nubes que se mueven. Nodos sobre el camino, vertical para móvil.
+  - ORDEN de mundos de historia: 1.º Río r/rr, 2.º Bosque g/j, 3.º Isla b/v,
+    4.º Castillo mezcla. La h ya no es mundo del mapa; sigue en la práctica libre
+    (siempre abierta) con su ambiente de cueva. Migración de salta_mundos_v1: se
+    conservan las páginas de r/rr, g/j, b/v y mezcla; la de la h, si existía, deja de
+    contar para el total y se retira de la lista guardada. Contador sobre 4.
+  - Final: al dar el último huevazo al dragón del Castillo mezcla completando el Libro,
+    una HOJA DORADA cae revoloteando al suelo y el pollito la recupera, con sonidos de
+    recompensa y de trabajo hecho, antes de la pantalla final/premio. Escena completa
+    solo al completar el libro por primera vez; al rejugar el Castillo ya completado,
+    versión corta. Siempre saltable, nunca bloquea llegar al premio.
+  - Sin cambios: velocidad constante no progresiva, enemigos como siempre (si te tocan
+    pierdes vida), claves existentes intactas salvo la migración descrita, Corredor de
+    las Tablas sin tocar. CACHE del service worker: 'nublo-v8'.

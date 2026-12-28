@@ -45,25 +45,63 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 @keyframes dgFly{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(120vw,-60vh) rotate(25deg)}}
 .dgEgg{animation:dgEgg .55s ease-out forwards}.dgRi{animation:dgRi .25s infinite}.dgFly{animation:dgFly 1.4s ease-in .9s forwards}
 .dgTor{transform:rotate(-14deg) scaleX(.9)}
-/* intro historia + mapa de mundos */
-#ovIntro{background:linear-gradient(#0b1026,#1d2a5e 55%,#3b2a63);justify-content:center}
-#inEscena{font-size:min(17vw,92px);line-height:1.25;min-height:1.4em;transition:opacity .35s;text-shadow:0 6px 14px rgba(0,0,0,.5)}
-#inEscena img{height:min(24vh,150px);vertical-align:middle;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-#inTexto{font-size:clamp(21px,5.4vw,30px);font-weight:900;color:#fff;max-width:560px;text-shadow:0 3px 0 rgba(0,0,0,.45);min-height:2.6em}
-#inPuntos{font-size:20px;letter-spacing:6px;color:#ffd24a}
-#bSaltarIntro{position:fixed;right:14px;bottom:14px;z-index:5}
-.mapaCamino{display:flex;flex-direction:column;gap:6px;width:min(94vw,430px)}
-.mundo{display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:10px 14px;font-family:inherit;text-align:left;background:#fff8e1;color:#5b3510;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer}
-.mundo:nth-child(even){margin-left:44px}.mundo:nth-child(odd){margin-right:44px}
-.mundo .mi{font-size:38px}.mundo b{font-size:19px;display:block}.mundo small{font-weight:700;opacity:.75}
-.mundo.bloq{filter:grayscale(.8);opacity:.62}.mundo .mp{margin-left:auto;font-size:26px}
+/* intro animada + mapa de mundos + hoja dorada */
+#ovIntro,#ovHoja{background:linear-gradient(#0b1026,#1d2a5e 55%,#3b2a63);justify-content:center;padding:8px}
+#inStage,#hoStage{position:relative;width:min(96vw,660px);height:min(66vh,450px);min-height:300px;border-radius:22px;overflow:hidden;background:linear-gradient(#0b1026 0,#23306e 52%,#4a3577 78%,#2c1e4d 78.2%,#1d1436);box-shadow:0 10px 30px rgba(0,0,0,.45);flex:none}
+#hoStage{background:linear-gradient(#7cc8ff 0,#cdeeff 55%,#8fd07a 78%,#5da84e 78.2%,#4c8f3e)}
+.inEl{position:absolute;left:0;top:0;will-change:transform;pointer-events:none;text-align:center}
+.inEl img{display:block;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+#inLuna{font-size:44px}#inEstrellas{inset:0;font-size:15px;color:#fff8c9;letter-spacing:26px;line-height:2.1;opacity:.9}
+#inEstanteria{position:absolute;left:3%;top:16%;width:30%;height:56%;background:repeating-linear-gradient(#6b3b0a 0 10px,#8a5220 10px 16px,transparent 16px 64px);border:6px solid #54300c;border-radius:8px;opacity:.92}
+#inEstanteria span{display:block;font-size:clamp(17px,4.4vw,27px);line-height:64px;letter-spacing:3px}
+#inPedestal{position:absolute;left:38%;top:60%;width:15%;height:18%;background:linear-gradient(#8a5220,#5b3510);border-radius:8px 8px 3px 3px;box-shadow:inset 0 8px 0 #c98a43}
+#inLibro{font-size:clamp(48px,11vw,76px);filter:drop-shadow(0 0 16px #ffd24a)}
+#inNublo img{height:clamp(74px,17vh,118px)}#inNublo .em{font-size:clamp(58px,13vw,88px)}
+#inPollito img{height:clamp(52px,12vh,82px)}#inPollito .em{font-size:clamp(44px,10vw,68px)}
+#inDragon img{height:clamp(96px,22vh,152px)}#inDragon .em{font-size:clamp(78px,18vw,124px)}
+#inTitulo{left:4%;right:4%;top:5%;font-size:clamp(23px,5.6vw,36px);font-weight:900;color:#fff;text-shadow:0 3px 0 #7a4210,0 6px 14px rgba(0,0,0,.55);opacity:0}
+.inHoja{font-size:clamp(20px,5vw,32px);filter:drop-shadow(0 0 8px #ffd24a)}
+.inMundoMini{font-size:clamp(28px,7vw,44px)}
+#inPuntos{font-size:16px;letter-spacing:6px;color:#ffd24a;min-height:1.2em}
+#bSaltarIntro,#bSaltarHoja{position:fixed;right:14px;bottom:14px;z-index:5}
+#hoDragon img{height:clamp(96px,22vh,150px)}#hoDragon .em{font-size:clamp(80px,18vw,120px)}
+#hoPollito img{height:clamp(56px,13vh,88px)}#hoPollito .em{font-size:clamp(48px,11vw,72px)}
+#hoHoja{font-size:clamp(46px,11vw,74px);filter:drop-shadow(0 0 20px #ffd24a)}
+#hoTitulo{left:4%;right:4%;top:5%;font-size:clamp(24px,6vw,38px);font-weight:900;color:#fff;text-shadow:0 3px 0 #b45309,0 6px 14px rgba(0,0,0,.4);opacity:0}
+.hoBrillo{font-size:26px;color:#fff3a8;text-shadow:0 0 10px #ffd24a}
+/* mapa: camino sinuoso ilustrado */
+.mapaCamino{position:relative;width:min(94vw,430px);aspect-ratio:400/560;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.mapaCamino svg{position:absolute;inset:0;width:100%;height:100%}
+.mundo{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;font-family:inherit;cursor:pointer;padding:0;text-align:center;z-index:3}
+.mundo .mi{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:0 auto;border-radius:50%;font-size:38px;background:#fff8e1;border:5px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.mundo .ml{display:block;margin-top:3px;background:rgba(255,248,225,.96);color:#5b3510;border-radius:999px;padding:3px 10px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.22);white-space:nowrap}
+.mundo .ml small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.mundo .mp{position:absolute;top:-10px;right:-4px;font-size:25px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.mundo.bloq{filter:grayscale(.85);opacity:.72}
+.mundo.hecha .mi{border-color:#ffd24a;background:#fff3c4}
+.mundo.actual .mi{animation:mapaPulso 1.1s ease-in-out infinite}
+@keyframes mapaPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.mapaNube{animation:mapaNube 9s ease-in-out infinite alternate}
+@keyframes mapaNube{from{transform:translateX(-12px)}to{transform:translateX(22px)}}
+.mapaBandera{transform-origin:left center;animation:mapaBandera 1s ease-in-out infinite alternate}
+@keyframes mapaBandera{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+.mapaAgua{stroke-dasharray:14 10;animation:mapaAgua 1.6s linear infinite}
+@keyframes mapaAgua{to{stroke-dashoffset:-24}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hr" style="display:none">🔥 0</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
 <div id="q" style="display:none"><div class="e" id="qe"></div><div class="w" id="qw"></div><small>Salta al huevo con la letra correcta</small></div>
 <div id="msg"></div>
 
-<div class="ov" id="ovIntro"><div id="inEscena"></div><div id="inTexto"></div><div id="inPuntos"></div><button class="big b2" id="bSaltarIntro">Saltar ⏭️</button></div>
+<div class="ov" id="ovIntro"><div id="inStage" aria-label="El dragón roba el Libro de la Sabiduría de Nublo">
+<div class="inEl" id="inEstrellas">✦ ✧ ✦ ✧ ✦<br>✧ ✦ ✧ ✦ ✧</div><div class="inEl" id="inLuna">🌙</div>
+<div id="inEstanteria"><span>📕📗📘📙</span><span>📚📖📕📗</span><span>📘📙📚📖</span></div><div id="inPedestal"></div>
+<div class="inEl" id="inLibro">📖</div><div class="inEl" id="inNublo"></div><div class="inEl" id="inPollito"></div><div class="inEl" id="inDragon"></div>
+<div class="inEl" id="inTitulo">Recupera las páginas<br>del Libro de la Sabiduría 📖</div></div>
+<div id="inPuntos"></div><button class="big b2" id="bSaltarIntro">Saltar ⏭️</button></div>
+<div class="ov" id="ovHoja"><div id="hoStage" aria-label="La hoja dorada cae y el pollito la recupera">
+<div class="inEl" id="hoTitulo">✨ ¡La hoja dorada! ✨</div><div class="inEl" id="hoDragon"></div><div class="inEl" id="hoHoja">🍂</div><div class="inEl" id="hoPollito"></div></div>
+<button class="big b2" id="bSaltarHoja">Saltar ⏭️</button></div>
 <div class="ov" id="ovMapa"><h1>🗺️ Mapa de mundos</h1><p id="mapaP"></p><div class="mapaCamino" id="mapaCamino"></div><p style="font-size:14px">Completa un mundo para recuperar su página del Libro.<br>La práctica libre de abajo siempre está abierta, como en clase.</p><button class="big b2" id="bMapaVolver">⬅️ Volver</button></div>
 <div class="ov on" id="ovMenu">
   <button id="bIslaM" class="sl">🏝️ Volver a la Isla</button>
@@ -102,15 +140,25 @@ const CFG={CARGAS:3,SALTO2:.95,NIVELES:5,REP_MAX:8,NQ:8,BOSS_HITS:5,VIDAS:3,CUEV
 /* La velocidad es CONSTANTE en todos los niveles (decisión de Ere): la dificultad está en las palabras,
    no en correr más. El alumno tiene que llegar a las palabras; perder por el salto es un fracaso frustrante. */
 /* ====== mundos (historia: el dragón robó el Libro de la Sabiduría de Nublo) ====== */
+/* Orden del mapa de historia (decisión de Ere): 1.º r/rr, 2.º g/j, 3.º b/v, 4.º mezcla.
+   La h ya no es mundo del mapa; sigue en la práctica libre para repasar lo de clase. */
 const MUNDOS=[
- {tema:'bv',nombre:'Isla b/v',lugar:'La Isla de las Palabras',e:'🏝️',palabra:'UVA',cielo:[124,200,255],cielo2:[205,236,255],colina:[140,205,110],suelo:[111,191,74],animales:['🐄','🐴','🦆','🐢']},
- {tema:'gj',nombre:'Bosque g/j',lugar:'El Bosque de las Letras',e:'🌲',palabra:'OJO',cielo:[150,220,190],cielo2:[225,248,215],colina:[74,160,92],suelo:[64,145,74],animales:['🦒','🦊','🦉','🐿️']},
- {tema:'h',nombre:'Cueva de la h',lugar:'La Cueva Silenciosa',e:'🕳️',palabra:'HADA',cielo:[120,110,190],cielo2:[200,190,235],colina:[96,84,150],suelo:[84,74,140],animales:['🦇','🦔','🐜','🦎']},
  {tema:'rr',nombre:'Río r/rr',lugar:'El Río que Rueda',e:'🏞️',palabra:'RÍO',cielo:[110,195,245],cielo2:[205,240,255],colina:[110,195,150],suelo:[80,175,120],animales:['🐸','🦆','🐟','🦫']},
+ {tema:'gj',nombre:'Bosque g/j',lugar:'El Bosque de las Letras',e:'🌲',palabra:'OJO',cielo:[150,220,190],cielo2:[225,248,215],colina:[74,160,92],suelo:[64,145,74],animales:['🦒','🦊','🦉','🐿️']},
+ {tema:'bv',nombre:'Isla b/v',lugar:'La Isla de las Palabras',e:'🏝️',palabra:'UVA',cielo:[124,200,255],cielo2:[205,236,255],colina:[140,205,110],suelo:[111,191,74],animales:['🐄','🐴','🦆','🐢']},
  {tema:'mix',nombre:'Castillo mezcla',lugar:'El Castillo del Dragón',e:'🏰',palabra:'SOL',cielo:[245,180,120],cielo2:[255,230,190],colina:[170,130,90],suelo:[150,110,70],animales:['🦅','🐺','🦉','🐲']}
 ];
-const mundoDe=t=>MUNDOS.find(m=>m.tema===t)||MUNDOS[0];
+/* la h conserva su ambiente para la práctica libre, aunque ya no tenga mundo ni página */
+const MUNDO_H={tema:'h',nombre:'Cueva de la h',lugar:'La Cueva Silenciosa',e:'🕳️',palabra:'HADA',cielo:[120,110,190],cielo2:[200,190,235],colina:[96,84,150],suelo:[84,74,140],animales:['🦇','🦔','🐜','🦎']};
+const mundoDe=t=>MUNDOS.find(m=>m.tema===t)||(t==='h'?MUNDO_H:MUNDOS[0]);
 const MK='salta_mundos_v1',IK='salta_intro_vista_v1',AK='salta_ajustes_v1';
+/* Migración de salta_mundos_v1 (v3.26 → v3.27): el mapa pasa de 5 mundos a 4 (r/rr, g/j, b/v, mezcla).
+   Se conservan las páginas de esos 4 temas; la de la h, si existía, deja de contar para el total y se
+   retira de la lista guardada. El resto de campos del objeto se respeta tal cual. */
+function paginasMundos(){const pr=lee(MK),antes=Array.isArray(pr.paginas)?pr.paginas:[];
+  const pag=MUNDOS.map(m=>m.tema).filter(t=>antes.includes(t));
+  if(pag.length!==antes.length||pag.some((t,i)=>antes[i]!==t)){pr.paginas=pag;guarda(MK,pr)}
+  return pag}
 const AJ=Object.assign({sonido:true,musica:true,vibra:true},(()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){return{}}})());
 const guardaAJ=()=>{try{localStorage.setItem(AK,JSON.stringify(AJ))}catch(e){}};
 const vibra=ms=>{try{if(AJ.vibra&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
@@ -119,8 +167,6 @@ function nubloInfo(){const R=[['Estudiante',0,'#6366f1'],['Graduado',300,'#f59e0
   let r=R[0];for(const x of R)if(total>=x[1])r=x;
   let src='';try{const p=window.parent;src=((p&&p.RANGOS_IMG)||window.RANGOS_IMG||{})[r[0]]||''}catch(e){}
   return{nombre:'Nublo '+r[0],src,color:r[2]}}
-let _nubloImg=null,_nubloSrc='';
-function nubloImg(){const n=nubloInfo();if(n.src&&n.src!==_nubloSrc){_nubloSrc=n.src;_nubloImg=new Image();_nubloImg.src=n.src}return _nubloImg}
 /* ====== PALABRAS: [palabra con hueco, letra correcta, emoji] ====== */
 const BV=[['_aca','v','🐄'],['_arco','b','⛵'],['_entana','v','🪟'],['_otella','b','🍾'],['_ela','v','🕯️'],['_ruja','b','🧙'],['_olcán','v','🌋'],['_alón','b','⚽'],['_isita','v','👋'],['li_ro','b','📖'],['na_e','v','🚢'],['ca_allo','b','🐴'],['o_eja','v','🐑'],['_entilador','v','🌀'],['_olsa','b','👜'],['nu_e','b','☁️'],['lla_e','v','🔑'],['ár_ol','b','🌳'],['u_a','v','🍇'],['_ufanda','b','🧣']];
 const GJ=[['_irafa','j','🦒'],['_ente','g','👥'],['_ugar','j','🎮'],['_irasol','g','🌻'],['_arra','j','🏺'],['_ato','g','🐱'],['_amón','j','🍖'],['_abón','j','🧼'],['_igante','g','🧌'],['ca_ón','j','📦'],['_uego','j','🎲'],['_ugo','j','🧃'],['má_ico','g','🪄'],['_ardín','j','🌷'],['_eografía','g','🌍'],['_inete','j','🏇'],['_usano','g','🐛'],['_elatina','g','🍮'],['_oya','j','💎'],['_eringa','j','💉']];
@@ -304,7 +350,13 @@ function resolver(q,egg,tiempo){
   hud();
   if(G.vidas<=0){if(usaCheckpoint())return;setTimeout(()=>terminar(false),900);G.estado='cae';return}
   if(G.boss){
-    if(G.hits>=G.BH){G.estado='gana';G.dragon='down';G.dragT=99;setTimeout(()=>terminar(true),1500);return}
+    if(G.hits>=G.BH){G.estado='gana';G.dragon='down';G.dragT=99;
+      /* último huevazo en el Castillo mezcla: si con esta página se completa el Libro, cae la hoja dorada */
+      const pag=paginasMundos(),completaLibro=tema==='mix'&&!G.rep&&!pag.includes('mix')&&pag.length>=3;
+      const yaCompleto=tema==='mix'&&!G.rep&&pag.length>=4;
+      if(completaLibro||yaCompleto)setTimeout(()=>muestraHojaDorada(completaLibro,()=>terminar(true)),1100);
+      else setTimeout(()=>terminar(true),1500);
+      return}
     G.pend=.9;
   }else{
     G.qi++;
@@ -404,9 +456,10 @@ function terminar(gana){
     t=nivel<CFG.NIVELES?`🏆 ¡Nivel ${nivel} superado!`:'🏆 ¡Has completado todos los niveles!';
     $('prize').innerHTML=premio();if(nivel<CFG.NIVELES)$('bSig').style.display='';
   }else t='💪 ¡Casi!';
-  if(gana&&!G.rep){const pr=lee(MK);pr.paginas=pr.paginas||[];if(!pr.paginas.includes(tema)){pr.paginas.push(tema);guarda(MK,pr);
-    p+='<br>📄 ¡Página del Libro recuperada: '+mundoDe(tema).nombre+'! ('+pr.paginas.length+'/5)';
-    if(pr.paginas.length>=5)p+='<br>📖 ¡El Libro de la Sabiduría está completo! Nublo te da las gracias 🦉'}}
+  if(gana&&!G.rep&&MUNDOS.some(m=>m.tema===tema)){const pag=paginasMundos();
+    if(!pag.includes(tema)){pag.push(tema);const pr=lee(MK);pr.paginas=pag;guarda(MK,pr);
+    p+='<br>📄 ¡Página del Libro recuperada: '+mundoDe(tema).nombre+'! ('+pag.length+'/4)';
+    if(pag.length>=4)p+='<br>📖 ¡El Libro de la Sabiduría está completo! Nublo te da las gracias 🦉'}}
   $('fT').textContent=t;$('fP').innerHTML=p;
   const u=[...new Set(G.fails)];$('fCard').style.display=u.length?'':'none';$('fF').innerHTML=u.map(w=>'✏️ '+w).join('<br>');
   refrescaRep();$('q').style.display='none';
@@ -663,11 +716,7 @@ function dibuja(){
       if(q.done&&e.ok){ctx.fillStyle='rgba(74,222,128,.5)';ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill()}
       const im=IM[e.img],h=60,w=h*im.naturalWidth/im.naturalHeight;if(im.naturalWidth)ctx.drawImage(im,x-w/2,y-h/2,w,h);
       ctx.font='900 26px ui-rounded,system-ui';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle=e.img==='huevo2'?'#7a4210':'#fff';ctx.fillStyle=e.img==='huevo2'?'#fff':'#7a4210';ctx.strokeText(e.l,x,y+3);ctx.fillText(e.l,x,y+3);ctx.textBaseline='alphabetic'}}
-  // Nublo acompañante, con el aspecto de su rango, volando junto al pollito
-  {const ni=nubloImg(),nx=PX-78,ny=GY-G.y-118+Math.sin(G.t*3.2)*9;
-   if(ni&&ni.naturalWidth){const hh=62,w=hh*ni.naturalWidth/ni.naturalHeight;ctx.drawImage(ni,nx-w/2,ny-hh/2,w,hh)}
-   else{ctx.font='44px serif';ctx.textAlign='center';ctx.fillText('🦉',nx,ny+14)}}
-  // pollito
+  // pollito (sin Nublo acompañante: a Ere no le gusta; Nublo sale en la intro y en el inicio/mapa)
   const ref=IM['pol-run1'];let pose='pol-run1';
   if(G.estado==='gana')pose='pol-win';else if(G.estado==='cae'||(G.inv>0.7))pose='pol-hit';else if(!G.ground)pose='pol-jump';else pose=Math.floor(G.anim*8)%2?'pol-run2':'pol-run1';
   const esc=G.big?1.4:1;
@@ -691,38 +740,165 @@ $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true})
 $('bSig').onclick=()=>nuevo({nivel:nivel+1});
 $('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
-const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovIntro','ovMapa'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
+const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovIntro','ovMapa','ovHoja'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
 document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);$('bSalirM').onclick=salir;
 
-/* ====== intro: el dragón roba el Libro de la Sabiduría (una vez; después a demanda) ====== */
-const ESCENAS=[
- {e:'🌙🏰📚',t:'Una noche tranquila en la biblioteca de Nublo…'},
- {e:'🐲💨📖',t:'¡El dragón ha robado el Libro de la Sabiduría!'},
- {e:'📄✨🏝️🌲🕳️🏞️🏰',t:'Sus páginas han salido volando a los cinco mundos.'},
- {e:'NUBLO',t:'«¡Ayúdame! Recupera las páginas y doblega al dragón… ¡con palabras!»'},
- {e:'🐥🥚🔤',t:'Salta al huevo con la letra correcta. ¡A por el Libro!'}];
-let inTok=0,inTimers=[];
-function finIntro(){inTok++;inTimers.forEach(clearTimeout);inTimers=[];try{speechSynthesis.cancel()}catch(e){}
+/* ====== intro ANIMADA: el dragón roba el Libro de la Sabiduría (una vez; después a demanda) ======
+   Sin narrador (decisión de Ere): se explica gráficamente. Movimiento continuo con requestAnimationFrame:
+   el dragón entra volando, agarra el libro, tira a Nublo al suelo, el pollito corre y salta sin llegar,
+   las hojas se desprenden revoloteando y caen hacia los cuatro mundos, y el dragón se va con el libro. */
+const INTRO_DUR=15;
+let inTok=0,inRaf=0,INTRO=null;
+const _cl=v=>Math.max(0,Math.min(1,v)),_seg=(t,a,b)=>_cl((t-a)/(b-a)),_suave=v=>v*v*(3-2*v),_lin=(a,b,k)=>a+(b-a)*k;
+function _pista(t,puntos){ /* interpola [tiempo,x,y,rot?] por tramos */
+  if(t<=puntos[0][0])return{x:puntos[0][1],y:puntos[0][2],r:puntos[0][3]||0};
+  for(let i=1;i<puntos.length;i++){const a=puntos[i-1],b=puntos[i];
+    if(t<=b[0]){const k=_suave(_seg(t,a[0],b[0]));return{x:_lin(a[1],b[1],k),y:_lin(a[2],b[2],k),r:_lin(a[3]||0,b[3]||0,k)}}}
+  const u=puntos[puntos.length-1];return{x:u[1],y:u[2],r:u[3]||0}}
+function _pos(el,p,esc,voltea){el.style.left=p.x+'%';el.style.top=p.y+'%';
+  el.style.transform='translate(-50%,-50%) rotate('+(p.r||0)+'deg) scale('+(voltea?-1:1)*(esc||1)+','+(esc||1)+')'}
+function _sprite(el,archivo,emoji){el.innerHTML='<img src="'+IMG_BASE+archivo+'" alt="" onerror="this.outerHTML=\'<span class=em>'+emoji+'</span>\'">'}
+function finIntro(){inTok++;cancelAnimationFrame(inRaf);INTRO=null;
   try{localStorage.setItem(IK,'1')}catch(e){}$('ovIntro').classList.remove('on');$('ovMenu').classList.add('on');refrescaRep();refrescaRec()}
 function muestraIntro(){const tok=++inTok;$('ovMenu').classList.remove('on');$('ovMapa').classList.remove('on');$('ovIntro').classList.add('on');musica();
-  ESCENAS.forEach((sc,i)=>{inTimers.push(setTimeout(()=>{if(tok!==inTok)return;
-    const n=nubloInfo();
-    $('inEscena').innerHTML=sc.e==='NUBLO'?(n.src?'<img src="'+n.src+'" alt="'+n.nombre+'">':'🦉')+'🐥':sc.e;
-    $('inTexto').textContent=sc.t;
-    $('inPuntos').textContent=ESCENAS.map((_,j)=>j===i?'●':'○').join('');
-    if(AJ.sonido)habla(sc.t.replace(/[«»…]/g,''),.92);
-    tono(330+i*70,.4,'triangle',.06);
-  },i*3600))});
-  inTimers.push(setTimeout(()=>{if(tok===inTok)finIntro()},ESCENAS.length*3600+400))}
+  const st=$('inStage');st.querySelectorAll('.inHoja,.inMundoMini').forEach(e=>e.remove());
+  const n=nubloInfo();
+  $('inNublo').innerHTML=n.src?'<img src="'+n.src+'" alt="'+n.nombre+'" onerror="this.outerHTML=\'<span class=em>🦉</span>\'">':'<span class="em">🦉</span>';
+  _sprite($('inDragon'),'dn-idle.png','🐲');_sprite($('inPollito'),'pol-run1.png','🐥');
+  $('inLuna').style.left='88%';$('inLuna').style.top='10%';$('inLuna').style.transform='translate(-50%,-50%)';
+  const minis=MUNDOS.map((m,i)=>{const d=document.createElement('div');d.className='inEl inMundoMini';d.textContent=m.e;
+    d.style.left=[14,38,62,86][i]+'%';d.style.top='91%';d.style.transform='translate(-50%,-50%)';d.style.opacity='0';st.appendChild(d);return d});
+  const hojas=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='inEl inHoja';d.textContent=i%3?'📄':'✨';
+    d.style.opacity='0';st.appendChild(d);hojas.push({el:d,x:0,y:0,dest:[14,38,62,86][i%4]+(i>3?4:-4),fase:i*1.7})}
+  const sonidos={};const suena=(clave,t,fn)=>{if(t>=clave&&!sonidos[clave]){sonidos[clave]=1;fn()}};
+  const t0=performance.now();
+  const paso=ahora=>{if(tok!==inTok)return;const t=(ahora-t0)/1000;
+    if(t>=INTRO_DUR){finIntro();return}
+    /* trayectorias (x,y en % del escenario) */
+    const dragon=_pista(t,[[0,118,16,-8],[2,118,16,-8],[4.2,64,30,10],[5,59,33,4],[6.5,59,24,-4],[8,66,18,-6],[11,72,15,-4],[12.6,96,8,6],[15,122,2,10]]);
+    dragon.y+=Math.sin(t*7)*1.6; /* aleteo */
+    const libro=t<4.6?_pista(t,[[0,45,50,0],[4.6,45,50,0]])
+      :{x:dragon.x-9,y:dragon.y+15,r:Math.sin(t*9)*((t>8&&t<11)?16:5)};
+    const nublo=_pista(t,[[0,34,63,0],[4.3,34,63,0],[4.8,35,55,-14],[5.4,29,76,-78],[8,29,77,-84],[10,31,70,-34],[11.4,34,63,0],[15,34,63,0]]);
+    if(t>11.4)nublo.y+=Math.abs(Math.sin(t*6))*-2.4; /* se levanta y salta pidiendo ayuda */
+    const pollito=_pista(t,[[0,11,76,0],[5,12,76,0],[6.8,37,76,0],[7.6,48,45,-12],[8.4,53,76,8],[9.4,49,76,0],[12,44,76,0],[13.4,44,67,0],[14.2,44,76,0],[15,44,76,0]]);
+    if(t>5&&t<6.8)pollito.y-=Math.abs(Math.sin(t*16))*1.8; /* corre */
+    _pos($('inDragon'),dragon,1,t>11.4);
+    _pos($('inLibro'),libro,1);
+    _pos($('inNublo'),nublo,1);
+    _pos($('inPollito'),pollito,1);
+    const imgP=$('inPollito').querySelector('img');
+    if(imgP){const pose=(t>6.8&&t<8.4)||(t>12.8&&t<14.2)?'pol-jump':(t>5&&t<6.8?(Math.floor(t*10)%2?'pol-run2':'pol-run1'):'pol-run1');
+      if(!imgP.src.endsWith(pose+'.png'))imgP.src=IMG_BASE+pose+'.png'}
+    /* hojas: se desprenden al sacudir el libro y caen revoloteando hacia los mundos */
+    const hp=_seg(t,8.2,11.8);
+    hojas.forEach((h,i)=>{const k=_suave(_cl(hp*1.25-i*.035));
+      h.x=_lin(63,h.dest,k)+Math.sin(t*3.4+h.fase)*(1-k)*7;
+      h.y=_lin(32,88,k)-Math.sin(k*Math.PI)*16+Math.sin(t*5+h.fase)*2;
+      h.el.style.opacity=t<8.2?'0':'1';
+      _pos(h.el,{x:h.x,y:h.y,r:Math.sin(t*4+h.fase)*38},1)});
+    minis.forEach((d,i)=>{d.style.opacity=String(_seg(t,9.6+i*.35,10.6+i*.35))});
+    $('inTitulo').style.opacity=String(_seg(t,12.7,13.6));
+    $('inPuntos').textContent=[2,4.6,6.8,8.2,12.7].map((s,i)=>t>=s&&t<([4.6,6.8,8.2,12.7,15][i])?'●':'○').join('');
+    INTRO={t,dragon:{x:dragon.x,y:dragon.y},nublo:{x:nublo.x,y:nublo.y,r:nublo.r},
+      pollito:{x:pollito.x,y:pollito.y},libro:{x:libro.x,y:libro.y},
+      hojas:hojas.map(h=>({x:h.x,y:h.y}))};
+    suena(2,t,()=>tono(900,.7,'sine',.05,240));                 /* el dragón entra */
+    suena(4.6,t,()=>{SND.power();vibra(40)});                    /* agarra el libro */
+    suena(5.4,t,()=>{SND.golpe();vibra(70)});                    /* Nublo cae al suelo */
+    suena(6.9,t,()=>SND.salto());                                /* el pollito salta… */
+    suena(8.4,t,()=>SND.golpe());                                /* …y no llega */
+    suena(8.2,t,()=>[880,1046,1318].forEach((f,i)=>setTimeout(()=>tono(f,.22,'triangle',.07),i*130))); /* hojas */
+    suena(11,t,()=>tono(196,.6,'sawtooth',.05,130));             /* el dragón se va */
+    suena(13,t,()=>SND.win());
+    inRaf=requestAnimationFrame(paso)};
+  inRaf=requestAnimationFrame(paso)}
 $('bSaltarIntro').onclick=finIntro;
 $('bHistoria').onclick=muestraIntro;
-/* ====== mapa de mundos ====== */
-function pintaMapa(){const pr=lee(MK),pag=pr.paginas||[];
-  $('mapaP').innerHTML='📖 Páginas recuperadas: <b>'+pag.length+' / 5</b>'+(pag.length>=5?' · ¡Libro completo! 🎉':'');
-  $('mapaCamino').innerHTML=MUNDOS.map((m,i)=>{
+/* ====== hoja dorada: al dar el último huevazo y completar el Libro ======
+   Escena completa la primera vez que se completa el libro; al rejugar el Castillo ya
+   completado, versión corta. Siempre saltable y nunca bloquea la pantalla final. */
+let hoTok=0,hoRaf=0,HOJA=null;
+function muestraHojaDorada(completa,alTerminar){const tok=++hoTok,dur=completa?5:2.4;let hecho=false;
+  const st=$('hoStage');st.querySelectorAll('.hoBrillo,.hoCastillo').forEach(e=>e.remove());
+  const cast=document.createElement('div');cast.className='inEl hoCastillo';cast.textContent='🏰';
+  cast.style.cssText='left:86%;top:30%;transform:translate(-50%,-50%);font-size:84px;opacity:.9';st.appendChild(cast);
+  _sprite($('hoDragon'),'dn-down.png','🐲');_sprite($('hoPollito'),'pol-run1.png','🐥');
+  $('hoHoja').textContent='📄';$('hoTitulo').textContent=completa?'✨ ¡La hoja dorada! ✨':'✨ ¡Otra hoja dorada! ✨';
+  const brillos=[];for(let i=0;i<10;i++){const d=document.createElement('div');d.className='inEl hoBrillo';d.textContent='✦';
+    d.style.opacity='0';st.appendChild(d);brillos.push(d)}
+  ['ovFin','ovMenu','ovMapa'].forEach(i=>$(i).classList.remove('on'));$('ovHoja').classList.add('on');
+  const fin=()=>{if(hecho||tok!==hoTok)return;hecho=true;cancelAnimationFrame(hoRaf);HOJA=null;
+    $('ovHoja').classList.remove('on');alTerminar&&alTerminar()};
+  $('bSaltarHoja').onclick=fin;
+  const sonidos={};const suena=(clave,t,fn)=>{if(t>=clave&&!sonidos[clave]){sonidos[clave]=1;fn()}};
+  const t0=performance.now(),cae=completa?1.1:.5,recoge=completa?3.4:1.7;
+  const paso=ahora=>{if(tok!==hoTok||hecho)return;const t=(ahora-t0)/1000;
+    if(t>=dur){fin();return}
+    const dragon=_pista(t,[[0,74,34,-16],[cae,74,52,-38],[dur,74,56,-44]]);
+    const hoja=t<cae?{x:70,y:40,r:0}
+      :t<recoge?(()=>{const k=_suave(_seg(t,cae,recoge));
+          return{x:_lin(70,52,k)+Math.sin(t*4)*6*(1-k),y:_lin(40,79,k)-Math.sin(k*Math.PI)*7,r:Math.sin(t*5)*42}})()
+      :{x:_lin(52,47,_seg(t,recoge,recoge+.45)),y:_lin(79,58,_seg(t,recoge,recoge+.45)),r:Math.sin(t*3)*8};
+    const pollito=_pista(t,[[0,14,78,0],[recoge-.7,40,78,0],[recoge,46,78,0],[recoge+.45,46,66,0],[recoge+.9,46,78,0],[dur,46,78,0]]);
+    if(t<recoge-.7)pollito.y-=Math.abs(Math.sin(t*15))*1.7;
+    _pos($('hoDragon'),dragon,1);_pos($('hoHoja'),hoja,1);_pos($('hoPollito'),pollito,1);
+    const imgP=$('hoPollito').querySelector('img');
+    if(imgP){const pose=t>=recoge?'pol-win':(Math.floor(t*10)%2?'pol-run2':'pol-run1');
+      if(!imgP.src.endsWith(pose+'.png'))imgP.src=IMG_BASE+pose+'.png'}
+    brillos.forEach((d,i)=>{const k=_seg(t,recoge,recoge+.8),a=i/10*Math.PI*2;
+      d.style.opacity=String(k>0&&k<1?1-k:0);
+      _pos(d,{x:47+Math.cos(a)*k*17,y:58+Math.sin(a)*k*20,r:0},.6+k)});
+    $('hoTitulo').style.opacity=String(_seg(t,recoge,recoge+.5));
+    HOJA={t,completa,hoja:{x:hoja.x,y:hoja.y},pollito:{x:pollito.x,y:pollito.y},
+      dragon:{x:dragon.x,y:dragon.y},recogida:t>=recoge};
+    suena(cae,t,()=>[1318,1568,2093].forEach((f,i)=>setTimeout(()=>tono(f,.3,'triangle',.08),i*150)));
+    suena(recoge,t,()=>{SND.win();SND.power();vibra([40,60,40])}); /* recompensa y trabajo hecho */
+    hoRaf=requestAnimationFrame(paso)};
+  hoRaf=requestAnimationFrame(paso)}
+/* ====== mapa de mundos: camino sinuoso ilustrado ====== */
+const MAPA_SVG=`<svg viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="mapaCielo" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8fd3ff"/><stop offset=".55" stop-color="#cdeffd"/><stop offset="1" stop-color="#a8dd8f"/></linearGradient></defs>
+<rect width="400" height="560" fill="url(#mapaCielo)"/>
+<circle cx="352" cy="42" r="24" fill="#fff3a8"/><circle cx="352" cy="42" r="34" fill="#fff3a8" opacity=".35"/>
+<g class="mapaNube" fill="#ffffff" opacity=".95"><ellipse cx="70" cy="52" rx="42" ry="16"/><ellipse cx="96" cy="42" rx="30" ry="14"/></g>
+<g class="mapaNube" fill="#ffffff" opacity=".85" style="animation-delay:-4s"><ellipse cx="215" cy="96" rx="36" ry="13"/><ellipse cx="238" cy="87" rx="24" ry="11"/></g>
+<path d="M0 210 L70 120 L130 210 Z" fill="#9db8d9"/><path d="M52 148 L70 120 L90 148 L78 140 L70 150 L62 140 Z" fill="#ffffff"/>
+<path d="M300 250 L365 165 L400 250 Z" fill="#8fa9c9"/>
+<path d="M0 560 L0 330 Q110 280 200 330 T400 320 L400 560 Z" fill="#7cc46a"/>
+<path d="M0 560 L0 430 Q130 385 230 430 T400 420 L400 560 Z" fill="#67b457"/>
+<path d="M-10 522 Q90 492 180 516 T410 506" fill="none" stroke="#4db6e8" stroke-width="30" stroke-linecap="round"/>
+<path class="mapaAgua" d="M-10 522 Q90 492 180 516 T410 506" fill="none" stroke="#bdeaff" stroke-width="5" stroke-linecap="round"/>
+<g><path d="M128 500 Q172 462 218 498" fill="none" stroke="#8a5220" stroke-width="13"/>
+<path d="M128 500 Q172 462 218 498" fill="none" stroke="#c98a43" stroke-width="8" stroke-dasharray="7 6"/>
+<rect x="124" y="486" width="7" height="34" rx="3" fill="#6b3b0a"/><rect x="214" y="484" width="7" height="34" rx="3" fill="#6b3b0a"/></g>
+<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#a4713a" stroke-width="21" stroke-linecap="round"/>
+<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#f2d492" stroke-width="14" stroke-linecap="round"/>
+<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#fff8e1" stroke-width="3" stroke-dasharray="2 15" stroke-linecap="round"/>
+<g><rect x="238" y="58" width="76" height="62" rx="6" fill="#b8c4d4"/><rect x="230" y="34" width="24" height="86" rx="5" fill="#9fb0c4"/>
+<rect x="298" y="34" width="24" height="86" rx="5" fill="#9fb0c4"/><path d="M226 36 L242 10 L258 36 Z" fill="#e11d48"/>
+<path d="M294 36 L310 10 L326 36 Z" fill="#e11d48"/><path d="M262 120 L262 92 Q276 78 290 92 L290 120 Z" fill="#54300c"/>
+<rect x="248" y="70" width="12" height="16" rx="6" fill="#334155"/><rect x="292" y="70" width="12" height="16" rx="6" fill="#334155"/>
+<g class="mapaBandera"><path d="M276 12 L276 34" stroke="#54300c" stroke-width="3"/><path d="M276 13 L298 19 L276 26 Z" fill="#ffd24a"/></g></g>
+<g><path d="M300 292 Q330 232 368 292 Z" fill="#6d5a8f"/><path d="M318 292 Q330 252 346 292 Z" fill="#241a38"/>
+<path d="M326 292 L326 266 M334 292 L334 262 M342 292 L342 266" stroke="#3f3f46" stroke-width="4"/>
+<text x="306" y="248" font-size="22">🔥</text><text x="352" y="252" font-size="18">🦇</text></g>
+<text x="18" y="330" font-size="34">🌲</text><text x="330" y="420" font-size="36">🌳</text><text x="36" y="150" font-size="30">🌲</text>
+<text x="150" y="250" font-size="26">🌳</text><text x="352" y="150" font-size="28">🌲</text><text x="205" y="455" font-size="24">🌼</text>
+<text x="90" y="420" font-size="22">🌸</text><text x="315" y="480" font-size="24">🍄</text><text x="140" y="105" font-size="22">🦋</text>
+<g><rect x="178" y="392" width="6" height="34" fill="#6b3b0a"/><path d="M184 394 L216 400 L184 408 Z" fill="#c98a43"/></g>
+</svg>`;
+const MAPA_POS=[[17.5,83],[71,61.5],[26,40],[69,15]];
+function pintaMapa(){const pag=paginasMundos();
+  $('mapaP').innerHTML='📖 Páginas recuperadas: <b>'+pag.length+' / 4</b>'+(pag.length>=4?' · ¡Libro completo! 🎉':'');
+  const actual=MUNDOS.findIndex(m=>!pag.includes(m.tema));
+  $('mapaCamino').innerHTML=MAPA_SVG+MUNDOS.map((m,i)=>{
     const hecha=pag.includes(m.tema),abierto=i===0||pag.includes(MUNDOS[i-1].tema)||hecha;
-    return '<button class="mundo'+(abierto?'':' bloq')+'" data-i="'+i+'"><span class="mi">'+m.e+'</span><span><b>'+m.nombre+'</b><small>'+m.lugar+' · '+(hecha?'página recuperada':abierto?'¡a recuperar su página!':'completa el mundo anterior')+'</small></span><span class="mp">'+(hecha?'📄✅':abierto?'📄':'🔒')+'</span></button>'}).join('');
+    return '<button class="mundo'+(abierto?'':' bloq')+(hecha?' hecha':'')+(i===actual?' actual':'')+'" data-i="'+i+'" data-tema="'+m.tema+'" style="left:'+MAPA_POS[i][0]+'%;top:'+MAPA_POS[i][1]+'%">'
+      +'<span class="mi">'+m.e+'</span><span class="mp">'+(hecha?'📄':abierto?'✨':'🔒')+'</span>'
+      +'<span class="ml">'+(i+1)+'.º '+m.nombre+'<small>'+(hecha?'página recuperada':abierto?'¡a recuperar su página!':'completa el mundo anterior')+'</small></span></button>'}).join('');
   $('mapaCamino').querySelectorAll('.mundo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=MUNDOS[i];
     const abierto=i===0||pag.includes(MUNDOS[i-1].tema)||pag.includes(m.tema);
     if(!abierto){aviso('🔒 Completa antes '+MUNDOS[i-1].nombre+'<br>o practica libre en el menú',2200);return}
@@ -739,7 +915,7 @@ $('bMusicaM').onclick=()=>{AJ.musica=!AJ.musica;guardaAJ();pintaAJ();musica()};
 $('bVibraM').onclick=()=>{AJ.vibra=!AJ.vibra;guardaAJ();pintaAJ();vibra(30)};
 pintaAJ();
 addEventListener('pointerdown',()=>musica(),{once:true});
-window.__salta={CFG,MUNDOS,muestraIntro,finIntro,pintaMapa,abreMapa,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,get G(){return G},get tema(){return tema}};
+window.__salta={CFG,MUNDOS,muestraIntro,finIntro,muestraHojaDorada,pintaMapa,abreMapa,paginasMundos,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,get G(){return G},get tema(){return tema},get INTRO(){return INTRO},get HOJA(){return HOJA}};
 refrescaRep();refrescaRec();
 try{if(!localStorage.getItem(IK))muestraIntro()}catch(e){}
 </script></body></html>
