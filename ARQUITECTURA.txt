@@ -613,3 +613,19 @@ salto con armadura y voltereta con capa en el tercer salto).
     (el archivo del repo lleva además la cabecera de comentario).
   - Instrucciones del menú actualizadas sin alargarlas: siguen 4 líneas.
   - Sin claves nuevas ni cambios de formato. CACHE: 'nublo-v17'.
+
+3.37.0 — Versión visible en la pantalla principal (pedido por Ere: no
+sabía en qué versión estaba ni podía verla).
+  - Antes la versión se escribía en #nv-version-slot al final de la
+    pantalla de inicio, tras las tarjetas de asignaturas y Mi mochila,
+    bajo el pliegue en el móvil.
+  - Ahora #nv-version-slot va en el héroe de sec-inicio.js, justo debajo
+    del cartel de rango/estrellas (#rango-box, nucleo-rango.js) y encima
+    del título: se ve sin desplazar, sutil (letra pequeña gris, «v3.37.0»),
+    sin tapar ni empujar a Nublo, las estrellas ni el resto del inicio.
+  - El número sale solo de nucleo-version.js (window.APP_VERSION), la
+    única fuente: nucleo-version.js lo lee y lo pinta en el slot. Al subir
+    la versión ahí, el texto de la pantalla principal cambia solo; no
+    escribir el número a mano en ningún otro sitio.
+  - Sin claves nuevas ni cambios de formato ni de orden en lista.js.
+    CACHE: 'nublo-v18'.
