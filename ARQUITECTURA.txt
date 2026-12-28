@@ -221,3 +221,33 @@ explicacion al acertar/fallar (ovAprende + voz), micropreguntas de verbo (VERB) 
     vuelve a la parrilla de su asignatura o al inicio, nunca a una carpeta intermedia.
   - Versión visible en el hueco #nv-version-slot del inicio (nucleo-version.js). CACHE del
     service worker pasa a 'nublo-v6'; sec-inicio.js se precarga vía lista.js como el resto.
+
+VERSIÓN 3.26.0 (juegos favoritos: Salta y Escribe + Corredor)
+  - Historia: el dragón robó el Libro de la Sabiduría de Nublo; sus páginas están en los
+    cinco mundos. Intro animada en salta-escribe.html (escena DOM, no vídeo): primera vez
+    automática, siempre saltable, después a demanda con «Ver la historia». Clave NUEVA
+    salta_intro_vista_v1. Voz del dispositivo si hay; si no, texto y música original
+    generada con Web Audio (conmutable, ajustes en salta_ajustes_v1).
+  - Mapa de mundos en Salta y Escribe: Isla b/v, Bosque g/j, Cueva de la h, Río r/rr y
+    Castillo mezcla, camino visual, página recuperada por mundo completado y desbloqueo
+    secuencial en modo historia. Clave NUEVA salta_mundos_v1 ({paginas:[temas]}). La
+    práctica libre por temas sigue siempre abierta (apoyo en clase), el mapa no la bloquea.
+  - Decisiones de Ere: la velocidad de Salta y Escribe NO es progresiva (CFG.VEL=150
+    constante en todos los niveles; la dificultad está en las palabras, no en correr más:
+    el alumno tiene que llegar a las palabras y perder por el salto es un fracaso
+    frustrante). Los enemigos NO cambian: si te tocan pierdes vida, como siempre; solo
+    varían por nivel usando los POOLS ya definidos (antes siempre salían de POOLS[1]).
+  - Salta y Escribe: mundos con paleta y animales decorativos propios, Nublo acompañante
+    con el aspecto de su rango, punto de control a mitad de nivel (una reaparición),
+    racha visible con bonus, letras coleccionables que forman palabra bonus, explicación
+    solo tras fallar, dictado en papel opcional tras ver el premio, vibración con
+    interruptor y botón de sonido/música. Se conservan banco de palabras, micro-preguntas,
+    dragón violeta, cueva secreta, capa, bloques ?, jefe, repaso espaciado y premio.
+  - Corredor de las Tablas adaptativo: la elección de operaciones se pondera por los
+    fallos guardados (corredor_tablas_fallos_v1, sin cambiar su formato); el selector
+    manual de tablas sigue mandando qué tablas entran. Jefe de 7 aciertos en dos fases:
+    a mitad de vida se enfada y la bola de fuego acelera. Sin potenciadores ni escenarios
+    nuevos en esta entrega (riesgo/beneficio); la velocidad por defecto no se endurece.
+  - Ninguna clave de localStorage existente ha cambiado; las nuevas son salta_intro_vista_v1,
+    salta_mundos_v1 y salta_ajustes_v1. Sin perfiles ni exportar/importar: varios niños
+    comparten el dispositivo. CACHE del service worker: 'nublo-v7'.

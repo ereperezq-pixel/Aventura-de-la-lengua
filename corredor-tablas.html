@@ -108,7 +108,7 @@ const CFG={
   NIVELES:8,             // niveles del juego (cada uno acaba con un dragón)
   PUERTAS:L=>Math.min(12,5+L),   // carteles de respuesta que hay que cruzar en el nivel L
   VEL_NIVEL:0.09,        // cada nivel va un 9 % más rápido
-  JEFE_GOLPES:10,        // aciertos para vencer al dragón
+  JEFE_GOLPES:7,         // aciertos para vencer al dragón (dos fases: a mitad se enfada)
   JEFE_TIEMPO:L=>Math.max(6,12-L),   // segundos que tarda la bola de fuego en llegar (baja con el nivel)
   PUNTOS_JEFE:50, BONUS_NIVEL:300, ESTRELLAS_ESCUDO:10,
   VIDAS:3,               // corazones
@@ -166,7 +166,14 @@ function nuevaPregunta(){
   let t,b;
   if(S&&S.repaso){const it=S.rep[S.repI++%S.rep.length];t=it.t;b=it.b}
   else if(fallosPool.length&&Math.random()<CFG.REPETIR_FALLOS){({t,b}=fallosPool.shift())}
-  else{t=pick(cfg.tablas);b=rnd(1,10)}
+  else{
+    // adaptativo: salen más las operaciones con más fallos guardados (el selector manual manda qué tablas entran)
+    const F=leerF(),cand=[];
+    for(const tt of cfg.tablas)for(let bb=1;bb<=10;bb++)cand.push({t:tt,b:bb,w:1+3*Math.min(6,F[tt+'×'+bb]||0)});
+    if(Math.random()<.75&&cand.some(c=>c.w>1)){let tot=cand.reduce((a,c)=>a+c.w,0),r=Math.random()*tot;
+      for(const c of cand){r-=c.w;if(r<=0){t=c.t;b=c.b;break}}if(t===undefined){t=cand[0].t;b=cand[0].b}}
+    else{t=pick(cfg.tablas);b=rnd(1,10)}
+  }
   const ans=t*b;
   // distractores plausibles de la misma tabla (resultado vecino) para que no se adivine por descarte
   let cand=shuf([t*(b+1),t*(b-1),(t+1)*b,(t-1)*b,ans+t,ans-t,ans+10,ans-10,ans+1,ans-1]).filter(v=>v>0&&v!==ans);
@@ -315,7 +322,7 @@ function actualizarHUD(){
 // ----- Combate final contra el dragón -----
 function empezarJefe(){
   S.enJefe=1;S.estado='jefe';S.objs=[];S.fin=0;S.parts=[];
-  S.jefe={hp:CFG.JEFE_GOLPES,fase:'espera',t:0,q:null,T:CFG.JEFE_TIEMPO(S.nivel),skin:jefeSkin(S.nivel),shake:0,flash:0,fp:0};
+  S.jefe={hp:CFG.JEFE_GOLPES,fase:'espera',t:0,q:null,T:CFG.JEFE_TIEMPO(S.nivel),skin:jefeSkin(S.nivel),shake:0,flash:0,fp:0,enfadado:false};
   $('hp').style.display='flex';pintaHP();$('jefeAns').style.display='flex';$('jefeAns').classList.add('off');$('jefeAns').innerHTML='';
   $('q').dataset.t='';$('q').textContent='🐉 ¡Dragón!';actualizarHUD();aviso(`🐉 ¡Un dragón te reta! Acierta ${CFG.JEFE_GOLPES}`,true,2200);SND.golpe();
 }
@@ -342,7 +349,9 @@ function actualizarJefe(dt){
   else if(J.fase==='golpe'&&J.t>=.3){SND.golpe();particulas(W*.27,H*.55,'#ef4444',16);perderVida('jefe');if(J.fase==='golpe'){J.fase='espera';J.t=0}}
   else if(J.fase==='ataque'&&J.t>=.5){
     J.hp--;J.shake=.5;J.flash=.3;J.splat=.6;S.puntos+=CFG.PUNTOS_JEFE;SND.golpe();particulas(W*.68,H*.38,'#fde047',18);textoFlot(W*.68,H*.3,'+'+CFG.PUNTOS_JEFE,'#fff');pintaHP();actualizarHUD();
-    if(J.hp<=0){J.fase='cae';J.t=0;$('jefeAns').style.display='none';SND.gana()}else{J.fase='espera';J.t=0}}
+    if(J.hp<=0){J.fase='cae';J.t=0;$('jefeAns').style.display='none';SND.gana()}
+    else{if(!J.enfadado&&J.hp<=Math.floor(CFG.JEFE_GOLPES/2)){J.enfadado=true;J.T*=.72;aviso('😡 ¡El dragón se enfada y acelera!',true,1800);SND.golpe()}
+      J.fase='espera';J.t=0}}
   else if(J.fase==='cae'&&J.t>=1.7){J.fase='fin';finNivel()}
 }
 function finNivel(){
@@ -479,7 +488,7 @@ function dibujarJefe(){
   let bp='idle';
   if(J.fase==='cae'||J.fase==='fin')bp='down';
   else if(J.flash>0)bp='hit';
-  else if(J.fase==='golpe'||(J.fase==='vuela'&&J.t>J.T*.7))bp='angry';
+  else if(J.enfadado||J.fase==='golpe'||(J.fase==='vuela'&&J.t>J.T*.7))bp='angry';
   else if(J.fase==='vuela'&&J.t<.8)bp='spit';
   const rf=IMG[sk+'idle'],dw=rf&&rf.naturalHeight?dh*rf.naturalWidth/rf.naturalHeight:dh;
   sombra(dx,dyb+4,dw*.4,.28);
@@ -698,6 +707,7 @@ function pintaAjustes(){
 }
 $('mas').onclick=e=>{const b=e.target.closest('button');if(b){cfg.mascota=b.dataset.m;pintaAjustes()}};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;cfg.tablas=cfg.tablas.includes(t)?cfg.tablas.filter(x=>x!==t):[...cfg.tablas,t].sort((a,b)=>a-b);pintaAjustes()};
+window.__corredor={CFG,nuevaPregunta,nueva,empezarJefe,responderJefe,get cfg(){return cfg},set cfg(v){cfg=v},get S(){return S}};
 document.querySelector('.mini').onclick=e=>{const p=e.target.dataset.p;if(!p)return;cfg.tablas={all:[1,2,3,4,5,6,7,8,9,10,11,12],easy:[2,5,10],hard:[6,7,8,9],none:[]}[p];pintaAjustes()};
 $('segM').onclick=e=>{const b=e.target.closest('button');if(b){cfg.modo=b.dataset.m;pintaAjustes()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){cfg.vel=+b.dataset.v;pintaAjustes()}};
