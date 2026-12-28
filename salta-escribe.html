@@ -71,6 +71,35 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 @keyframes mapaBandera{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
 .mapaAgua{stroke-dasharray:14 10;animation:mapaAgua 1.6s linear infinite}
 @keyframes mapaAgua{to{stroke-dashoffset:-24}}
+
+/* menú inicial compacto: todo visible sin desplazar y «Jugar» fijo abajo (3.32.0) */
+#ovMenu{height:100dvh;justify-content:flex-start;gap:8px;padding:10px 12px 92px;overflow-y:auto}
+#ovMenu>:first-child{margin-top:0}#ovMenu>:last-child{margin-bottom:0}
+#ovMenu #bIslaM{min-height:40px}
+#ovMenu h1{font-size:31px}
+#ovMenu>p{font-size:15px;line-height:1.25}
+#ovMenu #bMapa{padding:11px 24px;font-size:20px;min-height:48px}
+#ovMenu .chip{padding:9px 11px;font-size:15px;min-height:44px}
+#ovMenu .card{padding:9px 12px}
+#ovMenu .card h3{margin:0 0 7px;font-size:15px}
+#ovMenu .como{font-size:14px;font-weight:700;line-height:1.45}
+#ovMenu #rec{font-size:14px;min-height:0}
+#ovMenu #rec:empty{display:none}
+#ovMenu #bPlay{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));min-height:58px;font-size:23px;z-index:6;box-shadow:0 5px 0 #b45309,0 10px 24px rgba(0,0,0,.35)}
+#ovMenu #bRep{min-height:46px}
+@media (max-height:700px){
+  #ovMenu{gap:7px;padding-top:8px}
+  #ovMenu h1{font-size:27px}
+  #ovMenu>p{font-size:14px}
+  #bIslaM{padding:7px 12px;font-size:13px}
+  #ovMenu #bMapa{min-height:44px;padding:9px 20px;font-size:18px}
+  #ovMenu .card{padding:8px 10px}
+  #ovMenu .como{font-size:13.5px;line-height:1.4}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #ovMenu h1{font-size:24px}
+  #ovMenu>p{display:none}
+}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hr" style="display:none">🔥 0</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><div class="pill" id="ha" style="display:none">🛡️ Armadura</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
@@ -92,9 +121,10 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
     <div class="chips" id="temas">
       <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="rr">r / rr</button><button class="chip" data-t="mix">Mezcla</button>
     </div></div>
-  <div class="card"><h3>Cómo se juega</h3><div style="font-size:14px;font-weight:700">👆 Toca para <b>saltar</b>; <b>dos toques</b> seguidos = salto doble (¡mucho más alto!).<br>🥚 Salta al huevo con la letra correcta.<br>🧱 Golpea con la cabeza los bloques <b>?</b> y coge el 🎁: primero te haces <b>grande</b> (pisas 3 enemigos), luego ganas la <b>capa de superpollo</b> y después la <b>🛡️ armadura medieval</b>, que te salva de un golpe. Lo que consigas se queda para el siguiente nivel.<br>📦 Sube a las cajas y a las plataformas para conseguir ⭐.<br>🐌🦆🐸🦗 Esquiva a los bichos. ❤️ Tienes 3 vidas.<br>🐲 Al final, ¡vence al dragón!</div></div>
+  <div class="card como">👆 Toca para saltar · 2 toques = salto doble<br>🥚 Salta al huevo con la letra correcta<br>🧱 Bloques <b>?</b> → grande, capa y 🛡️ armadura<br>🐌 Esquiva bichos · ❤️ 3 vidas · 🐲 ¡vence al dragón!</div>
   <p id="rec"></p>
-  <button class="big" id="bPlay">▶ ¡A jugar!</button><button class="big b2" id="bRep" style="display:none"></button><button class="big b2" id="bSalirM">🏝️ Volver a la Isla</button>
+  <button class="big b2" id="bRep" style="display:none"></button>
+  <button class="big" id="bPlay">▶ Jugar: b / v</button>
 </div>
 <div class="ov" id="ovRegla"><h2 id="rgT"></h2><div class="card" id="rgC"></div><button class="big" id="bRg">▶ ¡A jugar!</button></div>
 <div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #7a4210,0 0 10px rgba(0,0,0,.5)"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
@@ -914,7 +944,7 @@ requestAnimationFrame(bucle);
 /* ====== menús ====== */
 function refrescaRep(){const n=pend().length;['bRep','bRepF'].forEach(id=>{const b=$(id);b.style.display=n?'':'none';b.textContent=`🎯 Repasar mis fallos (${n})`})}
 function refrescaRec(){const b=lee(RK).best,n=srsDue().length;$('rec').textContent=(b?'🏅 Tu mejor nivel: '+b:'')+(n?(b?' · ':'')+'📆 Hoy te tocan '+n+' palabras de repaso':'')}
-$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c===b))};
+const NOMBRE_TEMA={bv:'b / v',gj:'g / j',h:'h / sin h',rr:'r / rr',mix:'Mezcla'};const etiquetaPlay=()=>{$('bPlay').textContent='▶ Jugar: '+(NOMBRE_TEMA[tema]||'b / v')};$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c===b));etiquetaPlay()};
 $('bPlay').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}nuevo()};
 $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true});
 $('bSig').onclick=()=>nuevo({nivel:nivel+1});
@@ -922,7 +952,7 @@ $('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
 const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovIntro','ovMapa','ovHoja'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
-document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);$('bSalirM').onclick=salir;
+document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);
 
 /* ====== intro ANIMADA estilo juego de los 90: el dragón roba el Libro de la Sabiduría ======
    Sin narrador (decisión de Ere): se explica gráficamente. Escena en canvas con capas y parallax,
@@ -1356,7 +1386,7 @@ function pintaMapa(){const pag=paginasMundos();
   $('mapaCamino').querySelectorAll('.mundo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=MUNDOS[i];
     const abierto=i===0||pag.includes(MUNDOS[i-1].tema)||pag.includes(m.tema);
     if(!abierto){aviso('🔒 Completa antes '+MUNDOS[i-1].nombre+'<br>o practica libre en el menú',2200);return}
-    tema=m.tema;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===tema));
+    tema=m.tema;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===tema));etiquetaPlay();
     $('ovMapa').classList.remove('on');musica();nuevo({nivel:i+1})})}
 function abreMapa(){$('ovMenu').classList.remove('on');$('ovFin').classList.remove('on');pintaMapa();$('ovMapa').classList.add('on')}
 $('bMapa').onclick=abreMapa;$('bMapaFin').onclick=abreMapa;
@@ -1370,6 +1400,6 @@ $('bVibraM').onclick=()=>{AJ.vibra=!AJ.vibra;guardaAJ();pintaAJ();vibra(30)};
 pintaAJ();
 addEventListener('pointerdown',()=>musica(),{once:true});
 window.__salta={CFG,MUNDOS,dibujaHuevo,IM,muestraIntro,finIntro,musicaIntro,paraMusicaIntro,_frame,FOTOGRAMAS,PIEZAS_SUELTAS,muestraHojaDorada,pintaMapa,abreMapa,paginasMundos,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,golpeBloque,ganaArmadura,pierdeArmadura,leeEstado,guardaEstado,reiniciaEstado,actualizar,dibuja,hud,saltar,get G(){return G},get tema(){return tema},get INTRO(){return INTRO},get HOJA(){return HOJA}};
-refrescaRep();refrescaRec();
+refrescaRep();refrescaRec();etiquetaPlay();
 try{if(!localStorage.getItem(IK))muestraIntro()}catch(e){}
 </script></body></html>

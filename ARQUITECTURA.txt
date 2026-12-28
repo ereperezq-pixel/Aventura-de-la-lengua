@@ -447,3 +447,23 @@ VERSIÓN 3.31.0 (persistencia de potenciadores y armadura medieval en Salta y Es
       lineas.append('};')
       pathlib.Path('dat-armadura.js').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
       PY
+
+VERSIÓN 3.32.0 — MENÚ DE SALTA Y ESCRIBE VISIBLE SIN DESPLAZAR (2026-12-28)
+  - Corrección pedida por Ere con captura de su móvil: en el menú de Salta y
+    Escribe el botón de jugar quedaba abajo, fuera de la pantalla, y las
+    instrucciones de «Cómo se juega» eran un bloque demasiado extenso.
+  - El menú (#ovMenu) encaja en el alto visible (100dvh), compacto, con el
+    botón «▶ Jugar: <tema>» grande y FIJO abajo (con margen de seguridad del
+    móvil), siempre visible sin desplazar en vertical y también en pantallas
+    bajas o apaisadas, donde el resto puede desplazarse por detrás sin taparlo
+    (relleno inferior de 92 px). La etiqueta dice el tema elegido en práctica
+    libre y se actualiza al cambiar de tema o al elegir mundo en el mapa.
+  - Instrucciones cortas, 4 líneas con iconos, sin párrafos: tocar para saltar
+    (2 toques = salto doble); saltar al huevo con la letra correcta; bloques ?
+    → grande, capa y armadura; esquivar bichos, 3 vidas y vencer al dragón.
+  - Sin perder funciones: Mapa de mundos, Ver la historia, Sonido/Música/
+    Vibración, práctica libre con sus 5 temas siempre abierta y «Repasar mis
+    fallos» cuando hay fallos. Fuera el segundo «Volver a la Isla» duplicado
+    (queda el de arriba). Objetivos táctiles de al menos 44 px.
+  - Sin tocar intro, mapa, persistencia de potenciadores/armadura, huevos,
+    velocidad ni claves. CACHE: 'nublo-v13'.
