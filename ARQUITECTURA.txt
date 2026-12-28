@@ -486,3 +486,43 @@ VERSIÓN 3.33.0 — CARTEL DE ESTRELLAS DIARIAS, MÁXIMO 2 VECES AL DÍA (2026-1
   - Sin cambiar cuántas estrellas se ganan ni el tope diario (20 por juego y
     día, bonus de 3 por juego nuevo): solo cuántas veces se avisa y cómo.
     Ninguna clave ni formato existente cambia. CACHE: 'nublo-v14'.
+
+VERSIÓN 3.34.0 — PAQUETE DEL CORREDOR DE LAS TABLAS (2026-12-28)
+  - Ere aprobó el paquete recomendado tras ver el menú de Salta (3.32.0) y
+    el cartel de estrellas (3.33.0). Todo en corredor-tablas.html.
+  - Velocidad constante: la elegida (tranquilo/normal/rápido) se mantiene
+    todo el rato; fuera la aceleración por nivel (+9 %) y por racha. La
+    dificultad crece en las tablas y en el jefe (su bola tarda menos por
+    nivel y a mitad de pelea se enfada), no en la velocidad.
+  - Escenarios por nivel (ESCENARIOS, dibujo por código): 1 Pradera,
+    2 Bosque, 3 Puente del Río, 4 Desierto, 5 Nieve, 6 Volcán, 7 Castillo,
+    8 Cielo de Noche. Paleta de cielo/colinas/suelo/camino, decoración
+    lateral propia (árboles, pinos, juncos, cactus, pinos nevados, rocas
+    con lava, farolas, pinos de noche) e hito en el horizonte (volcán,
+    castillo, río, dunas, luna y estrellas). En vuelo, tinte del sitio
+    sobre el cielo que se va poniendo tormentoso. El nombre del sitio sale
+    en la intro de nivel, en el marcador y en «nivel superado» (con la
+    siguiente parada).
+  - Potenciadores en los carriles, entre pregunta y pregunta y nunca sobre
+    el cartel de respuesta: escudo (protege de obstáculo/jefe), reloj
+    (frena un rato al acercarse el siguiente cartel para pensar, o da +3 s
+    en la primera pregunta del jefe si se guarda), corazón (+1 vida hasta
+    el máximo; si está lleno, +50 puntos), imán de estrellas (8 s) y, solo
+    con el pollito en carretera, armadura medieval: reutiliza los
+    fotogramas reales de Salta (dat-armadura.js: corre1/corre2/salta/cae/
+    gana/pierde, vista lateral coherente con el pollito del corredor,
+    inspeccionados) y las piezas de dat-intro.js al perderla de golpe.
+    La armadura absorbe cualquier golpe, también fallar la palabra,
+    conservando vidas; escudo/armadura/reloj se conservan entre niveles.
+  - Jefe con más presencia: el dragón se ve volando delante durante todo
+    el nivel (con su sombra en el camino en carretera); en la segunda
+    fase se enfada con aura roja y tamaño mayor además de la pose angry;
+    al vencerle en el nivel 8 suelta la Gema de los Números, que cae en la
+    escena y sale en el resumen final. Música de tensión del jefe: bucle
+    original Web Audio programado con antelación (lookahead, sin huecos),
+    arranca al empezar el jefe y para al vencer, salir, pausar o silenciar.
+  - Menú como el de Salta: botón grande «▶ ¡A correr!» fijo abajo siempre
+    visible, instrucciones en dos líneas, tarjetas compactas y objetivos
+    táctiles de al menos 44 px, sin perder modo/personaje/tablas/velocidad.
+  - Sin claves nuevas ni cambios de formato: récords, fallos y aviso de
+    estrellas (máx. 2/día) intactos. CACHE: 'nublo-v15'.
