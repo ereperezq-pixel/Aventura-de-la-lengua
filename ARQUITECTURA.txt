@@ -278,3 +278,29 @@ VERSIÓN 3.27.0 (correcciones de Ere a Salta y Escribe)
   - Sin cambios: velocidad constante no progresiva, enemigos como siempre (si te tocan
     pierdes vida), claves existentes intactas salvo la migración descrita, Corredor de
     las Tablas sin tocar. CACHE del service worker: 'nublo-v8'.
+
+VERSIÓN 3.28.0 (intro calidad años 90, dragón del juego y fallo de huevos)
+  - Intro REHECHA en canvas con acabado de intro clásica: biblioteca nocturna con capas
+    (ventana con luna y lluvia, estanterías, velas que el viento casi apaga), anticipación
+    (sombra, viento, temblor de cámara al aterrizar), squash & stretch, sombras dinámicas,
+    polvo, estelas y easing. El dragón entra, agarra el Libro, tira a Nublo al suelo (rebote
+    y estrellitas), el pollito corre y salta sin llegar, las hojas se desprenden revoloteando
+    y vuelan a los cuatro mundos que se iluminan, el dragón se va y título final. Sin
+    narrador, saltable, primera vez automática y después «Ver la historia», como ya estaba.
+  - El dragón de la intro y de la hoja dorada es EL DEL JUEGO: sprites dn-* con el mismo
+    recoloreado morado (morado()) que el jefe final. Antes la intro cargaba dn-idle.png en
+    crudo (negro) y parecía otro personaje; por eso Ere dijo que no era el mismo dragón.
+    No se han creado imágenes nuevas: consistencia del personaje con los sprites existentes
+    bien animados por código (aleteo por squash, poses dn-idle/dn-fuego/dn-angry/dn-down).
+  - FALLO DE HUEVOS corregido. Causa raíz: juego-huevo2.png (el huevo marrón) NO existe en
+    el repo Imagenes (404 comprobado) ni en la raíz, así que el huevo marrón no se dibujaba
+    y solo quedaba su letra suelta, que parecía una letra en una burbuja; las letras bonus
+    circulares de la 3.26.0 añadían la confusión de una tercera opción. Ahora los huevos de
+    respuesta se dibujan SIEMPRE por código (dibujaHuevo: forma, degradado, motas en el
+    marrón, brillo y letra legible), sin depender de ninguna imagen externa, y las letras
+    bonus son una página dorada con estrella, más altas y antes de la pregunta.
+  - Los sprites dn-*/pol-*/ob-* se cargan ahora primero de la raíz de la app (en Imagenes
+    dan 404) y sw.js los precarga: intro y partida funcionan sin conexión tras la 1.ª visita.
+  - Sin cambios: velocidad constante, enemigos como siempre, sin Nublo acompañante en
+    partida, orden de mundos r/rr → g/j → b/v → mezcla, hoja dorada final, claves
+    existentes intactas. CACHE del service worker: 'nublo-v9'.
