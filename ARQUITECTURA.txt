@@ -304,3 +304,31 @@ VERSIÓN 3.28.0 (intro calidad años 90, dragón del juego y fallo de huevos)
   - Sin cambios: velocidad constante, enemigos como siempre, sin Nublo acompañante en
     partida, orden de mundos r/rr → g/j → b/v → mezcla, hoja dorada final, claves
     existentes intactas. CACHE del service worker: 'nublo-v9'.
+
+VERSIÓN 3.29.0 (intro con Nublo vivo, pollito con armadura y música continua)
+  - Nublo CON VIDA en la intro: rig por código sobre la imagen de su rango (conserva su
+    identidad de rango): respiración, parpadeo con párpados sobre los ojos de la imagen,
+    alas turquesa dibujadas que aletean de verdad detrás del cuerpo, inclinación, saltitos
+    con squash & stretch, plumas que se sueltan al caer y al sacudirse, mareo con
+    estrellitas y ala que señala al título. Si el diferido de rangos no llegó, el búho
+    dibujado de reserva lleva el mismo rig. Antes era la imagen plana pegada, sin movimiento.
+  - POLLITO CON ARMADURA en la intro: de guardia con casco de penacho rojo, coraza con
+    estrella, escudo y espada de madera (capas dibujadas alineadas con su sprite, verificadas
+    sobre él). Cuando el dragón entra y le golpea, las cuatro piezas salen volando con
+    física (giro, rebote en el suelo, destellos y clang metálico) y el pollito queda sin
+    armadura, aturdido, y luego corre y salta tras el dragón. Solo en la intro: en partida
+    el pollito no cambia.
+  - MÚSICA CONTINUA sin parones: una sola pieza original generada con Web Audio y
+    programada con antelación (lookahead sobre el reloj de audio): tensión (pulso grave en
+    La menor y acordes que respiran) → lucha al entrar el dragón (percusión, bajo y melodía
+    urgente) → venganza/triunfo al levantarse Nublo (fanfarria que resuelve y timbales),
+    con acordes solapados y redobles puente entre secciones, sin silencios ni cortes.
+    Conmutable con el ajuste de música existente; al saltar se apaga con fundido corto y
+    se paran todas las fuentes. La música de fondo del menú se pausa durante la intro.
+  - Pulido: cámara con zoom/paneo suave y temblor solo en impactos, destello de la espada
+    de guardia, plumas de Nublo revoloteando. Sin imágenes nuevas: todo dibujado por código
+    o sprites existentes, así la precarga offline solo añade pol-lean_l.png (pose de guardia).
+  - Sin cambios: dragón del juego morado, coreografía del robo, hojas a los mundos, hoja
+    dorada, mapa sinuoso, huevos dibujados por código siempre visibles, velocidad constante,
+    enemigos como siempre, sin Nublo acompañante en partida, orden de mundos
+    r/rr → g/j → b/v → mezcla, claves existentes intactas. CACHE: 'nublo-v10'.
