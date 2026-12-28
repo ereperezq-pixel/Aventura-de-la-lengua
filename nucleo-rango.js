@@ -13,6 +13,7 @@
     { min: 900, key: 'Genio', name: 'Nublo Genio' }
   ];
   const TOTAL_KEY = 'owl_academy_stars_total', RANK_KEY = 'owl_academy_rank_seen', DAY_KEY = 'owl_academy_stars_day';
+  const AVISO_KEY = 'owl_academy_aviso_estrellas_v1', AVISO_MAX = 2;   // cartel de tope diario: máximo 2 veces al día
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const shared = () => { try { return Number(localStorage.getItem('owl_academy_shared_stars') || 0); } catch (e) { return 0; } };
@@ -35,10 +36,35 @@
     box.innerHTML = `<div style="font-weight:800;color:#4338CA;font-size:1.1rem;">${R.name}</div>` +
       `<div style="font-size:.85rem;color:#64748B;">${nx ? `⭐ ${total} estrellas ganadas · te faltan ${nx.min - total} para ser ${nx.name}` : `⭐ ${total} estrellas ganadas · ¡el rango más alto!`}</div>`;
   }
+  let toastHasta = 0;
   function toast(html, ms) {
     let t = document.getElementById('rango-toast');
-    if (!t) { t = document.createElement('div'); t.id = 'rango-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:88vw;background:#4338CA;color:#fff;padding:10px 16px;border-radius:16px;font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:99999;text-align:center;transition:opacity .3s;pointer-events:none;'; document.body.appendChild(t); }
-    t.innerHTML = html; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, ms || 2600);
+    if (!t) { t = document.createElement('div'); t.id = 'rango-toast'; t.title = 'Toca para cerrar'; t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:88vw;background:#4338CA;color:#fff;padding:10px 16px;border-radius:16px;font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:99999;text-align:center;transition:opacity .3s;cursor:pointer;'; t.onclick = () => { t.style.opacity = '0'; toastHasta = 0; }; document.body.appendChild(t); }
+    t.innerHTML = html + ' <span aria-hidden="true" style="opacity:.75;">✕</span>'; t.style.opacity = '1'; clearTimeout(t._h);
+    toastHasta = Date.now() + (ms || 2600);
+    t._h = setTimeout(() => { t.style.opacity = '0'; toastHasta = 0; }, ms || 2600);
+  }
+  // Nota discreta cuando el cartel de tope ya ha salido AVISO_MAX veces hoy:
+  // una línea pequeña arriba, sin tapar botones, sin tocar para cerrar y sin
+  // quedarse puesta (como mucho una vez cada 10 s aunque se siga acertando).
+  let notaUltima = 0;
+  function notaDiscreta() {
+    if (Date.now() - notaUltima < 10000) return;
+    notaUltima = Date.now();
+    let t = document.getElementById('aviso-estrellas-nota');
+    if (!t) { t = document.createElement('div'); t.id = 'aviso-estrellas-nota'; t.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);max-width:88vw;background:rgba(67,56,202,.88);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem;z-index:99998;text-align:center;transition:opacity .3s;pointer-events:none;white-space:nowrap;'; document.body.appendChild(t); }
+    t.textContent = '⭐ Estrellas de hoy completas'; t.style.opacity = '1'; clearTimeout(t._h);
+    t._h = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+  }
+  // Aviso de tope diario alcanzado: cartel grande solo las AVISO_MAX primeras
+  // veces del día (por dispositivo, como el propio tope); después, nota discreta.
+  function avisoTope() {
+    if (Date.now() < toastHasta) return;   // el cartel ya está en pantalla: no contar dos veces la misma ráfaga
+    let a = rd(AVISO_KEY); if (!a || a.date !== today() || typeof a.n !== 'number') a = { date: today(), n: 0 };
+    if (a.n < AVISO_MAX) {
+      a.n++; wr(AVISO_KEY, a);
+      toast('🌙 Hoy ya has ganado todas las estrellas de este juego. ¡Prueba otro juego o vuelve mañana!', 3200);
+    } else notaDiscreta();
   }
   function levelUp(i) {
     const R = RANGOS[i], src = (window.RANGOS_IMG || {})[R.key] || '';
@@ -61,7 +87,7 @@
     amount = amount === undefined ? 1 : amount;
     const key = gameKey(); let day = rd(DAY_KEY); if (!day || day.date !== today()) day = { date: today(), per: {} };
     const n = day.per[key] || 0;
-    if (n >= TOPE) { toast('🌙 Hoy ya has ganado todas las estrellas de este juego. ¡Prueba otro juego o vuelve mañana!', 3200); return; }
+    if (n >= TOPE) { avisoTope(); return; }
     let give = Math.min(amount, TOPE - n), bonus = 0;
     if (!(key in day.per) && BONUS) bonus = BONUS;
     day.per[key] = n + give; wr(DAY_KEY, day);
