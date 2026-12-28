@@ -5,7 +5,7 @@
    - NO toca el progreso: este vive en localStorage, que este archivo nunca borra.
    Cambia CACHE solo si quieres forzar a vaciar la copia offline. */
 importScripts('lista.js');   // la lista de archivos de la app
-const CACHE = 'nublo-v21';
+const CACHE = 'nublo-v22';
 const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
   .concat(LISTA.estilos.map(f => './' + f), LISTA.scripts.map(f => './' + f),
     (LISTA.diferidos || []).map(f => './' + f), (LISTA.paginas || []).map(f => './' + f),
@@ -17,9 +17,9 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
      'pol-scared.png', 'pol-lean_l.png', 'ob-estrella.png', 'ob-huevo-roto.png',
      // Fotogramas de la intro, de la armadura y de la voltereta/giro en
      // base64 (dat-intro.js, dat-armadura.js, dat-voltereta.js,
-     // dat-giros.js), no como
+     // dat-giros.js, dat-bufanda.js), no como
      // .webp sueltos.
-     'dat-intro.js', 'dat-armadura.js', 'dat-voltereta.js', 'dat-giros.js'].map(f => './' + f));
+     'dat-intro.js', 'dat-armadura.js', 'dat-voltereta.js', 'dat-giros.js', 'dat-bufanda.js'].map(f => './' + f));
 
 self.addEventListener('install', e => {
   // Guarda cada archivo por separado: si falta alguno, no se cancela la instalación entera.
