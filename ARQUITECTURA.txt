@@ -332,3 +332,53 @@ VERSIÓN 3.29.0 (intro con Nublo vivo, pollito con armadura y música continua)
     dorada, mapa sinuoso, huevos dibujados por código siempre visibles, velocidad constante,
     enemigos como siempre, sin Nublo acompañante en partida, orden de mundos
     r/rr → g/j → b/v → mezcla, claves existentes intactas. CACHE: 'nublo-v10'.
+
+VERSIÓN 3.30.0 (intro con fotogramas reales: Nublo y armadura creados como imágenes)
+  - Ere rechazó la 3.29.0: alas/párpados dibujados sobre la imagen plana de Nublo y la
+    armadura como capas vectoriales no le valían. Retirado todo el rig y las capas.
+  - FOTOGRAMAS CREADOS PRIMERO y verificados visualmente, fondo transparente (WebP con
+    alfa, recortados de hojas de sprites generadas desde las referencias reales):
+    Nublo en 8 poses desde su imagen de rango Estudiante (libro, parpadeo, sobresalto,
+    aleteo con alas integradas, caído, mareado, ayuda señalando, héroe) y pollito en
+    3 poses con la armadura realmente puesta (guardia, susto, golpe) más las 4 piezas
+    sueltas (casco, coraza, escudo, espada), creadas desde sus sprites pol-*. La intro
+    anima cambiando fotogramas, como un juego de los 90. La pantalla principal sigue
+    mostrando el Nublo de su rango grande y tocable; en la intro manda la credibilidad.
+  - DIAGNÓSTICO de la armadura invisible en la 3.29.0: el lienzo de escena recortaba
+    los lados en pantallas verticales (escala «cover») y el pollito de guardia, a la
+    izquierda de la escena, quedaba fuera de pantalla con su armadura. Ahora la escena
+    660×450 se encaja entera siempre (bandas de fondo), sin recortar personajes.
+  - Música continua tensión → lucha → venganza sin parones, sin narrador, dragón del
+    juego, huevos dibujados por código, velocidad constante y demás decisiones intactas.
+  - EMPAQUETADO de los fotogramas: no van como .webp sueltos en el repo, sino en
+    dat-intro.js como data URIs base64 (window.INTRO_FOTOGRAMAS), igual que
+    dat-pegatinas.js / nucleo-imagenes.js. salta-escribe.html carga dat-intro.js
+    con una etiqueta script normal antes de su código y la intro usa esos data
+    URIs (respaldo: archivo local y repo Imagenes si dat-intro.js faltara).
+    dat-intro.js va en la precarga offline de sw.js, así la intro funciona sin
+    conexión. CACHE: 'nublo-v11'.
+  - Los WebP originales (15: nublo-intro-*.webp ×8, pol-armadura-*.webp ×3,
+    pieza-*.webp ×4; 330 KB en total) viven FUERA del repo, en
+    fotogramas-intro-originales/ junto a la copia de trabajo, para poder
+    regenerar dat-intro.js. Regeneración (Python 3, desde la raíz del repo,
+    con los originales en ../fotogramas-intro-originales/):
+      python3 - <<'PY'
+      import base64, pathlib
+      orig = pathlib.Path('../fotogramas-intro-originales')
+      claves = ['nublo-intro-libro','nublo-intro-parpadeo','nublo-intro-sobresalto',
+       'nublo-intro-aleteo','nublo-intro-caido','nublo-intro-mareado',
+       'nublo-intro-ayuda','nublo-intro-heroe','pol-armadura-guardia',
+       'pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza',
+       'pieza-escudo','pieza-espada']
+      lineas = ["/* Fotogramas de la intro de Salta y Escribe (Nublo, pollito con armadura y piezas),",
+       "   en base64 como data URIs WebP, igual que dat-pegatinas.js / nucleo-imagenes.js.",
+       "   Los WebP originales viven fuera del repo, en fotogramas-intro-originales/",
+       "   (junto a la copia de trabajo). Para regenerar este archivo: ver ARQUITECTURA.txt,",
+       "   versión 3.30.0. No editar a mano. */",
+       "window.INTRO_FOTOGRAMAS = {"]
+      for i, k in enumerate(claves):
+          b64 = base64.b64encode((orig / (k + '.webp')).read_bytes()).decode()
+          lineas.append(f"  '{k}': 'data:image/webp;base64,{b64}'" + (',' if i < len(claves)-1 else ''))
+      lineas.append('};')
+      pathlib.Path('dat-intro.js').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
+      PY
