@@ -382,3 +382,68 @@ VERSIÓN 3.30.0 (intro con fotogramas reales: Nublo y armadura creados como imá
       lineas.append('};')
       pathlib.Path('dat-intro.js').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
       PY
+
+VERSIÓN 3.31.0 (persistencia de potenciadores y armadura medieval en Salta y Escribe)
+  - Petición de Ere tras aprobar la intro de la 3.30.0: (1) si termina el nivel/
+    dragón grande o con capa de superpollo, el siguiente nivel empieza también
+    así; (2) si pasa de nivel con todo eso, la primera caja «?» da una armadura
+    medieval, con imágenes del pollo andando y saltando con ella, ganándola de
+    golpe y perdiéndola de golpe si le pilla un animal/obstáculo o falla una
+    palabra.
+  - ESCALERA DE ESTADOS: pequeño → grande → grande con capa → grande con capa y
+    armadura medieval. La caja «?» da siempre el siguiente escalón (antes daba
+    grande o, a veces, corazón): pequeño→grande, grande→capa (la cueva sigue
+    dando la capa también), grande+capa→armadura. Con armadura ya puesta, la
+    caja da corazón si falta una vida y si no +3 ⭐, para que nunca sea inútil.
+  - PERSISTENCIA: el estado (grande, cargas, capa, armadura) se conserva al
+    pasar de nivel/mundo y tras derrotar al dragón. Vive en sessionStorage con
+    clave NUEVA salta_estado_v1: sobrevive a recargas del iframe en la misma
+    sesión, pero no lo hereda otro niño en otra sesión (varios niños comparten
+    dispositivo). Al perder todas las vidas (game over) vuelve a pequeño. Al
+    reaparecer en el punto de control conserva grande y capa pero pierde la
+    armadura. No hay fosos en el juego; el daño es por enemigos y palabras.
+    Ninguna clave existente cambia.
+  - DAÑO POR CAPAS: con armadura, un enemigo/animal, fallar una palabra (también
+    micro-pregunta y tiempo agotado; el fuego del dragón es la animación de ese
+    fallo, no hay proyectiles sueltos) hace perder SOLO la armadura, de golpe:
+    las 4 piezas salen volando con física, rebotan con clang metálico, pose de
+    mareado, invencibilidad breve; conserva grande, capa, vidas y racha de
+    enemigo (la de palabra sí se corta, como siempre). Sin armadura, la
+    escalera de daño es la de antes. Pisar enemigos con armadura no gasta las
+    cargas de grande. Velocidad constante y enemigos como siempre.
+  - IMÁGENES CREADAS PRIMERO (6 fotogramas, 185 KB): pol-armadura-corre1,
+    pol-armadura-corre2, pol-armadura-salta, pol-armadura-cae (planeo con la
+    capa abierta), pol-armadura-gana (transformación, espada en alto) y
+    pol-armadura-pierde (mareado, piezas saliendo). Generados en una hoja de
+    sprites desde las referencias reales (pollito con armadura de la intro y
+    sprites pol-run1/pol-jump), inspeccionados uno a uno sobre fondo oscuro:
+    mismo pollito, misma armadura medieval de la intro (casco con penacho rojo,
+    coraza con estrella dorada, escudo, espada de madera) y la capa roja de
+    superpollo ya puesta en la imagen; no se dibuja otra capa encima. Al ganar
+    la armadura las piezas de la intro vuelan hasta ponerse con destello y
+    fanfarria («¡Armadura medieval!»), sin parar el juego. Indicador 🛡️ en el
+    HUD junto a los de grande y capa.
+  - EMPAQUETADO: los fotogramas viven en dat-armadura.js como data URIs base64
+    (window.ARMADURA_FOTOGRAMAS), igual que dat-intro.js; salta-escribe.html lo
+    carga tras dat-intro.js y sw.js lo precarga para offline. lista.js no se
+    toca. CACHE: 'nublo-v12'.
+  - Los WebP originales (6, 185 KB, más la hoja de sprites generada) viven FUERA
+    del repo, en fotogramas-armadura-originales/ junto a la copia de trabajo.
+    Regeneración (Python 3, desde la raíz del repo):
+      python3 - <<'PY'
+      import base64, pathlib
+      orig = pathlib.Path('../fotogramas-armadura-originales')
+      claves = ['pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta',
+       'pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde']
+      lineas = ["/* Fotogramas del pollito con armadura medieval y capa de superpollo en partida",
+       "   (Salta y Escribe), en base64 como data URIs WebP, igual que dat-intro.js.",
+       "   Los WebP originales viven fuera del repo, en fotogramas-armadura-originales/",
+       "   (junto a la copia de trabajo). Para regenerar este archivo: ver ARQUITECTURA.txt,",
+       "   versión 3.31.0. No editar a mano. */",
+       "window.ARMADURA_FOTOGRAMAS = {"]
+      for i, k in enumerate(claves):
+          b64 = base64.b64encode((orig / (k + '.webp')).read_bytes()).decode()
+          lineas.append(f"  '{k}': 'data:image/webp;base64,{b64}'" + (',' if i < len(claves)-1 else ''))
+      lineas.append('};')
+      pathlib.Path('dat-armadura.js').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
+      PY
