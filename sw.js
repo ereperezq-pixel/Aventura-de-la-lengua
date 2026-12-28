@@ -5,7 +5,7 @@
    - NO toca el progreso: este vive en localStorage, que este archivo nunca borra.
    Cambia CACHE solo si quieres forzar a vaciar la copia offline. */
 importScripts('lista.js');   // la lista de archivos de la app
-const CACHE = 'nublo-v16';
+const CACHE = 'nublo-v17';
 const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
   .concat(LISTA.estilos.map(f => './' + f), LISTA.scripts.map(f => './' + f),
     (LISTA.diferidos || []).map(f => './' + f), (LISTA.paginas || []).map(f => './' + f),
@@ -15,9 +15,10 @@ const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
     ['dn-idle.png', 'dn-angry.png', 'dn-hit.png', 'dn-fuego.png', 'dn-down.png',
      'pol-run1.png', 'pol-run2.png', 'pol-jump.png', 'pol-hit.png', 'pol-win.png',
      'pol-scared.png', 'pol-lean_l.png', 'ob-estrella.png', 'ob-huevo-roto.png',
-     // Fotogramas de la intro y de la armadura en base64 (dat-intro.js,
-     // dat-armadura.js), no como .webp sueltos.
-     'dat-intro.js', 'dat-armadura.js'].map(f => './' + f));
+     // Fotogramas de la intro, de la armadura y de la voltereta/giro en
+     // base64 (dat-intro.js, dat-armadura.js, dat-voltereta.js), no como
+     // .webp sueltos.
+     'dat-intro.js', 'dat-armadura.js', 'dat-voltereta.js'].map(f => './' + f));
 
 self.addEventListener('install', e => {
   // Guarda cada archivo por separado: si falta alguno, no se cancela la instalación entera.

@@ -121,7 +121,7 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
     <div class="chips" id="temas">
       <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="rr">r / rr</button><button class="chip" data-t="mix">Mezcla</button>
     </div></div>
-  <div class="card como">👆 Toca para saltar · 2 toques = salto doble<br>🥚 Salta al huevo con la letra correcta<br>🧱 Bloques <b>?</b> → grande, capa y 🛡️ armadura<br>🐌 Esquiva bichos · ❤️ 3 vidas · 🐲 ¡vence al dragón!</div>
+  <div class="card como">👆 Toca para saltar · 2 toques = doble · 3 con capa: ¡voltereta!<br>🥚 Salta al huevo con la letra correcta<br>🧱 Bloques <b>?</b> → grande, capa, 🛡️ · con armadura rompe ladrillos<br>🐌 Esquiva bichos · ❤️ 3 vidas · 🐲 ¡vence al dragón!</div>
   <p id="rec"></p>
   <button class="big b2" id="bRep" style="display:none"></button>
   <button class="big" id="bPlay">▶ Jugar: b / v</button>
@@ -135,10 +135,11 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 
 <script src="dat-intro.js"></script>
 <script src="dat-armadura.js"></script>
+<script src="dat-voltereta.js"></script>
 <script>
 /* ====== imágenes: repositorio Imagenes (respaldo: raíz de la app) ====== */
 const IMG_BASE='https://ereperezq-pixel.github.io/Imagenes/';
-const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]||(k.startsWith('nublo-intro-')||k.startsWith('pol-armadura-')||k.startsWith('pieza-')?k+'.webp':k+'.png');
+const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]||(k.startsWith('nublo-intro-')||k.startsWith('pol-armadura-')||k.startsWith('pol-capa-')||k.startsWith('pieza-')||k.startsWith('estrella-')||k.startsWith('ladrillo-')?k+'.webp':k+'.png');
 /* Los sprites del juego viven en la raíz de la app: se cargan de ahí (sin conexión incluidos).
    Antes se pedían primero al repo Imagenes, donde los sprites dn-, pol- y ob- dan 404 y solo entraba el respaldo local.
    Los huevos de respuesta ya NO son imágenes: se dibujan por código (ver dibujaHuevo), porque
@@ -151,11 +152,17 @@ const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]
    Igual con los fotogramas de la armadura en partida (pol-armadura-corre1/2, -salta,
    -cae, -gana, -pierde): viven en dat-armadura.js (window.ARMADURA_FOTOGRAMAS),
    creados como imágenes reales del pollito grande con capa y armadura, no capas
-   sobre un sprite plano. */
+   sobre un sprite plano.
+   Y con los de la 3.36.0 (giro con estrellas ninja, voltereta con capa y rotura
+   de ladrillos): dat-voltereta.js (window.VOLTERETA_FOTOGRAMAS), fotogramas
+   reales creados e inspeccionados uno a uno, nunca rotaciones de una imagen
+   plana ni capas pegadas. */
 const IM={};['pol-run1','pol-run2','pol-jump','pol-hit','pol-win','pol-scared','pol-lean_l','ob-estrella','ob-huevo-roto','dn-idle','dn-angry','dn-hit','dn-fuego','dn-down',
  'nublo-intro-libro','nublo-intro-parpadeo','nublo-intro-sobresalto','nublo-intro-aleteo','nublo-intro-caido','nublo-intro-mareado','nublo-intro-ayuda','nublo-intro-heroe',
  'pol-armadura-guardia','pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza','pieza-escudo','pieza-espada',
- 'pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta','pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
+ 'pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta','pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde',
+ 'pol-armadura-giro1','pol-armadura-giro2','pol-armadura-giro3','pol-armadura-giro4','pol-armadura-lanza','pol-armadura-lanza2','estrella-ninja','estrella-impacto',
+ 'pol-capa-voltereta1','pol-capa-voltereta2','pol-capa-voltereta3','pol-capa-voltereta4','ladrillo-grieta','ladrillo-escombros'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.VOLTERETA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
 /* ====== conexión con la app (si estamos dentro de ella) ====== */
 const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (p.eval('app') por si 'app' es una variable global let/const y no cuelga de window)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
@@ -380,7 +387,7 @@ function musicaIntro(){
   return _introMus;
 }
 function paraMusicaIntro(inmediata){if(_introMus){const m=_introMus;_introMus=null;m.parar(inmediata)}else _musPausa=false}
-Object.assign(SND,{salto2:()=>tono(520,.2,'square',.07,940),golpe:()=>tono(160,.12,'square',.12,90),regalo:()=>tono(880,.15,'triangle',.1,1320),power:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tono(f,.18,'square',.08),i*80)),pisa:()=>tono(240,.14,'square',.12,500),clang:()=>{tono(2470+Math.random()*900,.12,'triangle',.05);tono(3710+Math.random()*700,.09,'square',.02)}});
+Object.assign(SND,{rotura:()=>{tono(140,.22,'square',.16,55);tono(720,.1,'triangle',.06,240);setTimeout(()=>tono(420,.14,'triangle',.05,140),60)},giro:()=>tono(340,.34,'sawtooth',.045,980),lanza:()=>tono(1500,.16,'triangle',.07,520),estrellaGolpe:()=>{tono(1900,.09,'square',.06);setTimeout(()=>tono(1250,.12,'triangle',.07),45)},voltereta:()=>tono(480,.3,'triangle',.07,1040),salto2:()=>tono(520,.2,'square',.07,940),golpe:()=>tono(160,.12,'square',.12,90),regalo:()=>tono(880,.15,'triangle',.1,1320),power:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tono(f,.18,'square',.08),i*80)),pisa:()=>tono(240,.14,'square',.12,500),clang:()=>{tono(2470+Math.random()*900,.12,'triangle',.05);tono(3710+Math.random()*700,.09,'square',.02)}});
 /* ====== lienzo ====== */
 const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,sc,VW,VH,GY,PX;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';sc=Math.min(H/400,W/480);VW=W/sc;VH=H/sc;GY=VH*(VW>VH?.82:.74);PX=VW*.24}
@@ -430,7 +437,7 @@ function nuevo(o){
     qs.push(mkQ(it,cur));cur+=CFG.SEPARA*2+520;
     if(!rep&&nMicro<3&&(VERB[it[0]]||POLI[it[0]])){nMicro++;cur=segmento(cur,false)+160;qs.push(mkMicro(it,cur));cur+=240*2+520}}
   const est0=leeEstado();
-  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:est0.big,cargas:est0.cargas,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:est0.cape,armor:est0.armor,transform:0,pierdeT:0,piezas:[],cuevaOk:rep||est0.cape,tj:false,
+  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:est0.big,cargas:est0.cargas,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:est0.cape,armor:est0.armor,transform:0,pierdeT:0,piezas:[],giroT:0,volteretaT:0,estrellas:[],escombros:[],impactos:[],dragStun:0,cuevaOk:rep||est0.cape,tj:false,
      NQ:qs.length,NB:NQ,rep,nivel,rl,espera:false,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base,racha:0,cp:null,cpUsed:false,letras:[],letrasPal};
   ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovDrag'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
   if(!rep)return muestraRegla();
@@ -460,7 +467,15 @@ function saltar(){if(!G)return;if(C&&G.estado==='cueva')return saltarC();if(G.es
   const ahora=Date.now();if(ahora-tSalto<90)return;tSalto=ahora;          // pointer/touch/mouse pueden llegar juntos: cuenta una sola vez
   if(G.ground){G.vy=CFG.SALTO;G.ground=false;G.dj=false;G.tj=false;try{SND.salto()}catch(e){}}
   else if(!G.dj){G.dj=true;G.vy=CFG.SALTO*CFG.SALTO2;try{SND.salto2()}catch(e){}part(PX,GY-G.y,'#fff',8)}
-  else if(G.cape&&!G.tj){G.tj=true;G.vy=CFG.SALTO*CFG.SALTO2;try{SND.salto2()}catch(e){}part(PX,GY-G.y,'#ff5d6c',12)}}
+  else if(G.cape&&!G.tj){G.tj=true;G.vy=CFG.SALTO*CFG.SALTO2;try{SND.salto2()}catch(e){}part(PX,GY-G.y,'#ff5d6c',12);
+    /* tercer salto (último empujón): con armadura, giro completo y ráfaga de
+       estrellas ninja hacia abajo; con capa sin armadura, voltereta de adorno.
+       Misma altura, distancia y velocidad constante: solo cambia el dibujo
+       (y las estrellas, que apartan animales sin tocar las palabras). */
+    if(G.armor){G.giroT=.62;try{SND.giro()}catch(e){}
+      [0,.13,.26].forEach((espera,i)=>G.estrellas.push({espera,x:G.wx+26,y:G.y+62,vx:300+i*80,vy:-70-i*85,rot:0,life:1.25}));
+      setTimeout(()=>{try{SND.lanza()}catch(e){}},300);vibra(35)}
+    else{G.volteretaT=.58;try{SND.voltereta()}catch(e){}}}}
 // entrada táctil robusta (iPad/Safari: no siempre llega pointerdown a window dentro del iframe)
 const _tocar=e=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,input,select,textarea'))return;if(e.cancelable&&e.type!=='pointerdown')e.preventDefault();saltar()};
 [window,document,cv].forEach(o=>{o.addEventListener('pointerdown',_tocar,{passive:false});o.addEventListener('touchstart',_tocar,{passive:false});o.addEventListener('mousedown',_tocar,{passive:false})});
@@ -503,11 +518,18 @@ function resolver(q,egg,tiempo){
 }
 function subeRacha(){G.racha=(G.racha||0)+1;if(G.racha>=2)tono(520+G.racha*60,.16,'triangle',.1);
   if(G.racha%5===0){G.est+=2;aviso('🔥 ¡Racha de '+G.racha+'! +2 ⭐',1500);part(PX,GY-G.y-60,'#f97316',18)}hud()}
-function usaCheckpoint(){if(!G.cp||G.cpUsed||G.boss)return false;G.cpUsed=true;G.vidas=2;G.armor=false;guardaEstado();G.wx=G.cp.x-220;G.qi=G.cp.qi;G.y=0;G.vy=0;G.inv=2;G.estado='juego';
+function usaCheckpoint(){if(!G.cp||G.cpUsed||G.boss)return false;G.cpUsed=true;G.vidas=2;G.armor=false;G.solids.forEach(s=>{s.roto=false});G.estrellas=[];G.giroT=0;G.volteretaT=0;guardaEstado();G.wx=G.cp.x-220;G.qi=G.cp.qi;G.y=0;G.vy=0;G.inv=2;G.estado='juego';
   for(let i=G.qi;i<G.qs.length;i++){G.qs[i].done=false;G.qs[i].eggs.forEach(e=>e.picked=false)}
   aviso('🚩 ¡Punto de control!<br>Sigues desde aquí',2000);hud();return true}
 function bossQ(){const it=G.banco[(G.bi++)%G.banco.length];G.bossQ=mkQ(it,G.wx+VW*.95);G.bw.push(fullOf(it))}
-function golpeBloque(s){SND.golpe();s.bump=.22;part(PX,GY-s.y0,'#d9783a',6);
+function golpeBloque(s){
+  /* con la armadura, el cabezazo destruye los bloques de ladrillo (nunca los
+     «?» de premios ni las cajas/plataformas): escombros, puntos y a seguir.
+     Reaparecen al usar el punto de control, para no dejar el nivel imposible. */
+  if(s.kind==='ladrillo'&&G.armor&&!s.roto){s.roto=true;G.est++;hud();
+    G.escombros.push({x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,t:0});
+    try{SND.rotura()}catch(e){}vibra(45);part(PX,GY-s.y0,'#d9783a',14);return}
+  SND.golpe();s.bump=.22;part(PX,GY-s.y0,'#d9783a',6);
   if(s.kind==='regalo'&&!s.used){s.used=true;
     /* la caja ? da siempre el siguiente escalón: pequeño→grande→capa→armadura;
        con armadura, premio alternativo para que nunca sea inútil */
@@ -544,7 +566,27 @@ function actualizar(dt){
   G.piezas=G.piezas.filter(pz=>pz.modo==='entra'?pz.t<.55:pz.t<2.4);
   if(G.estado==='pausa'||G.fin)return;
   if(C&&G.estado==='cueva'){G.t+=dt;actC(dt);return}
-  G.t+=dt;G.anim+=dt;G.inv=Math.max(0,G.inv-dt);if(G.dragT>0&&G.dragT<50){G.dragT-=dt;if(G.dragT<=0)G.dragon='idle'}
+  G.t+=dt;G.anim+=dt;G.inv=Math.max(0,G.inv-dt);
+  if(G.giroT>0)G.giroT-=dt;if(G.volteretaT>0)G.volteretaT-=dt;if(G.dragStun>0)G.dragStun-=dt;
+  for(const e of G.escombros)e.t+=dt;G.escombros=G.escombros.filter(e=>e.t<.62);
+  for(const im of G.impactos)im.t+=dt;G.impactos=G.impactos.filter(im=>im.t<.34);
+  /* estrellas ninja del giro: hacia abajo y adelante; apartan animales con
+     puntos, rebotan en bloques y solo aturden un instante al dragón jefe
+     (sin quitarle golpes: al dragón se le vence acertando palabras). */
+  for(const st of G.estrellas){if(st.espera>0){st.espera-=dt;continue}
+    st.life-=dt;st.rot+=19*dt;st.vy-=760*dt;st.x+=st.vx*dt;st.y+=st.vy*dt;
+    if(st.y<=8){st.life=0;G.impactos.push({x:st.x,y:14,t:0});try{SND.estrellaGolpe()}catch(e){}continue}
+    for(const en of G.en){if(en.dead)continue;
+      if(Math.abs(st.x-en.x)<en.d.w/2+15&&st.y>en.y-8&&st.y<en.y+en.d.h+14){
+        en.dead=1;en.dt=0;st.life=0;G.est++;hud();G.impactos.push({x:en.x,y:en.y+en.d.h/2,t:0});
+        try{SND.estrellaGolpe()}catch(e){}part(PX+en.x-G.wx,GY-en.y-12,'#ffe27a',12);break}}
+    if(st.life<=0)continue;
+    for(const s of G.solids){if(s.roto)continue;
+      if(st.x>s.x0&&st.x<s.x1&&st.y>s.y0&&st.y<s.y1){st.life=0;G.impactos.push({x:st.x,y:st.y,t:0});try{SND.estrellaGolpe()}catch(e){}break}}
+    if(st.life>0&&G.boss){const dx=G.wx+(VW-125-PX);
+      if(Math.abs(st.x-dx)<58&&st.y>96&&st.y<238){st.life=0;G.dragStun=.55;G.impactos.push({x:dx-30,y:180,t:0});
+        try{SND.estrellaGolpe()}catch(e){}aviso('💫 ¡Estrella al dragón! Solo lo aturde…<br>¡Acierta las palabras!',1400)}}}
+  G.estrellas=G.estrellas.filter(st=>st.life>0);if(G.dragT>0&&G.dragT<50){G.dragT-=dt;if(G.dragT<=0)G.dragon='idle'}
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt}G.parts=G.parts.filter(p=>p.life>0);
   for(const s of G.solids)if(s.bump>0)s.bump-=dt;
   if(G.estado==='cae'||G.estado==='gana'){return}
@@ -556,13 +598,13 @@ function actualizar(dt){
   G.wx+=G.vel*mult*dt;
   const ph=G.big?84:58,hw=G.big?19:15;
   // las cajas bloquean de lado
-  for(const s of G.solids)if(s.kind==='caja'&&G.y<s.y1-6&&G.wx+hw>s.x0&&G.wx<s.x0+10)G.wx=Math.min(G.wx,s.x0-hw);
+  for(const s of G.solids)if(!s.roto&&s.kind==='caja'&&G.y<s.y1-6&&G.wx+hw>s.x0&&G.wx<s.x0+10)G.wx=Math.min(G.wx,s.x0-hw);
   // física vertical: suelo, plataformas y cabezazos
   const py=G.y;G.vy-=CFG.GRAV*dt;G.y+=G.vy*dt;G.ground=false;
   if(G.vy>0){
-    for(const s of G.solids){if(s.y0>0&&G.wx+hw>s.x0+4&&G.wx-hw<s.x1-4&&G.y+ph>=s.y0&&G.y+ph<=s.y1+8){G.y=s.y0-ph;G.vy=-60;golpeBloque(s);break}}
+    for(const s of G.solids){if(!s.roto&&s.y0>0&&G.wx+hw>s.x0+4&&G.wx-hw<s.x1-4&&G.y+ph>=s.y0&&G.y+ph<=s.y1+8){G.y=s.y0-ph;G.vy=-60;golpeBloque(s);break}}
   }else{
-    let fl=0,tb=null;for(const s of G.solids){if(G.wx+hw*.7>s.x0&&G.wx-hw*.7<s.x1&&py>=s.y1-2&&G.y<=s.y1&&s.y1>=fl){fl=s.y1;tb=s}}
+    let fl=0,tb=null;for(const s of G.solids){if(!s.roto&&G.wx+hw*.7>s.x0&&G.wx-hw*.7<s.x1&&py>=s.y1-2&&G.y<=s.y1&&s.y1>=fl){fl=s.y1;tb=s}}
     if(G.y<=fl){G.y=fl;G.vy=0;G.ground=true;G.dj=false;G.tj=false;if(tb&&tb.tubo&&!G.cuevaOk&&G.estado==='juego')entraCueva(tb)}
   }
   // regalos
@@ -869,7 +911,7 @@ function dibuja(){
   const ox=x=>PX+x-G.wx;
   // plataformas, cajas y bloques
   ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  for(const s of G.solids){const x0=ox(s.x0),x1=ox(s.x1);if(x1<-10||x0>VW+10)continue;
+  for(const s of G.solids){if(s.roto)continue;const x0=ox(s.x0),x1=ox(s.x1);if(x1<-10||x0>VW+10)continue;
     const w=x1-x0,h=s.y1-s.y0,top=GY-s.y1-(s.bump>0?7*Math.sin(s.bump*14):0),dk=d0();
     if(s.tubo&&!G.cuevaOk){ctx.fillStyle='#22c55e';ctx.fillRect(x0-4,top-9,w+8,11);ctx.strokeStyle='#14532d';ctx.lineWidth=2;ctx.strokeRect(x0-3,top-8,w+6,10);ctx.fillStyle='#fff';ctx.font='900 16px system-ui';ctx.textBaseline='alphabetic';ctx.fillText('▼',(x0+x1)/2,top-16+Math.sin(G.t*5)*3)}
     if(s.kind==='caja'){ctx.fillStyle='#c98a43';ctx.fillRect(x0,top,w,h);ctx.strokeStyle='#7a4a14';ctx.lineWidth=3;ctx.strokeRect(x0+1.5,top+1.5,w-3,h-3);ctx.beginPath();ctx.moveTo(x0+5,top+5);ctx.lineTo(x1-5,top+h-5);ctx.moveTo(x1-5,top+5);ctx.lineTo(x0+5,top+h-5);ctx.stroke()}
@@ -893,13 +935,25 @@ function dibuja(){
       ctx.fillStyle='#7a4210';ctx.font='900 19px ui-rounded,system-ui';ctx.textBaseline='middle';ctx.fillText(o.l,0,2);ctx.restore();ctx.textBaseline='alphabetic'}}
   // regalos
   for(const g of G.gifts){const x=ox(g.x);ctx.font='30px serif';ctx.fillText({corazon:'❤️',armadura:'🛡️',capa:'🦸',estrella:'⭐'}[g.kind]||'🎁',x,GY-g.y+Math.sin(G.t*8)*2)}
+  // escombros del ladrillo roto (grieta → explosión de trozos)
+  for(const e of G.escombros){const x=ox(e.x),im=IM[e.t<.18?'ladrillo-grieta':'ladrillo-escombros'];
+    if(im&&im.naturalWidth){const h=e.t<.18?52:52+e.t*130,w=h*im.naturalWidth/im.naturalHeight;
+      ctx.save();ctx.globalAlpha=e.t<.18?1:Math.max(0,1-(e.t-.18)/.44);
+      ctx.drawImage(im,x-w/2,GY-e.y-h/2,w,h);ctx.restore()}}
+  // estrellas ninja e impactos
+  for(const st of G.estrellas){if(st.espera>0)continue;const im=IM['estrella-ninja'];
+    if(im&&im.naturalWidth){const h=34,w=h*im.naturalWidth/im.naturalHeight;
+      ctx.save();ctx.translate(ox(st.x),GY-st.y);ctx.rotate(st.rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}}
+  for(const imp of G.impactos){const im=IM['estrella-impacto'];
+    if(im&&im.naturalWidth){const h=44+imp.t*70,w=h*im.naturalWidth/im.naturalHeight;
+      ctx.save();ctx.globalAlpha=Math.max(0,1-imp.t/.34);ctx.drawImage(im,ox(imp.x)-w/2,GY-imp.y-h/2,w,h);ctx.restore()}}
   // enemigos
   for(const en of G.en){const x=ox(en.x);if(x<-50||x>VW+50)continue;ctx.font=`${en.d.w+6}px serif`;
     if(en.dead){if(en.dt>.7)continue;ctx.save();ctx.globalAlpha=Math.max(0,1-en.dt*1.5);ctx.translate(x,GY-en.y);ctx.scale(1,.3);ctx.fillText(en.d.e,0,2);ctx.restore()}
     else ctx.fillText(en.d.e,x,GY-en.y+3)}
   // dragón
   if(G.boss){const bob=Math.sin(G.t*2.2)*8,k={idle:'dn-idle',hit:'dn-hit',fuego:'dn-fuego',down:'dn-down'}[G.dragon]||'dn-idle';
-    spr(k,VW-125,GY-170+bob+(G.dragon==='down'?150:0),130,false,G.dragon==='down'?Math.max(.3,1-(99-G.dragT)*0):1)}
+    spr(k,VW-125+(G.dragStun>0?Math.sin(G.t*46)*5:0),GY-170+bob+(G.dragon==='down'?150:0),130,false,G.dragon==='down'?Math.max(.3,1-(99-G.dragT)*0):1)}
   // huevos de la pregunta activa
   const qs=G.boss?(G.bossQ?[G.bossQ]:[]):G.qs;
   for(const q of qs){if(q.x-G.wx>VW+60||q.x+q.eggs.length*(q.sep||CFG.SEPARA)-G.wx<-80)continue;
@@ -914,7 +968,11 @@ function dibuja(){
   /* con armadura (o ganándola/perdiéndola) se usan sus fotogramas reales:
      el pollito ya lleva la capa puesta en la imagen, no se dibuja otra encima */
   const conArmadura=G.armor||G.transform>0||G.pierdeT>0;
-  if(G.pierdeT>0)pose='pol-armadura-pierde';
+  const voltereta=G.volteretaT>0&&!conArmadura;
+  if(G.giroT>0&&G.armor){const e=.62-G.giroT;
+    pose=e<.34?'pol-armadura-giro'+(1+Math.min(3,Math.floor(e/.085))):e<.48?'pol-armadura-lanza':'pol-armadura-lanza2'}
+  else if(voltereta){const e=.58-G.volteretaT;pose='pol-capa-voltereta'+(1+Math.min(3,Math.floor(e/.145)))}
+  else if(G.pierdeT>0)pose='pol-armadura-pierde';
   else if(G.transform>0)pose='pol-armadura-gana';
   else if(G.armor){if(G.estado==='gana')pose='pol-armadura-gana';
     else if(!G.ground)pose=G.vy>40?'pol-armadura-salta':'pol-armadura-cae';
@@ -923,8 +981,8 @@ function dibuja(){
   const esc=G.big?1.4:1;
   if(!(ref&&ref.naturalWidth)){ctx.font=(44*esc)+'px serif';ctx.textAlign='center';ctx.fillText('🐥',PX,GY-G.y)}
   if(ref&&ref.naturalWidth){const im=IM[pose];
-    const hh=conArmadura?CFG.PH*1.4*1.16:CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
-    if(G.cape&&!conArmadura)capa(PX,GY-G.y+2,hh,G.t);
+    const hh=(conArmadura||voltereta)?CFG.PH*1.4*1.16:CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
+    if(G.cape&&!conArmadura&&!voltereta)capa(PX,GY-G.y+2,hh,G.t);   /* en la voltereta la capa ya va puesta en el fotograma */
     if(G.transform>0){ctx.save();ctx.globalAlpha=Math.min(.65,G.transform);ctx.fillStyle='#fff3b0';
       ctx.beginPath();ctx.arc(PX,GY-G.y-hh*.52,hh*.62*(1.15-G.transform*.35),0,7);ctx.fill();ctx.restore()}
     if(G.big||conArmadura){ctx.save();ctx.shadowColor=conArmadura?'#dbe7ff':'#ffd24a';ctx.shadowBlur=22}

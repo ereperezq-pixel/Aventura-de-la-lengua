@@ -557,3 +557,59 @@ de definición de Android «nuevo — Recién hecho o fabricado»).
     sin quedar bajo el pliegue ni tapada.
   - Sin claves nuevas ni cambios de formato; aviso de estrellas máximo
     2 veces al día intacto. CACHE: 'nublo-v16'.
+
+3.36.0 — Tres movimientos nuevos en Salta y Escribe (pedidos por Ere:
+romper ladrillos con la armadura, vuelta con estrellas ninja en el tercer
+salto con armadura y voltereta con capa en el tercer salto).
+  - Romper ladrillos: con la armadura medieval, el cabezazo destruye los
+    bloques de ladrillo (nunca los «?» de premios ni las cajas/plataformas):
+    fotograma de grieta y luego de escombros, +1 estrella, sonido de rotura
+    original. Sin armadura, el cabezazo sigue como antes. Los ladrillos
+    rotos reaparecen al usar el punto de control, para que el nivel siga
+    siendo completable.
+  - Giro con estrellas ninja: en el tercer salto (último empujón) con
+    armadura, el pollito da una vuelta completa sobre sí mismo (4
+    fotogramas de giro + 2 de lanzamiento) y dispara una ráfaga corta de
+    3 estrellas ninja hacia abajo y adelante. Si dan a un animal lo apartan
+    con impacto y +1 estrella; rebotan en bloques; al dragón jefe solo lo
+    aturden un instante (temblor y aviso), sin quitarle golpes: al dragón
+    se le vence acertando palabras, que siguen siendo el centro. Sin
+    armadura no hay estrellas.
+  - Voltereta con capa: en el tercer salto con capa de superpollo sin
+    armadura, voltereta de adorno con 4 fotogramas reales (la capa va
+    puesta en la imagen). Misma altura, distancia y velocidad constante:
+    no cambia la dificultad ni cuándo se llega a los huevos.
+  - Imágenes creadas primero e inspeccionadas una a una (hojas de sprites
+    desde las referencias reales, recortadas con transparencia eliminando
+    el magenta y restos de celdas vecinas, hoja de contacto sobre fondo
+    oscuro): 14 fotogramas en dat-voltereta.js (window.VOLTERETA_FOTOGRAMAS,
+    data URIs WebP base64, precargado en sw.js sin tocar lista.js):
+    pol-armadura-giro1..4, pol-armadura-lanza, pol-armadura-lanza2,
+    estrella-ninja, estrella-impacto, pol-capa-voltereta1..4,
+    ladrillo-grieta y ladrillo-escombros. Nada de rotaciones de una imagen
+    plana ni capas pegadas. Todo original de Nublo: sin sprites, nombres
+    ni sonidos de otros juegos; sonidos generados con Web Audio (rotura,
+    giro, lanzamiento, golpe de estrella, voltereta), conmutables con los
+    ajustes existentes.
+  - Originales fuera del repo en fotogramas-voltereta-originales/ (hojas
+    hoja-giro-armadura.webp, hoja-voltereta-capa.webp, hoja-ladrillo.webp,
+    hoja de contacto y los 14 WebP recortados). Para regenerar
+    dat-voltereta.js desde ellos:
+      python3 - <<'PY'
+      import base64, os
+      base = 'fotogramas-voltereta-originales'
+      names = ['pol-armadura-giro1','pol-armadura-giro2','pol-armadura-giro3',
+        'pol-armadura-giro4','pol-armadura-lanza','pol-armadura-lanza2',
+        'estrella-ninja','estrella-impacto','pol-capa-voltereta1',
+        'pol-capa-voltereta2','pol-capa-voltereta3','pol-capa-voltereta4',
+        'ladrillo-grieta','ladrillo-escombros']
+      with open('dat-voltereta.js','w') as f:
+          f.write('window.VOLTERETA_FOTOGRAMAS = {\n')
+          for n in names:
+              data = open(os.path.join(base, n + '.webp'),'rb').read()
+              f.write(f"  '{n}': 'data:image/webp;base64,{base64.b64encode(data).decode()}',\n")
+          f.write('};\n')
+      PY
+    (el archivo del repo lleva además la cabecera de comentario).
+  - Instrucciones del menú actualizadas sin alargarlas: siguen 4 líneas.
+  - Sin claves nuevas ni cambios de formato. CACHE: 'nublo-v17'.
