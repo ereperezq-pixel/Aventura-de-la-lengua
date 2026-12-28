@@ -5,7 +5,7 @@
    - NO toca el progreso: este vive en localStorage, que este archivo nunca borra.
    Cambia CACHE solo si quieres forzar a vaciar la copia offline. */
 importScripts('lista.js');   // la lista de archivos de la app
-const CACHE = 'nublo-v7';
+const CACHE = 'nublo-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './lista.js']
   .concat(LISTA.estilos.map(f => './' + f), LISTA.scripts.map(f => './' + f),
     (LISTA.diferidos || []).map(f => './' + f), (LISTA.paginas || []).map(f => './' + f),
