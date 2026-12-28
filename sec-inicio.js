@@ -157,6 +157,7 @@
       '    <span class="academy-star" style="top:18px;left:22px;font-size:1.6rem;">✦</span>' +
       '    <span class="academy-star" style="top:36px;right:24px;font-size:1.9rem;animation-delay:.8s;">★</span>' +
       '    <div class="nv-owl-wrap" id="nv-owl-slot" title="Toca a Nublo"></div>' +
+      '    <div id="nv-version-slot"></div>' +
       '    <h1 style="color:#4338CA;font-size:2rem;margin:10px 0 4px;">¡La Academia del Búho Nublo!</h1>' +
       '    <p style="color:#475569;line-height:1.5;margin-bottom:6px;">Aprende, juega y consigue estrellas en cada aventura.</p>' +
       '  </div>' +
@@ -170,7 +171,6 @@
       }).join('') +
       '  <button type="button" class="nv-subj" style="border-color:#A78BFA;background:linear-gradient(135deg,#fff,#F5F3FF)" onclick="app.navGo(\'mochila\')">' +
       '    <span class="nv-ico">🎒</span><span><h3>Mi mochila</h3><p>Premios, diplomas, vales, dibujos y el libro de Nublo</p></span></button>' +
-      '  <div id="nv-version-slot"></div>' +
       '</div>' +
       subjectScreen('lengua') + subjectScreen('mates') + subjectScreen('cono') +
       '<div id="screen-nav-mochila" class="hidden">' +
