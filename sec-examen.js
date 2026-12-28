@@ -73,7 +73,7 @@
 
   // ---------- pantallas ----------
   const st = document.createElement('style');
-  st.textContent = `.ex-box{background:#fff;border:3px solid #FDBA74;border-radius:18px;padding:12px;margin:10px 0}.ex-q{font-size:1.1rem;font-weight:700;margin:8px 0;line-height:1.45}
+  st.textContent = `.ex-box{background:#fff;border:3px solid #FDBA74;border-radius:18px;padding:12px;margin:10px 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ex-q{font-size:1.1rem;font-weight:700;margin:8px 0;line-height:1.45}
   .ex-opt{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border:3px solid #CBD5E1;border-radius:14px;background:#fff;font-size:1rem;font-family:inherit}.ex-opt.sel{border-color:#EA580C;background:#FFEDD5}
   .ex-models{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.ex-models button{padding:10px 0;border:3px solid #FDBA74;border-radius:12px;background:#FFF7ED;font-size:1.15rem;font-weight:800;font-family:inherit;position:relative}.ex-models button small{display:block;font-size:.62rem;color:#B45309}.ex-models button.done{background:#DCFCE7;border-color:#16A34A}
   .ex-ev{display:flex;gap:6px;margin:8px 0}.ex-ev button{flex:1;padding:8px 0;border:3px solid #CBD5E1;border-radius:12px;background:#fff;font-weight:800;font-family:inherit}.ex-ev button.on{border-color:#EA580C;background:#FFEDD5}.ex-ev button.cur::after{content:' ●';color:#16A34A}
