@@ -467,3 +467,22 @@ VERSIÓN 3.32.0 — MENÚ DE SALTA Y ESCRIBE VISIBLE SIN DESPLAZAR (2026-12-28)
     (queda el de arriba). Objetivos táctiles de al menos 44 px.
   - Sin tocar intro, mapa, persistencia de potenciadores/armadura, huevos,
     velocidad ni claves. CACHE: 'nublo-v13'.
+
+VERSIÓN 3.33.0 — CARTEL DE ESTRELLAS DIARIAS, MÁXIMO 2 VECES AL DÍA (2026-12-28)
+  - Ere aprobó la 3.32.0 y señaló un problemita: el cartel «Hoy ya has ganado
+    todas las estrellas de este juego. ¡Prueba otro juego o vuelve mañana!»
+    (nucleo-rango.js, al llegar al tope diario de 20 estrellas por juego)
+    salía con cada acierto posterior y tapaba la parte baja de la pantalla,
+    incluidos los botones de resultados de los juegos en iframe.
+  - Ahora el cartel grande sale como máximo 2 veces al día por dispositivo:
+    contador {date, n} en la clave nueva owl_academy_aviso_estrellas_v1, que
+    se reinicia al cambiar de día. Una ráfaga de aciertos con el cartel ya en
+    pantalla no consume los dos avisos. El cartel se puede cerrar tocándolo
+    (✕) y, si se ignora, desaparece solo a los 3,2 s como antes.
+  - De la tercera vez en adelante, solo una nota discreta arriba
+    («⭐ Estrellas de hoy completas», #aviso-estrellas-nota): una línea
+    pequeña, sin tapar botones, sin tocar para cerrar, se va sola en 1,8 s y
+    no se repite más de una vez cada 10 s aunque se siga acertando.
+  - Sin cambiar cuántas estrellas se ganan ni el tope diario (20 por juego y
+    día, bonus de 3 por juego nuevo): solo cuántas veces se avisa y cómo.
+    Ninguna clave ni formato existente cambia. CACHE: 'nublo-v14'.
