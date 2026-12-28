@@ -629,3 +629,29 @@ sabía en qué versión estaba ni podía verla).
     escribir el número a mano en ningún otro sitio.
   - Sin claves nuevas ni cambios de formato ni de orden en lista.js.
     CACHE: 'nublo-v18'.
+
+3.38.0 — Voltereta con capa en el tamaño real (detalle señalado por Ere:
+la capa también se lleva siendo pequeño, y la voltereta del tercer salto
+usaba los fotogramas y la altura del grande, así que el pollito se hacía
+grande durante la animación y caía otra vez pequeño).
+  - Combinaciones reales de tamaño y capa: pequeño, pequeño con capa
+    (la cueva la da sin ser grande, y al perder el tamaño grande la capa
+    se conserva), grande, grande con capa y grande con capa y armadura
+    (la armadura exige grande+capa). Auditado: el único salto de tamaño
+    era la voltereta; el giro con armadura siempre es grande y el resto
+    de poses ya escalaban con G.big.
+  - Nuevos fotogramas pol-capa-pequena-voltereta1..4, creados primero
+    desde pol-jump.png con proporciones de pollito pequeño (cabeza
+    grande, cuerpo corto, capa que le queda grande), inspeccionados en
+    hoja de contacto junto a los del grande: no son una reducción de
+    los fotogramas grandes. Hoja hoja-voltereta-capa-pequena.webp y
+    originales en fotogramas-voltereta-originales/, fuera del repo.
+  - El tercer salto elige fotogramas y altura según G.big en ese
+    momento: pequeño+cape → voltereta pequeña a altura pequeña,
+    grande+cape sin armadura → voltereta grande como antes, con
+    armadura → giro con estrellas como antes. Misma altura de salto,
+    distancia, velocidad constante y dificultad.
+  - dat-voltereta.js regenerado con los 18 fotogramas (script de la
+    3.36.0 añadiendo 'pol-capa-pequena-voltereta1..4' a names, tras
+    'pol-capa-voltereta4'), precargado en sw.js sin tocar lista.js.
+  - Sin claves nuevas ni cambios de formato. CACHE: 'nublo-v19'.

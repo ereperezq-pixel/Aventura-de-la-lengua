@@ -162,7 +162,8 @@ const IM={};['pol-run1','pol-run2','pol-jump','pol-hit','pol-win','pol-scared','
  'pol-armadura-guardia','pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza','pieza-escudo','pieza-espada',
  'pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta','pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde',
  'pol-armadura-giro1','pol-armadura-giro2','pol-armadura-giro3','pol-armadura-giro4','pol-armadura-lanza','pol-armadura-lanza2','estrella-ninja','estrella-impacto',
- 'pol-capa-voltereta1','pol-capa-voltereta2','pol-capa-voltereta3','pol-capa-voltereta4','ladrillo-grieta','ladrillo-escombros'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.VOLTERETA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
+ 'pol-capa-voltereta1','pol-capa-voltereta2','pol-capa-voltereta3','pol-capa-voltereta4',
+ 'pol-capa-pequena-voltereta1','pol-capa-pequena-voltereta2','pol-capa-pequena-voltereta3','pol-capa-pequena-voltereta4','ladrillo-grieta','ladrillo-escombros'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.VOLTERETA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
 /* ====== conexión con la app (si estamos dentro de ella) ====== */
 const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (p.eval('app') por si 'app' es una variable global let/const y no cuelga de window)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
@@ -971,7 +972,7 @@ function dibuja(){
   const voltereta=G.volteretaT>0&&!conArmadura;
   if(G.giroT>0&&G.armor){const e=.62-G.giroT;
     pose=e<.34?'pol-armadura-giro'+(1+Math.min(3,Math.floor(e/.085))):e<.48?'pol-armadura-lanza':'pol-armadura-lanza2'}
-  else if(voltereta){const e=.58-G.volteretaT;pose='pol-capa-voltereta'+(1+Math.min(3,Math.floor(e/.145)))}
+  else if(voltereta){const e=.58-G.volteretaT;pose=(G.big?'pol-capa-voltereta':'pol-capa-pequena-voltereta')+(1+Math.min(3,Math.floor(e/.145)))}  /* la capa también se lleva siendo pequeño: fotogramas y tamaño según el tamaño real */
   else if(G.pierdeT>0)pose='pol-armadura-pierde';
   else if(G.transform>0)pose='pol-armadura-gana';
   else if(G.armor){if(G.estado==='gana')pose='pol-armadura-gana';
@@ -981,7 +982,7 @@ function dibuja(){
   const esc=G.big?1.4:1;
   if(!(ref&&ref.naturalWidth)){ctx.font=(44*esc)+'px serif';ctx.textAlign='center';ctx.fillText('🐥',PX,GY-G.y)}
   if(ref&&ref.naturalWidth){const im=IM[pose];
-    const hh=(conArmadura||voltereta)?CFG.PH*1.4*1.16:CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
+    const hh=conArmadura?CFG.PH*1.4*1.16:voltereta?CFG.PH*esc*1.16:CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
     if(G.cape&&!conArmadura&&!voltereta)capa(PX,GY-G.y+2,hh,G.t);   /* en la voltereta la capa ya va puesta en el fotograma */
     if(G.transform>0){ctx.save();ctx.globalAlpha=Math.min(.65,G.transform);ctx.fillStyle='#fff3b0';
       ctx.beginPath();ctx.arc(PX,GY-G.y-hh*.52,hh*.62*(1.15-G.transform*.35),0,7);ctx.fill();ctx.restore()}
