@@ -13,7 +13,7 @@
 
   // ---------- estilos ----------
   const st = document.createElement('style');
-  st.textContent = `.mx-box{background:#fff;border:3px solid #FCD34D;border-radius:18px;padding:12px;margin:10px 0}
+  st.textContent = `.mx-box{background:#fff;border:3px solid #FCD34D;border-radius:18px;padding:12px;margin:10px 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .mx-q{font-size:2rem;font-weight:800;text-align:center;margin:8px 0}.mx-disp{font-size:2rem;font-weight:800;text-align:center;border:3px solid #CBD5E1;border-radius:14px;padding:6px;min-height:3rem;background:#F8FAFC;margin:6px 0}
   .mx-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mx-kp button{padding:14px 0;font-size:1.5rem;font-weight:800;border:3px solid #CBD5E1;border-radius:14px;background:#fff;font-family:inherit}.mx-kp button:active{background:#FEF3C7}
   .mx-bar{height:14px;background:#E2E8F0;border-radius:8px;overflow:hidden;margin:6px 0}.mx-bar i{display:block;height:100%;background:linear-gradient(90deg,#22C55E,#F59E0B);width:100%}

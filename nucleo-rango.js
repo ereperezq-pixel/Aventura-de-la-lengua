@@ -37,12 +37,24 @@
       `<div style="font-size:.85rem;color:#64748B;">${nx ? `⭐ ${total} estrellas ganadas · te faltan ${nx.min - total} para ser ${nx.name}` : `⭐ ${total} estrellas ganadas · ¡el rango más alto!`}</div>`;
   }
   let toastHasta = 0;
+  // Ocultar de verdad: solo bajar la opacidad dejaba el cartel invisible pero
+  // capturando toques sobre la parte baja de los juegos (p. ej. la fila del 0
+  // del teclado del Nido) y con el texto seleccionable, así que Android
+  // mostraba su tarjeta de definición («nuevo: recién hecho o fabricado»,
+  // del aviso de bonus por juego nuevo). Al ocultarse: sin toques, sin
+  // selección y fuera de la vista con visibility.
+  function ocultaAviso(t) {
+    t.style.opacity = '0'; t.style.pointerEvents = 'none'; t.style.visibility = 'hidden';
+  }
+  function muestraAviso(t) {
+    t.style.visibility = 'visible'; t.style.opacity = '1';
+  }
   function toast(html, ms) {
     let t = document.getElementById('rango-toast');
-    if (!t) { t = document.createElement('div'); t.id = 'rango-toast'; t.title = 'Toca para cerrar'; t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:88vw;background:#4338CA;color:#fff;padding:10px 16px;border-radius:16px;font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:99999;text-align:center;transition:opacity .3s;cursor:pointer;'; t.onclick = () => { t.style.opacity = '0'; toastHasta = 0; }; document.body.appendChild(t); }
-    t.innerHTML = html + ' <span aria-hidden="true" style="opacity:.75;">✕</span>'; t.style.opacity = '1'; clearTimeout(t._h);
+    if (!t) { t = document.createElement('div'); t.id = 'rango-toast'; t.title = 'Toca para cerrar'; t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:88vw;background:#4338CA;color:#fff;padding:10px 16px;border-radius:16px;font-weight:700;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:99999;text-align:center;transition:opacity .3s,visibility .3s;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;'; t.onclick = () => { ocultaAviso(t); toastHasta = 0; }; document.body.appendChild(t); }
+    t.innerHTML = html + ' <span aria-hidden="true" style="opacity:.75;">✕</span>'; t.style.pointerEvents = 'auto'; muestraAviso(t); clearTimeout(t._h);
     toastHasta = Date.now() + (ms || 2600);
-    t._h = setTimeout(() => { t.style.opacity = '0'; toastHasta = 0; }, ms || 2600);
+    t._h = setTimeout(() => { ocultaAviso(t); toastHasta = 0; }, ms || 2600);
   }
   // Nota discreta cuando el cartel de tope ya ha salido AVISO_MAX veces hoy:
   // una línea pequeña arriba, sin tapar botones, sin tocar para cerrar y sin
@@ -52,9 +64,9 @@
     if (Date.now() - notaUltima < 10000) return;
     notaUltima = Date.now();
     let t = document.getElementById('aviso-estrellas-nota');
-    if (!t) { t = document.createElement('div'); t.id = 'aviso-estrellas-nota'; t.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);max-width:88vw;background:rgba(67,56,202,.88);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem;z-index:99998;text-align:center;transition:opacity .3s;pointer-events:none;white-space:nowrap;'; document.body.appendChild(t); }
-    t.textContent = '⭐ Estrellas de hoy completas'; t.style.opacity = '1'; clearTimeout(t._h);
-    t._h = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+    if (!t) { t = document.createElement('div'); t.id = 'aviso-estrellas-nota'; t.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);max-width:88vw;background:rgba(67,56,202,.88);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem;z-index:99998;text-align:center;transition:opacity .3s,visibility .3s;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;'; document.body.appendChild(t); }
+    t.textContent = '⭐ Estrellas de hoy completas'; muestraAviso(t); clearTimeout(t._h);
+    t._h = setTimeout(() => { ocultaAviso(t); }, 1800);
   }
   // Aviso de tope diario alcanzado: cartel grande solo las AVISO_MAX primeras
   // veces del día (por dispositivo, como el propio tope); después, nota discreta.

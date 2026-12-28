@@ -526,3 +526,34 @@ VERSIÓN 3.34.0 — PAQUETE DEL CORREDOR DE LAS TABLAS (2026-12-28)
     táctiles de al menos 44 px, sin perder modo/personaje/tablas/velocidad.
   - Sin claves nuevas ni cambios de formato: récords, fallos y aviso de
     estrellas (máx. 2/día) intactos. CACHE: 'nublo-v15'.
+
+3.35.0 — Cartel invisible que tapaba el teclado (fallo señalado por Ere
+con captura: en el Reto de 60 s del Nido, al tocar el 0 salía la tarjeta
+de definición de Android «nuevo — Recién hecho o fabricado»).
+  - Causa raíz: el aviso de estrellas de nucleo-rango.js (#rango-toast,
+    fijo abajo, z-index 99999) se ocultaba solo bajando la opacidad a 0.
+    Quedaba invisible pero capturando toques sobre la parte baja de
+    cualquier juego (la fila del 0 del teclado numérico) y con el texto
+    seleccionable: al tocar/pulsar ahí se seleccionaba una palabra del
+    aviso —«nuevo», del bonus «+3 estrellas por jugar a un juego nuevo
+    hoy»— y Android mostraba su tarjeta de definición. Afectaba a todos
+    los juegos de la página principal, no solo al Nido; la nota discreta
+    de estrellas ya tenía pointer-events:none, pero también quedaba con
+    opacidad 0 sin visibility.
+  - Corrección: al ocultarse, los avisos quedan con opacity 0 +
+    pointer-events:none + visibility:hidden (y user-select:none /
+    -webkit-touch-callout:none siempre); al mostrarse vuelven a ser
+    visibles y cerrables al tocar. Auditadas las demás capas fijas
+    (barra inferior, botones de TV, modales de vales/duelo/clase/cole,
+    aviso de errores): se ocultan con display:none o se retiran del DOM.
+  - Sin selección de texto en la interfaz de juego: regla global en
+    nucleo-estilos.css para botones, tarjetas y elementos con onclick
+    (user-select:none y -webkit-touch-callout:none), más la pantalla
+    del Nido y las cajas de Mates/Examen enteras. El texto de lectura
+    (preguntas de El Libro de Nublo) y los campos de escritura siguen
+    seleccionables/editables.
+  - Teclado del Nido en pantallas bajas (max-height 780px): gallina,
+    carril y teclas más pequeños para que la fila del 0 quepa entera
+    sin quedar bajo el pliegue ni tapada.
+  - Sin claves nuevas ni cambios de formato; aviso de estrellas máximo
+    2 veces al día intacto. CACHE: 'nublo-v16'.

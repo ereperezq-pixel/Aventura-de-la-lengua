@@ -29,7 +29,7 @@
   // ---------- estilos ----------
   const st = document.createElement('style');
   st.textContent = `
-  #screen-nido .nd-app{position:fixed;inset:0;margin:0 auto;max-width:480px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(#8fd3ff 0%,#cfefff 34%,#a9dc7a 34.2%,#6fbf4a 100%);color:#4a2c10;z-index:5;font-family:inherit}
+  #screen-nido .nd-app{position:fixed;inset:0;margin:0 auto;max-width:480px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(#8fd3ff 0%,#cfefff 34%,#a9dc7a 34.2%,#6fbf4a 100%);color:#4a2c10;z-index:5;font-family:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .nd-sun{position:absolute;right:26px;top:40px;width:70px;height:70px;border-radius:50%;background:radial-gradient(#fff6b0,#ffd84a 60%,rgba(255,216,74,0) 72%);box-shadow:0 0 50px 20px rgba(255,235,120,.5);pointer-events:none}
   .nd-menu{position:relative;flex:1;overflow:auto;padding:12px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .nd-menu h1{margin:2px 0 0;font-size:28px;color:#fff;text-shadow:0 3px 0 #b5651d,0 6px 12px rgba(0,0,0,.25);text-align:center;line-height:1.05}
@@ -99,6 +99,20 @@
   .nd-pb.done{background:#dcfce7;border-color:#16a34a;opacity:.6;pointer-events:none}.nd-pe.done{opacity:.25;pointer-events:none}
   .nd-pb.shake,.nd-pe.shake{animation:ndshake .4s}
   .nd-chips{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.nd-chips button{border:0;border-radius:16px;padding:14px 0;font-size:24px;font-weight:900;background:#ffd24a;color:#6b3b0a;box-shadow:0 4px 0 #c28a12;font-family:inherit}.nd-chips button:active{transform:translateY(3px);box-shadow:0 1px 0 #c28a12}
+  /* Pantallas bajas: el teclado numérico entero (incluida la fila del 0)
+     debe caber sin que nada lo tape; se encoge la gallina, el carril y
+     las teclas antes que dejar una fila bajo el pliegue. */
+  @media (max-height:780px){
+    .nd-top{padding-top:6px}.nd-talk{padding-top:2px}
+    .nd-talk .nd-hen{width:78px}.nd-bub{min-height:48px;margin-bottom:8px;padding:7px 10px}
+    .nd-bub.big{font-size:25px;min-height:56px}
+    .nd-lane{height:84px}.nd-lane.tall{min-height:56px}
+    .nd-nest{width:100px}.nd-nestc{bottom:70px}
+    .nd-ans{height:104px;padding-bottom:10px}
+    .nd-disp{height:44px;font-size:30px;margin-bottom:5px}
+    .nd-kp{gap:5px;padding:0 14px 10px}.nd-kp button{height:44px;font-size:23px}
+    .nd-vis{min-height:96px}
+  }
   @media (orientation:landscape),(max-height:700px){#screen-nido .nd-hubapp{max-width:920px}.nd-hubapp .nd-hen{display:none}.nd-hubapp .nd-menu{padding-top:6px;gap:4px}.nd-hubapp .nd-menu h1{font-size:24px}.nd-hubapp .nd-hub{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nd-hubapp .nd-hub .nd-lv{padding:8px 12px}.nd-hubapp .nd-hub .nd-lv .k{width:38px;height:38px;font-size:22px}.nd-hubapp .nd-hub .nd-lv .t{font-size:16px}.nd-hubapp .nd-hub .nd-lv .t small{font-size:12px}}
   .nd-hub{width:100%;display:flex;flex-direction:column;gap:12px}.nd-hub .nd-lv{padding:14px 14px}.nd-hub .nd-lv .k{width:46px;height:46px;font-size:26px}.nd-hub .nd-lv .t{font-size:18px}.nd-hub .nd-lv .t small{font-size:13px}
   @keyframes ndcheer{0%,100%{transform:none}35%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
