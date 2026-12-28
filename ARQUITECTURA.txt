@@ -655,3 +655,76 @@ grande durante la animación y caía otra vez pequeño).
     3.36.0 añadiendo 'pol-capa-pequena-voltereta1..4' a names, tras
     'pol-capa-voltereta4'), precargado en sw.js sin tocar lista.js.
   - Sin claves nuevas ni cambios de formato. CACHE: 'nublo-v19'.
+
+3.39.0 — Giros en vuelo en el Corredor y fondos de viaje en Salta y
+Escribe (pedidos por Ere; en los fondos dudaba entre cambiar cada nivel
+o que cambiara a medida que avanza, y dejó la elección: transición
+gradual, como él describía).
+  - Corredor, modo vuelo: al cambiar de carril el pollito da una
+    voltereta lateral hacia ese lado (derecha o izquierda), con
+    fotogramas reales de espaldas creados primero e inspeccionados en
+    hoja de contacto (vu-giro-der1..4 y vu-giro-izq1..4, sentidos
+    opuestos, sin espejo ni rotación de imagen plana). Un carril =
+    vuelta rápida (0,45 s); de extremo a extremo (dos carriles) =
+    vuelta doble más grande (0,85 s) con arco mayor, estela de colores
+    y aviso «¡Giro doble!». Sonido whoosh original en cada giro. La
+    llegada al carril y la velocidad constante no cambian. En
+    carretera el cambio de carril sigue como antes.
+  - La armadura medieval también sale en vuelo para el pollito (antes
+    solo en carretera): fotogramas propios de vuelo con armadura
+    (vu-armadura-recto/alas-arr/alas-abj/planeo/der/izq/pica/sube) y
+    de giro con armadura (vu-armadura-giro-der1..4 e izq1..4), misma
+    armadura de la intro con capa integrada en la imagen, sin capas
+    pegadas. Al perderla en vuelo las piezas salen volando igual.
+  - Anillos dorados recogibles entre preguntas solo en vuelo: giran
+    sobre su eje, +25 puntos y contador en el HUD; nunca sobre el
+    cartel de respuesta, para no distraer de las tablas.
+  - Los 24 fotogramas van en dat-giros.js (data URIs base64,
+    precargado en sw.js sin tocar lista.js); originales y hojas
+    (hoja-giro-pollito.webp, hoja-vuelo-armadura.webp,
+    hoja-giro-armadura.webp, hoja-contacto-giros.webp) en
+    fotogramas-giros-originales/, fuera del repo. Regeneración:
+      python3 - <<'PY'
+      import base64, os
+      base = 'fotogramas-giros-originales'
+      names = ['vu-giro-der1','vu-giro-der2','vu-giro-der3','vu-giro-der4',
+        'vu-giro-izq1','vu-giro-izq2','vu-giro-izq3','vu-giro-izq4',
+        'vu-armadura-recto','vu-armadura-alas-arr','vu-armadura-alas-abj',
+        'vu-armadura-planeo','vu-armadura-der','vu-armadura-izq',
+        'vu-armadura-pica','vu-armadura-sube','vu-armadura-giro-der1',
+        'vu-armadura-giro-der2','vu-armadura-giro-der3','vu-armadura-giro-der4',
+        'vu-armadura-giro-izq1','vu-armadura-giro-izq2','vu-armadura-giro-izq3',
+        'vu-armadura-giro-izq4']
+      with open('dat-giros.js','w') as f:
+          f.write('window.GIROS_FOTOGRAMAS = {\n')
+          for n in names:
+              data = open(os.path.join(base, n + '.webp'),'rb').read()
+              f.write(f"  '{n}': 'data:image/webp;base64,{base64.b64encode(data).decode()}',\n")
+          f.write('};\n')
+      PY
+    (el archivo del repo lleva además la cabecera de comentario).
+  - Salta y Escribe, fondos de viaje con transición gradual: nivel 1
+    entero en el primer mundo; hacia la mitad del nivel 2 el fondo
+    empieza a cambiar y al terminar el 2 ya ha cambiado entero; se
+    mantiene hasta la mitad del nivel 4, donde empieza el siguiente
+    cambio, completo al terminar el 4; el nivel 5 y el dragón son el
+    tercer mundo. La mezcla (paletas de cielo/colinas/suelo y
+    decoración con parallax de ambos mundos) es suave (smoothstep) y
+    un aviso breve anuncia cada cambio. El avance se mide con
+    wx/finX del nivel (finX = longitud generada).
+  - Orden del viaje completo de la historia (mapa r/rr → g/j → b/v →
+    mezcla): normal → bosque → nieve → desierto → barro → asfalto →
+    fantasía, con unicornios, nubes de colores y arcoíris como
+    destino final. Tramos por tema: r/rr normal→bosque→nieve, g/j
+    nieve→desierto→barro, b/v barro→asfalto→fantasía, mezcla
+    fantasía (destino, con su castillo), h en práctica libre
+    bosque→barro→nieve. Mundos dibujados por código en canvas:
+    pinos y setas (bosque), montañas, pinos nevados y copos (nieve),
+    dunas, cactus y sol grande (desierto), charcos, juncos y lluvia
+    suave (barro), edificios, farolas y línea de asfalto (asfalto),
+    arcoíris, unicornios, árboles de colores y destellos (fantasía).
+    Huevos, palabra, pollito y enemigos siempre por encima y legibles,
+    también a mitad de transición; el oscurecimiento hacia el dragón
+    se suaviza para no perder contraste.
+  - Sin claves nuevas ni cambios de formato ni de orden en lista.js.
+    CACHE: 'nublo-v20'.

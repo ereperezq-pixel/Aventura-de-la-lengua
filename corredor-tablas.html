@@ -103,6 +103,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div>
 <script src="dat-intro.js"></script>
 <script src="dat-armadura.js"></script>
+<script src="dat-giros.js"></script>
 <script>
 /* =====================================================================
    CORREDOR DE LAS TABLAS – demo
@@ -164,6 +165,10 @@ cargar(TODAS);
  'pieza-casco','pieza-coraza','pieza-escudo','pieza-espada'].forEach(k=>{
   const datos=(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.INTRO_FOTOGRAMAS||{})[k];if(!datos)return;
   const i=new Image();Object.defineProperty(i,'complete',{get(){return i.naturalWidth>0}});i.src=datos;IMG[k]=i});
+// Fotogramas del giro lateral en vuelo (pollito y pollito con armadura, de espaldas):
+// giro a la derecha y a la izquierda con poses reales distintas, sin espejo ni rotación.
+Object.keys(window.GIROS_FOTOGRAMAS||{}).forEach(k=>{
+  const i=new Image();Object.defineProperty(i,'complete',{get(){return i.naturalWidth>0}});i.src=window.GIROS_FOTOGRAMAS[k];IMG[k]=i});
 const TV=['cielo-1','cielo-2','cielo-3','cielo-4',...['recto','alas_arr','alas_abj','planeo','izq','der','sube','pica','golpe','susto','fiesta','cae'].map(x=>'vu-'+x),...['idle','angry','angry2','fuego','hit','mareo','down','spit','quieto'].map(x=>'dn-'+x)];   // solo se descargan al elegir el modo vuelo
 const PREV={pollito:'pol-win',rojo:'dr-rojo-win',azul:'dr-azul-win',verde:'dr-verde-win'};   // miniaturas del selector
 
@@ -174,7 +179,9 @@ const SND={
   ok(){tono(660,.14,'triangle',.14);tono(880,.18,'triangle',.14,.1);tono(1175,.22,'triangle',.12,.2)},
   mal(){tono(240,.28,'sawtooth',.08,0,120)}, golpe(){tono(150,.25,'square',.09,0,60)},
   estrella(){tono(1200,.08,'sine',.1);tono(1600,.1,'sine',.1,.06)}, salto(){tono(300,.18,'sine',.1,0,700)}, desliza(){tono(500,.16,'sine',.08,0,200)},
-  fin(){[392,330,262].forEach((f,i)=>tono(f,.35,'sine',.12,i*.2))}, gana(){[523,659,784,1047,1319].forEach((f,i)=>tono(f,.3,'triangle',.13,i*.13))}, tic(){tono(800,.08,'square',.06)}
+  fin(){[392,330,262].forEach((f,i)=>tono(f,.35,'sine',.12,i*.2))}, gana(){[523,659,784,1047,1319].forEach((f,i)=>tono(f,.3,'triangle',.13,i*.13))}, tic(){tono(800,.08,'square',.06)},
+  giro(grande){tono(grande?500:650,grande?.55:.34,'sine',.07,grande?1600:1300);tono(grande?900:1100,grande?.5:.3,'triangle',.035,grande?260:300,.05)},
+  anillo(){tono(1047,.12,'triangle',.1);tono(1568,.16,'triangle',.1,.08);tono(2093,.2,'sine',.08,.16)}
 };
 
 /* Música del jefe: una sola pieza de tensión programada con antelación sobre el
@@ -245,13 +252,13 @@ function nueva(){
   fallosPool=[];
   S={estado:'intro',t:0,D:0,v:0,px:1,lane:1,dir:1,salto:-1,desl:-1,vidas:CFG.VIDAS,puntos:0,racha:0,mejor:0,nivel:1,
      resp:0,aciertos:0,respT:0,aciertosT:0,generadas:0,objs:[],genZ:36,parts:[],imune:0,golpe:0,sacudida:0,fallos:{},cuenta:3.2,fin:0,
-     estrellasT:0,escudo:0,armadura:0,armT:0,pierdeT:0,reloj:0,relojActivo:0,imanT:0,piezas:[],gema:0,puertasN:CFG.PUERTAS(1),enJefe:0,jefe:null,vidasIni:CFG.VIDAS};
+     estrellasT:0,escudo:0,armadura:0,armT:0,pierdeT:0,reloj:0,relojActivo:0,imanT:0,piezas:[],gema:0,giro:null,anillos:0,puertasN:CFG.PUERTAS(1),enJefe:0,jefe:null,vidasIni:CFG.VIDAS};
   actualizarHUD();
 }
 // Empieza (o reinicia) la carrera del nivel actual
 function iniciarNivel(){
   Object.assign(S,{estado:'listo',D:0,v:0,px:1,lane:1,salto:-1,desl:-1,objs:[],genZ:36,generadas:0,resp:0,aciertos:0,cuenta:3.2,fin:0,enJefe:0,jefe:null,
-    puertasN:S.repaso?Math.max(6,S.rep.length):CFG.PUERTAS(S.nivel),vidasIni:S.vidas,imune:0,relojActivo:0,imanT:0,piezas:[]});
+    puertasN:S.repaso?Math.max(6,S.rep.length):CFG.PUERTAS(S.nivel),vidasIni:S.vidas,imune:0,relojActivo:0,imanT:0,piezas:[],giro:null});
   generar();$('hud').style.visibility='visible';$('hp').style.display='none';$('jefeAns').style.display='none';$('q').dataset.t='';
   document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));actualizarHUD();
 }
@@ -294,16 +301,19 @@ function generar(){
     }
     // potenciador entre pregunta y pregunta: en la zona de obstáculos, nunca sobre el cartel
     if(S.generadas>0&&Math.random()<.8)S.objs.push({k:'pow',tipo:tipoPotenciador(),lane:rnd(0,2),z:S.genZ+8,got:0});
+    // anillo dorado solo en vuelo, entre preguntas: premio por pasar por su carril, sin tapar el cartel
+    if(cfg.modo==='vuelo'&&S.generadas>0&&Math.random()<.75)S.objs.push({k:'anillo',lane:rnd(0,2),z:S.genZ+13,got:0});
     S.genZ+=rnd(19,23);
     S.objs.push({k:'gate',z:S.genZ,q:nuevaPregunta(),done:0,res:null});S.generadas++;
     S.genZ+=10;
   }
 }
-// Qué potenciador sale: la armadura solo para el pollito en carretera (sus fotogramas son de esa vista)
+// Qué potenciador sale: la armadura solo para el pollito (en carretera y en vuelo,
+// con sus fotogramas de cada vista; en vuelo gira con la armadura puesta)
 let powN=0;
 function tipoPotenciador(){
   const base=['escudo','reloj','corazon','iman'];
-  if(cfg.modo==='tierra'&&cfg.mascota==='pollito')base.push('armadura');
+  if(cfg.mascota==='pollito')base.push('armadura');
   return base[(powN++)%base.length];
 }
 const puerta=()=>S.objs.find(o=>o.k==='gate'&&!o.done);
@@ -364,6 +374,10 @@ function actualizar(dt){
   if(S.desl>=0){S.desl+=dt;if(S.desl>CFG.DESLIZ)S.desl=-1}
   S.imune=Math.max(0,S.imune-dt);S.golpe=Math.max(0,S.golpe-dt);S.sacudida=Math.max(0,S.sacudida-dt);
   S.armT=Math.max(0,S.armT-dt);S.pierdeT=Math.max(0,S.pierdeT-dt);S.imanT=Math.max(0,S.imanT-dt);
+  if(S.giro){S.giro.t+=dt;
+    if(S.giro.grande&&S.estado==='juego'){const cols=['#f87171','#fbbf24','#4ade80','#60a5fa','#c084fc'];
+      S.parts.push({x:gx(S.px,1)+(Math.random()-.5)*LW*.5,y:YB-LW*.45+(Math.random()-.5)*LW*.4,vx:-S.giro.dir*90,vy:40,life:.55,col:cols[(S.parts.length)%5],r:4+Math.random()*4})}
+    if(S.giro.t>=S.giro.dur)S.giro=null}
   for(const pz of S.piezas){pz.life-=dt;pz.x+=pz.vx*dt;pz.y+=pz.vy*dt;pz.vy+=900*dt;pz.rot+=pz.vr*dt;if(pz.y>YB){pz.y=YB;pz.vy*=-.45;pz.vx*=.7}}
   S.piezas=S.piezas.filter(pz=>pz.life>0);
   const gRel=(()=>{const g=puerta();return g?g.z-S.D:999})();
@@ -381,6 +395,8 @@ function actualizar(dt){
       if(o.k==='star'&&!o.got&&S.imanT>0&&rel<13&&rel>-.6)o.lane+=(S.px-o.lane)*Math.min(1,dt*3);
       if(o.k==='star'&&!o.got&&rel<.6&&rel>-.6&&Math.abs(S.px-o.lane)<.6){o.got=1;S.puntos+=CFG.PUNTOS_ESTRELLA;S.estrellasT++;if(S.estrellasT%CFG.ESTRELLAS_ESCUDO===0&&!S.escudo){S.escudo=1;aviso('🛡️ ¡Escudo conseguido!',true,1300)}SND.estrella();particulas(gx(o.lane,1),YB-LW*.5,'#fde047',8);actualizarHUD()}
       if(o.k==='pow'&&!o.got&&rel<.6&&rel>-.6&&Math.abs(S.px-o.lane)<.6){o.got=1;recoger(o)}
+      if(o.k==='anillo'&&!o.got&&rel<.7&&rel>-.7&&Math.abs(S.px-o.lane)<.62){o.got=1;S.anillos++;S.puntos+=25;SND.anillo();
+        particulas(gx(o.lane,1),YB-LW*.55,'#fbbf24',18);textoFlot(gx(o.lane,1),YB-LW*1.05,'⭕ +25','#fff');actualizarHUD()}
       if(o.k==='gate'&&!o.done&&rel<=0&&S.estado==='juego')resolverPuerta(o);
     }
   }
@@ -392,7 +408,7 @@ function actualizar(dt){
   const g=puerta();if(g&&$('q').dataset.t!==g.q.txt){$('q').dataset.t=g.q.txt;$('q').textContent=g.q.txt+' = ?'}
 }
 function actualizarHUD(){
-  $('lives').textContent='❤️'.repeat(Math.max(0,S.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-S.vidas))+(S.armadura?' ⚔️':S.escudo?' 🛡️':'')+(S.reloj?' 🕐':'')+(S.imanT>0?' 🧲':'');
+  $('lives').textContent='❤️'.repeat(Math.max(0,S.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-S.vidas))+(S.armadura?' ⚔️':S.escudo?' 🛡️':'')+(S.reloj?' 🕐':'')+(S.imanT>0?' 🧲':'')+(S.anillos?' ⭕'+S.anillos:'');
   $('score').textContent='⭐ '+S.puntos;
   $('sub').textContent=S.repaso?`🎯 Repaso · ${cfg.modo==='vuelo'?'Nube':'Cartel'} ${Math.min(S.resp+1,S.puertasN)}/${S.puertasN} · 🔥 ${S.racha}`:S.enJefe?`Nivel ${S.nivel} · ${escNivel().icono} ${escNivel().nombre} · 🐉 ¡Dragón!`:`Nivel ${S.nivel} ${escNivel().icono} · ${cfg.modo==='vuelo'?'Nube':'Cartel'} ${Math.min(S.resp+1,S.puertasN)}/${S.puertasN} · 🔥 ${S.racha} · 🛡️ ${S.estrellasT%CFG.ESTRELLAS_ESCUDO}/${CFG.ESTRELLAS_ESCUDO}`;
 }
@@ -568,6 +584,14 @@ function dibujaObj(o,rel){
   }else if(o.k==='star'){
     if(o.got)return;const x=gx(o.lane,p),im=IMG['ob-estrella'],bob=.08*Math.sin(S.t*6+o.z),w=u*.42*(1+.08*Math.sin(S.t*8+o.z));
     if(im&&im.complete){const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y-u*(.45+bob)-h/2,w,h)}
+  }else if(o.k==='anillo'){
+    if(o.got)return;const x=gx(o.lane,p),cy=y-u*.55+Math.sin(S.t*4+o.z)*u*.05,r=u*.34;
+    const giro=Math.abs(Math.cos(S.t*3.2+o.z));   // el anillo gira sobre su eje vertical
+    ctx.save();ctx.shadowColor='#fbbf24';ctx.shadowBlur=14*p;
+    ctx.strokeStyle='#f59e0b';ctx.lineWidth=Math.max(2,u*.09);
+    ctx.beginPath();ctx.ellipse(x,cy,Math.max(r*.16,r*giro),r,0,0,7);ctx.stroke();
+    ctx.strokeStyle='#fde68a';ctx.lineWidth=Math.max(1,u*.035);
+    ctx.beginPath();ctx.ellipse(x,cy,Math.max(r*.16,r*giro),r,0,Math.PI*1.05,Math.PI*1.75);ctx.stroke();ctx.restore();
   }else if(o.k==='pow'){dibujaPow(o,rel)}
   else if(o.k==='gate'){
     // línea de meta a cuadros
@@ -744,18 +768,45 @@ function dibujaJugadorV(){
   const u=LW,x=gx(S.px,1),ph=u*.85;
   if(!IMG['vu-recto']||!IMG['vu-recto'].complete){ctx.font='56px serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('🐥',x,YB);return}
   const alt=S.salto>=0?Math.sin(S.salto/CFG.SALTO*Math.PI):0,pic=S.desl>=0?Math.sin(S.desl/CFG.DESLIZ*Math.PI):0;
-  let pose;
-  if(S.estado==='cayendo')pose='cae';
-  else if(S.golpe>0)pose='golpe';
-  else if(S.estado==='ganando')pose='fiesta';
-  else if(S.salto>=0)pose='sube';
-  else if(S.desl>=0)pose='pica';
-  else if(Math.abs(S.lane-S.px)>.3)pose=S.lane>S.px?'der':'izq';
-  else pose=['recto','alas_arr','recto','alas_abj'][Math.floor(S.t*7)%4];
-  const off=alt*u*.8-pic*u*.2+Math.sin(S.t*3)*u*.04;
   const al=(S.imune>0&&S.estado==='juego'&&Math.floor(S.t*12)%2)?.45:1;
-  spr('vu-'+pose,x,YB-off,ph,'vu-recto',false,al);
-  if(S.escudo)burbuja(x,YB-off+ph*.12,ph*1.45);
+  const conArmadura=S.armadura||S.pierdeT>0;
+  /* Giro lateral al cambiar de carril (pedido por Ere): fotogramas reales de
+     espaldas, sentidos opuestos para derecha e izquierda. Un carril = una
+     vuelta rápida; dos carriles (de extremo a extremo) = vuelta doble con
+     arco mayor y estela de colores. No retrasa la llegada al carril: S.px
+     sigue su interpolación de siempre. */
+  if(S.giro&&S.estado!=='cayendo'&&S.golpe<=0){
+    const g=S.giro,k=Math.min(1,g.t/g.dur),vueltas=g.grande?2:1;
+    const idx=Math.floor(k*vueltas*4)%4+1;
+    const clave=(conArmadura?'vu-armadura-giro-':'vu-giro-')+(g.dir>0?'der':'izq')+idx;
+    const arco=Math.sin(k*Math.PI)*(g.grande?u*.42:u*.18);
+    const off=alt*u*.8-pic*u*.2+Math.sin(S.t*3)*u*.04+arco;
+    spr(clave,x,YB-off,ph*1.04,clave,false,al);   /* ref = el propio fotograma: altura exacta ph */
+  }else if(conArmadura){
+    let pose;
+    if(S.pierdeT>0)pose='vu-armadura-pica';
+    else if(S.estado==='ganando')pose='vu-armadura-sube';
+    else if(S.salto>=0)pose='vu-armadura-sube';
+    else if(S.desl>=0)pose='vu-armadura-pica';
+    else if(Math.abs(S.lane-S.px)>.3)pose=S.lane>S.px?'vu-armadura-der':'vu-armadura-izq';
+    else pose=['vu-armadura-recto','vu-armadura-alas-arr','vu-armadura-recto','vu-armadura-alas-abj'][Math.floor(S.t*7)%4];
+    const off=alt*u*.8-pic*u*.2+Math.sin(S.t*3)*u*.04;
+    spr(pose,x,YB-off,ph,'vu-armadura-recto',false,al);
+  }else{
+    let pose;
+    if(S.estado==='cayendo')pose='cae';
+    else if(S.golpe>0)pose='golpe';
+    else if(S.estado==='ganando')pose='fiesta';
+    else if(S.salto>=0)pose='sube';
+    else if(S.desl>=0)pose='pica';
+    else if(Math.abs(S.lane-S.px)>.3)pose=S.lane>S.px?'der':'izq';
+    else pose=['recto','alas_arr','recto','alas_abj'][Math.floor(S.t*7)%4];
+    const off=alt*u*.8-pic*u*.2+Math.sin(S.t*3)*u*.04;
+    spr('vu-'+pose,x,YB-off,ph,'vu-recto',false,al);
+  }
+  for(const pz of S.piezas){const im=IMG[pz.tipo];if(!im||!im.complete)continue;const w=LW*.42,h=w*im.naturalHeight/im.naturalWidth;
+    ctx.save();ctx.translate(pz.x,pz.y);ctx.rotate(pz.rot);ctx.globalAlpha=Math.min(1,pz.life*1.6);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
+  if(S.escudo)burbuja(x,YB+ph*.12,ph*1.45);
 }
 function dibujarJefeV(){
   ctx.setTransform(DPR,0,0,DPR,0,0);const J=S.jefe;
@@ -807,7 +858,13 @@ function bucle(t){
 }
 
 /* ---------- 8) CONTROLES Y PANTALLAS ---------- */
-function irCarril(l){if(!S||S.estado==='pausa'||S.estado==='fin'||S.estado==='ajustes')return;l=Math.max(0,Math.min(2,l));if(l!==S.lane){S.dir=l>S.lane?1:-1;S.lane=l}}
+function irCarril(l){if(!S||S.estado==='pausa'||S.estado==='fin'||S.estado==='ajustes')return;l=Math.max(0,Math.min(2,l));
+  if(l!==S.lane){const delta=l-S.lane;S.dir=delta>0?1:-1;S.lane=l;
+    if(cfg.modo==='vuelo'&&['juego','listo','ganando'].includes(S.estado)){
+      const grande=Math.abs(delta)>=2;
+      S.giro={dir:S.dir,grande,t:0,dur:grande?.85:.45};
+      SND.giro(grande);
+      if(grande)aviso('🌀 ¡Giro doble!',true,900)}}}
 function saltar(){if(S&&(S.estado==='juego'||S.estado==='listo')&&S.salto<0&&S.desl<0){S.salto=0;SND.salto()}}
 function agachar(){if(S&&(S.estado==='juego'||S.estado==='listo')&&S.desl<0&&S.salto<0){S.desl=0;SND.desliza()}}
 addEventListener('keydown',e=>{
@@ -860,7 +917,7 @@ function pintaAjustes(){
 }
 $('mas').onclick=e=>{const b=e.target.closest('button');if(b){cfg.mascota=b.dataset.m;pintaAjustes()}};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;cfg.tablas=cfg.tablas.includes(t)?cfg.tablas.filter(x=>x!==t):[...cfg.tablas,t].sort((a,b)=>a-b);pintaAjustes()};
-window.__corredor={CFG,ESCENARIOS,escNivel,velocidad,MUS,recoger,perderVida,nuevaPregunta,nueva,empezarJefe,responderJefe,get cfg(){return cfg},set cfg(v){cfg=v},get S(){return S}};
+window.__corredor={CFG,ESCENARIOS,escNivel,velocidad,MUS,recoger,perderVida,nuevaPregunta,nueva,empezarJefe,responderJefe,irCarril,iniciarNivel,dibujaJugadorV,dibujaObjV,tipoPotenciador,IMG,get cfg(){return cfg},set cfg(v){cfg=v},get S(){return S}};
 document.querySelector('.mini').onclick=e=>{const p=e.target.dataset.p;if(!p)return;cfg.tablas={all:[1,2,3,4,5,6,7,8,9,10,11,12],easy:[2,5,10],hard:[6,7,8,9],none:[]}[p];pintaAjustes()};
 $('segM').onclick=e=>{const b=e.target.closest('button');if(b){cfg.modo=b.dataset.m;pintaAjustes()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){cfg.vel=+b.dataset.v;pintaAjustes()}};
