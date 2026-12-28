@@ -184,10 +184,11 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 <script src="dat-intro.js"></script>
 <script src="dat-armadura.js"></script>
 <script src="dat-voltereta.js"></script>
+<script src="dat-bufanda.js"></script>
 <script>
 /* ====== imágenes: repositorio Imagenes (respaldo: raíz de la app) ====== */
 const IMG_BASE='https://ereperezq-pixel.github.io/Imagenes/';
-const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]||(k.startsWith('nublo-intro-')||k.startsWith('pol-armadura-')||k.startsWith('pol-capa-')||k.startsWith('pieza-')||k.startsWith('estrella-')||k.startsWith('ladrillo-')?k+'.webp':k+'.png');
+const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]||(k.startsWith('nublo-intro-')||k.startsWith('pol-armadura-')||k.startsWith('pol-capa-')||k.startsWith('pol-bufanda-')||k.startsWith('pieza-')||k.startsWith('estrella-')||k.startsWith('ladrillo-')?k+'.webp':k+'.png');
 /* Los sprites del juego viven en la raíz de la app: se cargan de ahí (sin conexión incluidos).
    Antes se pedían primero al repo Imagenes, donde los sprites dn-, pol- y ob- dan 404 y solo entraba el respaldo local.
    Los huevos de respuesta ya NO son imágenes: se dibujan por código (ver dibujaHuevo), porque
@@ -204,14 +205,20 @@ const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]
    Y con los de la 3.36.0 (giro con estrellas ninja, voltereta con capa y rotura
    de ladrillos): dat-voltereta.js (window.VOLTERETA_FOTOGRAMAS), fotogramas
    reales creados e inspeccionados uno a uno, nunca rotaciones de una imagen
-   plana ni capas pegadas. */
+   plana ni capas pegadas.
+   Y con los de la 3.41.0 (bufanda en el mundo de nieve): dat-bufanda.js
+   (window.BUFANDA_FOTOGRAMAS), fotogramas reales con la bufanda turquesa
+   integrada en cada pose. Con armadura no la lleva (decisión de Ere). */
 const IM={};['pol-run1','pol-run2','pol-jump','pol-hit','pol-win','pol-scared','pol-lean_l','ob-estrella','ob-huevo-roto','dn-idle','dn-angry','dn-hit','dn-fuego','dn-down',
  'nublo-intro-libro','nublo-intro-parpadeo','nublo-intro-sobresalto','nublo-intro-aleteo','nublo-intro-caido','nublo-intro-mareado','nublo-intro-ayuda','nublo-intro-heroe',
  'pol-armadura-guardia','pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza','pieza-escudo','pieza-espada',
  'pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta','pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde',
  'pol-armadura-giro1','pol-armadura-giro2','pol-armadura-giro3','pol-armadura-giro4','pol-armadura-lanza','pol-armadura-lanza2','estrella-ninja','estrella-impacto',
  'pol-capa-voltereta1','pol-capa-voltereta2','pol-capa-voltereta3','pol-capa-voltereta4',
- 'pol-capa-pequena-voltereta1','pol-capa-pequena-voltereta2','pol-capa-pequena-voltereta3','pol-capa-pequena-voltereta4','ladrillo-grieta','ladrillo-escombros'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.VOLTERETA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
+ 'pol-capa-pequena-voltereta1','pol-capa-pequena-voltereta2','pol-capa-pequena-voltereta3','pol-capa-pequena-voltereta4','ladrillo-grieta','ladrillo-escombros',
+ 'pol-bufanda-corre1','pol-bufanda-corre2','pol-bufanda-salta','pol-bufanda-golpe','pol-bufanda-gana',
+ 'pol-bufanda-capa-voltereta1','pol-bufanda-capa-voltereta2','pol-bufanda-capa-voltereta3','pol-bufanda-capa-voltereta4',
+ 'pol-bufanda-capa-pequena-voltereta1','pol-bufanda-capa-pequena-voltereta2','pol-bufanda-capa-pequena-voltereta3','pol-bufanda-capa-pequena-voltereta4'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k]||(window.VOLTERETA_FOTOGRAMAS||{})[k]||(window.BUFANDA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
 /* ====== conexión con la app (si estamos dentro de ella) ====== */
 const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (p.eval('app') por si 'app' es una variable global let/const y no cuelga de window)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
@@ -236,6 +243,11 @@ const MUNDOS=[
  {tema:'mix',nombre:'Castillo mezcla',cartel:'El Castillo mezcla',lugar:'El Castillo del Dragón',e:'🏰',palabra:'SOL',fondo:'fantasia',cielo:[168,140,255],cielo2:[255,205,240],colina:[140,220,190],suelo:[120,225,170],animales:['🦄','🦅','🦉','🐲']}
 ];
 const mundoDe=t=>MUNDOS.find(m=>m.tema===t)||MUNDOS[0];
+/* Bufanda solo en el mundo de nieve (Montaña h en historia y tema h en
+   práctica) y sin armadura: cambia la pose por su fotograma con bufanda.
+   Con armadura (o ganándola/perdiéndola) se quedan los de armadura. */
+const POSE_BUF={'pol-run1':'pol-bufanda-corre1','pol-run2':'pol-bufanda-corre2','pol-jump':'pol-bufanda-salta','pol-hit':'pol-bufanda-golpe','pol-win':'pol-bufanda-gana'};
+const poseBufanda=pose=>POSE_BUF[pose]||pose.replace('pol-capa-','pol-bufanda-capa-');
 const MK='salta_mundos_v1',IK='salta_intro_vista_v1',AK='salta_ajustes_v1';
 /* Migración de salta_mundos_v1 a cinco mundos (3.40.0): se conservan las
    páginas ya recuperadas de r/rr, g/j, b/v y mezcla (y la de h si aún
@@ -916,6 +928,7 @@ function dibujaC(){
   // pollito (cae por la tubería al entrar y sube al salir)
   let yy=C.y,al=1;if(C.fase==='intro')yy=Math.pow(1-C.ft,2)*260;if(C.fase==='sale'){al=Math.max(0,1-C.ft/.9);yy=C.ft*50}
   const ref=IM['pol-run1'];let pose=C.fase==='intro'?'pol-jump':!C.ground?'pol-jump':(Math.floor(G.anim*8)%2?'pol-run2':'pol-run1');
+  if(tema==='h')pose=poseBufanda(pose);   /* en la nieve, con bufanda también en la cueva */
   if(ref&&ref.naturalWidth){const im=IM[pose],hh=CFG.PH*im.naturalHeight/ref.naturalHeight;spr(pose,PX,GY-yy+2,hh,false,al)}else{ctx.font='44px serif';ctx.fillText('🐥',PX,GY-yy)}
   for(const p of G.parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
 }
@@ -1193,6 +1206,7 @@ function dibuja(){
     else if(!G.ground)pose=G.vy>40?'pol-armadura-salta':'pol-armadura-cae';
     else pose=Math.floor(G.anim*8)%2?'pol-armadura-corre2':'pol-armadura-corre1'}
   else if(G.estado==='gana')pose='pol-win';else if(G.estado==='cae'||(G.inv>0.7))pose='pol-hit';else if(!G.ground)pose='pol-jump';else pose=Math.floor(G.anim*8)%2?'pol-run2':'pol-run1';
+  if(tema==='h'&&!conArmadura)pose=poseBufanda(pose);   /* bufanda solo en la nieve y sin armadura; al perderla vuelve */
   const esc=G.big?1.4:1;
   if(!(ref&&ref.naturalWidth)){ctx.font=(44*esc)+'px serif';ctx.textAlign='center';ctx.fillText('🐥',PX,GY-G.y)}
   if(ref&&ref.naturalWidth){const im=IM[pose];
@@ -1663,7 +1677,9 @@ const MAPA_RUTA_PTS=[[72,472],[150,452],[120,415],[178,378],[252,362],[292,330],
 let avanceMapa=null;   /* {de,a,t,raf} durante la animación de avance */
 function pollitoMapaHTML(){
   const e=leeEstado();
+  const enNieve=MUNDOS[actualMundo()].tema==='h';
   const src=e.armor?(window.ARMADURA_FOTOGRAMAS||{})['pol-armadura-corre1']
+    :enNieve?(window.BUFANDA_FOTOGRAMAS||{})['pol-bufanda-corre1']
     :(IM['pol-run1']&&IM['pol-run1'].src)||'pol-run1.png';
   return '<div id="mapaPollito">'+(e.cape&&!e.armor?'<span class="capaMapa"></span>':'')
     +'<img alt="" src="'+src+'"></div>'}
@@ -1730,7 +1746,7 @@ function animarAvance(deTema,aTema){
     const t=Math.min(1,(ahora-t0)/dur);avanceMapa.t=t;
     const k=k0+(k1-k0)*(t*t*(3-2*t)),p=puntoRuta(k);
     colocaPollitoMapa(p[0],p[1]);
-    if(img&&!e.armor)img.src=(Math.floor(t*14)%2?(IM['pol-run2']||{}).src:(IM['pol-run1']||{}).src)||img.src;
+    if(img&&!e.armor){const par=Math.floor(t*14)%2;img.src=(deTema==='h'?(IM[par?'pol-bufanda-corre2':'pol-bufanda-corre1']||{}).src:(IM[par?'pol-run2':'pol-run1']||{}).src)||img.src}
     if(t>=1){fin();return}
     avanceMapa.raf=requestAnimationFrame(paso)};
   avanceMapa.raf=requestAnimationFrame(paso);

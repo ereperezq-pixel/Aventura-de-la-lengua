@@ -772,3 +772,42 @@ no la elección de qué practicar.
     con el Libro completo, la versión corta.
   - Sin imágenes nuevas ni claves nuevas; orden de lista.js intacto.
     CACHE: 'nublo-v21'.
+
+================================================================
+VERSIÓN 3.41.0 — SALTA Y ESCRIBE: BUFANDA EN EL MUNDO DE NIEVE
+================================================================
+Petición de Ere: en el mundo de nieve el pollito parece que tiene
+frío (cosas de niños); bufanda que le quede guay en ese mundo, y con
+la armadura no la lleva. Fotogramas creados otra vez para ese mundo,
+como debe ser: nada de dibujar la bufanda como capa encima.
+  - Bufanda turquesa a rayas crema con flecos, integrada en cada
+    fotograma y ondeando según la pose; contrasta con la nieve y no
+    se confunde con la capa roja. 13 fotogramas reales creados desde
+    las referencias de cada pose e inspeccionados en hoja de contacto
+    sobre fondo oscuro y de nieve: corre1, corre2, salta, golpe
+    (mareado), gana y voltereta con capa grande (4) y pequeña (4).
+  - Solo en el mundo de nieve: Montaña h en historia y tema h en
+    práctica libre (también dentro de la cueva secreta de ese mundo).
+    Con armadura, ganándola o perdiéndola, se quedan los fotogramas
+    de armadura sin bufanda; al perderla en la nieve, la bufanda
+    vuelve en las poses sin armadura. En los demás mundos, sin
+    bufanda. El pollito del mapa la lleva si su mundo actual es el
+    de nieve (y camina con ella al salir de ese mundo en el avance).
+  - Viven en dat-bufanda.js (window.BUFANDA_FOTOGRAMAS, data URIs
+    base64, precargado en sw.js), igual que dat-voltereta.js. Los
+    WebP originales y las hojas generadas/de contacto viven fuera del
+    repo en fotogramas-bufanda-originales/ (junto a la copia de
+    trabajo): hoja-bufanda-basica.webp (5 poses),
+    hoja-bufanda-voltereta-grande.webp y
+    hoja-bufanda-voltereta-pequena.webp (4 poses cada una), fondo
+    magenta. Para regenerar los fotogramas desde las hojas: quitar el
+    magenta por distancia al color (alfa = clip((d-60)/90)), quedarse
+    con los componentes conexos de cada personaje asignándolos al
+    centro de celda más cercano (así ninguna pose queda cortada por
+    el borde de celda), recortar al contenido, escalar a la altura
+    de la pose original (básicas 215-232 px, volteretas 280 px) y
+    guardar WebP calidad 88. Para regenerar dat-bufanda.js desde los
+    WebP: base64 de cada pol-bufanda-*.webp como data URI
+    'data:image/webp;base64,...' en window.BUFANDA_FOTOGRAMAS.
+  - Sin claves nuevas ni cambios de formato; velocidad, enemigos,
+    huevos y dificultad intactos. CACHE: 'nublo-v22'.
