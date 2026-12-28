@@ -139,6 +139,21 @@ const ESCENARIOS=[
  {nombre:'el Cielo de Noche',icono:'🌙',cielo:['#1c2a5e','#4a5a9e'],colinas:['#2e4a3e','#223a30'],suelo:['#3a6a4a','#274a34'],camino:'#8a7a5e',borde:'#5e5138',deco:'noche',astro:'luna'}
 ];
 const escNivel=()=>ESCENARIOS[Math.min(S.nivel,CFG.NIVELES)-1];
+// Mundo de vuelo de cada nivel: el mismo sitio que en carretera, visto desde
+// el aire. Cielo, nubes, paisaje que pasa por debajo y partículas propias,
+// para que el cambio de nivel se vea sin leer el cartel (antes el vuelo era
+// un cielo de tormenta con un tinte leve y todos los niveles se veían igual).
+const MUNDOS_VUELO=[
+ {cielo:['#4db2ff','#c9f0ff'],nube:'#ffffff',suelo:['#79c957','#4c9440'],lejos:'#5da85c',part:'#ffd7ea'},   // Pradera: pétalos
+ {cielo:['#2f9e7e','#c8efd2'],nube:'#eaffea',suelo:['#2f7d3e','#1d5c2c'],lejos:'#1e6b38',part:'#a8e063'},   // Bosque: hojas
+ {cielo:['#35b6e8','#d8fbff'],nube:'#ffffff',suelo:['#57b368','#2f8f5b'],lejos:'#3d9a72',part:'#bff3ff'},   // Puente del Río: destellos
+ {cielo:['#ff9d45','#ffe9b8'],nube:'#fff3d6',suelo:['#eebd6b','#d99a3d'],lejos:'#d98e3f',part:'#ffe0a3'},   // Desierto: arena
+ {cielo:['#7fb8e8','#eaf7ff'],nube:'#f4faff',suelo:['#e8f6ff','#a9d4ee'],lejos:'#8fc3e8',part:'#ffffff'},   // Nieve: copos
+ {cielo:['#5e2a3a','#e86a3a'],nube:'#6e4a52',suelo:['#5a3a34','#38231f'],lejos:'#472b28',part:'#ffb03a'},   // Volcán: brasas
+ {cielo:['#6a5acd','#d9d2ff'],nube:'#efeaff',suelo:['#5f9a5e','#3c7048'],lejos:'#7a86b8',part:'#ffe27a'},   // Castillo: destellos dorados
+ {cielo:['#101c4a','#2c3a78'],nube:'#33406e',suelo:['#1e4634','#122c22'],lejos:'#1a2c4e',part:'#cfe0ff'}    // Cielo de Noche: estrellas
+];
+const mundoVuelo=()=>MUNDOS_VUELO[Math.min(S.nivel,CFG.NIVELES)-1];
 const MASCOTAS=[{id:'pollito',n:'Pollito',salto:.06},{id:'rojo',n:'Dragón rojo',salto:.12},{id:'azul',n:'Dragón azul',salto:.12},{id:'verde',n:'Dragón verde',salto:.12}];
 const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (si estamos dentro de ella)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
@@ -694,31 +709,138 @@ function dibujarJefe(){
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.life*1.5);if(p.txt){ctx.fillStyle=p.col;ctx.font='900 26px ui-rounded,system-ui';ctx.textAlign='center';ctx.strokeStyle='#7a4210';ctx.lineWidth=4;ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y)}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1;
   ctx.restore();if(S.golpe>0){ctx.fillStyle=`rgba(239,68,68,${S.golpe*.5})`;ctx.fillRect(0,0,W,H)}
 }
-/* ===== MODO VUELO ===== */
-let DK=0;   // 0 = cielo soleado … 1 = tormenta
-const mezcla=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
-const CIELOS=[[124,200,255],[214,196,140],[120,134,150],[40,46,61]];
-function fondoCielo(d,h){
-  const f=Math.max(0,Math.min(3,d*3)),i=Math.min(2,Math.floor(f)),a=f-i;
-  ctx.fillStyle='rgb('+mezcla(CIELOS[i],CIELOS[i+1],a).join(',')+')';ctx.fillRect(-20,0,W+40,h);   // por si falta la imagen
-  [[i,1],[i+1,a]].forEach(([k,al])=>{if(al<=0.01)return;const im=IMG['cielo-'+(k+1)];
-    if(im&&im.complete){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*sc,hh=im.naturalHeight*sc;ctx.globalAlpha=al;ctx.save();ctx.beginPath();ctx.rect(-20,0,W+40,h);ctx.clip();ctx.drawImage(im,(W-w)/2,0,w,hh);ctx.restore();ctx.globalAlpha=1}});
-}
+/* ===== MODO VUELO =====
+   Cada nivel se vuela sobre su mundo: cielo con su paleta, astro, hito en
+   el horizonte, el paisaje pasando por debajo, nubes y partículas propias.
+   Todo dibujado por código en canvas, con parallax. */
 function nube(x,y,r,c,a){ctx.save();ctx.globalAlpha=a===undefined?1:a;ctx.fillStyle=c;ctx.beginPath();
   [[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.35,-.35,.7],[.45,-.3,.62]].forEach(([dx,dy,k])=>{ctx.moveTo(x+dx*r+r*k,y+dy*r);ctx.arc(x+dx*r,y+dy*r,r*k,0,7)});ctx.fill();ctx.restore()}
-const colNube=d=>'rgb('+mezcla([255,255,255],[78,84,102],Math.min(1,d*1.15)).join(',')+')';
+// Hito reconocible de cada mundo en el horizonte, sobre la línea Y0
+function hitoVuelo(esc,mv){
+  const y=Y0+2;ctx.fillStyle=mv.lejos;
+  if(esc.deco==='arbol'){   // Pradera: colinas y un árbol grande
+    ctx.beginPath();ctx.moveTo(-20,y);for(let x=-20;x<=W+20;x+=20)ctx.lineTo(x,y-16-14*Math.sin(x*.011+1));ctx.lineTo(W+20,y);ctx.fill();
+    ctx.fillStyle='#8b5a2b';ctx.fillRect(W*.13,y-H*.085,9,H*.085);
+    ctx.fillStyle='#2f9e44';for(const[dx,dy,r]of[[0,-.13,.05],[-.035,-.105,.038],[.035,-.105,.038]]){ctx.beginPath();ctx.arc(W*.13+dx*W+4,y+dy*H,r*H,0,7);ctx.fill()}
+    ctx.fillStyle='#ff6b81';for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(W*.13+Math.sin(i*2.4)*H*.045,y-H*.12+Math.cos(i*1.9)*H*.03,3.2,0,7);ctx.fill()}}
+  else if(esc.deco==='pino'){   // Bosque: muralla de pinos en el horizonte
+    for(let i=0;i<14;i++){const x=(i+.5)*W/14,h=H*(.075+((i*37)%5)*.012),w=W/13;
+      ctx.fillStyle=i%2?'#1e6b38':'#175c2f';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x,y-h);ctx.lineTo(x+w/2,y);ctx.fill();
+      ctx.beginPath();ctx.moveTo(x-w*.36,y-h*.42);ctx.lineTo(x,y-h*1.18);ctx.lineTo(x+w*.36,y-h*.42);ctx.fill()}}
+  else if(esc.deco==='rio'){   // Puente del Río: puente de arco sobre el río
+    ctx.fillStyle='#4ab3e8';ctx.fillRect(-20,y-3,W+40,9);
+    ctx.fillStyle='rgba(255,255,255,.65)';for(let i=0;i<7;i++)ctx.fillRect(((i*97+S.t*46)%(W+90))-45,y,30,3);
+    ctx.strokeStyle='#a9743f';ctx.lineWidth=Math.max(6,H*.014);ctx.beginPath();ctx.arc(CX,y+H*.045,W*.34,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+    ctx.strokeStyle='#8a6535';ctx.lineWidth=Math.max(3,H*.007);
+    for(let i=-4;i<=4;i++){const x=CX+i*W*.075,yy=y+H*.045-Math.sqrt(Math.max(0,(W*.34)**2-(i*W*.075)**2));ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x,y);ctx.stroke()}
+    ctx.fillStyle='#6e4a2b';ctx.fillRect(CX-W*.35,y-H*.075,10,H*.075);ctx.fillRect(CX+W*.35-10,y-H*.075,10,H*.075)}
+  else if(esc.deco==='cactus'){   // Desierto: dunas y cactus gigante
+    ctx.fillStyle='#e2ac55';ctx.beginPath();ctx.ellipse(W*.16,y,W*.3,H*.055,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#d99a3d';ctx.beginPath();ctx.ellipse(W*.84,y,W*.27,H*.045,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#2e8b57';const cx=W*.15,cy=y-H*.02,w=Math.max(10,W*.026),h=H*.13;
+    ctx.fillRect(cx-w/2,cy-h,w,h);ctx.fillRect(cx-w*2,cy-h*.72,w*.75,h*.34);ctx.fillRect(cx-w*2,cy-h*.72,w*1.3,w*.75);
+    ctx.fillRect(cx+w*1.25,cy-h*.86,w*.75,h*.4);ctx.fillRect(cx+w*.2,cy-h*.86,w*1.3,w*.75);
+    ctx.fillStyle='#ff6b81';ctx.beginPath();ctx.arc(cx,cy-h,6,0,7);ctx.fill()}
+  else if(esc.deco==='nieve'){   // Nieve: cordillera con cumbres blancas
+    const picos=[[.02,.075],[.2,.13],[.4,.09],[.58,.145],[.78,.1],[.96,.12]];
+    ctx.fillStyle='#7fb2dc';ctx.beginPath();ctx.moveTo(-20,y);
+    for(const[px,ph]of picos){ctx.lineTo(W*px-W*.11,y);ctx.lineTo(W*px,y-H*ph);ctx.lineTo(W*px+W*.11,y)}ctx.lineTo(W+20,y);ctx.fill();
+    ctx.fillStyle='#ffffff';for(const[px,ph]of picos){ctx.beginPath();ctx.moveTo(W*px-W*.032,y-H*(ph-.032));ctx.lineTo(W*px,y-H*ph);ctx.lineTo(W*px+W*.032,y-H*(ph-.032));
+      ctx.lineTo(W*px+W*.012,y-H*(ph-.045));ctx.lineTo(W*px,y-H*(ph-.03));ctx.lineTo(W*px-W*.012,y-H*(ph-.045));ctx.fill()}}
+  else if(esc.deco==='volcan'){   // Volcán: cono, lava y humo
+    ctx.fillStyle='#472b28';ctx.beginPath();ctx.moveTo(W*.02,y);ctx.lineTo(W*.2,y-H*.17);ctx.lineTo(W*.38,y);ctx.fill();
+    ctx.fillStyle='#ff7a2f';ctx.beginPath();ctx.ellipse(W*.2,y-H*.165,W*.032,H*.011,0,0,7);ctx.fill();
+    ctx.strokeStyle='#ff9a3f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W*.2,y-H*.16);ctx.quadraticCurveTo(W*.235,y-H*.08,W*.27,y);ctx.stroke();
+    ctx.strokeStyle='#ffc93f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.2,y-H*.16);ctx.quadraticCurveTo(W*.225,y-H*.08,W*.255,y);ctx.stroke();
+    ctx.fillStyle='rgba(80,70,78,.6)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(W*.2+Math.sin(S.t*.8+i*1.4)*9+i*7,y-H*(.2+i*.05),13+i*7,0,7);ctx.fill()}}
+  else if(esc.deco==='castillo'){   // Castillo: torres con banderas y ventanas encendidas
+    const bx=W*.07,bw=W*.24,bh=H*.12;ctx.fillStyle='#8a93b8';
+    ctx.fillRect(bx,y-bh,bw,bh);ctx.fillRect(bx-10,y-bh-H*.06,30,bh+H*.06);ctx.fillRect(bx+bw-20,y-bh-H*.06,30,bh+H*.06);
+    ctx.fillRect(bx+bw/2-15,y-bh-H*.085,30,bh+H*.085);
+    ctx.fillStyle='#5a4ab8';for(const tx of[bx-10,bx+bw-20,bx+bw/2-15]){ctx.beginPath();ctx.moveTo(tx-4,y-bh-H*.06-(tx===bx+bw/2-15?H*.025:0));ctx.lineTo(tx+15,y-bh-H*.125-(tx===bx+bw/2-15?H*.025:0));ctx.lineTo(tx+34,y-bh-H*.06-(tx===bx+bw/2-15?H*.025:0));ctx.fill()}
+    ctx.strokeStyle='#3a4468';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx+bw/2,y-bh-H*.21);ctx.lineTo(bx+bw/2,y-bh-H*.15);ctx.stroke();
+    ctx.fillStyle='#ff4757';ctx.beginPath();ctx.moveTo(bx+bw/2,y-bh-H*.21);ctx.lineTo(bx+bw/2+20+Math.sin(S.t*6)*3,y-bh-H*.195);ctx.lineTo(bx+bw/2,y-bh-H*.18);ctx.fill();
+    ctx.fillStyle='#ffd24a';for(let i=0;i<6;i++)ctx.fillRect(bx+12+(i%3)*(bw/3),y-bh+16+Math.floor(i/3)*H*.045,7,10);
+    ctx.fillStyle='#3a4468';ctx.fillRect(bx+bw/2-12,y-36,24,36)}
+  else{   // Cielo de Noche: pinos oscuros bajo la luna
+    for(let i=0;i<12;i++){const x=(i+.5)*W/12,h=H*(.06+((i*41)%5)*.011),w=W/11;
+      ctx.fillStyle=i%2?'#14263e':'#0f1e33';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x,y-h);ctx.lineTo(x+w/2,y);ctx.fill()}}
+}
+// Partículas de ambiente de cada mundo (pétalos, hojas, copos, brasas…)
+function particulasVuelo(esc,mv){
+  const n=esc.deco==='nieve'?42:26;
+  for(let i=0;i<n;i++){
+    const cae=esc.deco==='nieve'?46:esc.deco==='volcan'?-34:22;   // las brasas suben
+    const x=((i*97+S.t*(14+(i%5)*5))%(W+40))-20;
+    const y=((i*61+S.t*cae)%(H+30)+(H+30))%(H+30)-15;
+    const r=esc.deco==='nieve'?2.6+(i%3):2.2+(i%3)*.8;
+    ctx.save();ctx.globalAlpha=.55+.4*Math.sin(S.t*2.4+i*1.7);
+    if(esc.deco==='nieve'){ctx.fillStyle='rgba(140,190,230,.8)';ctx.beginPath();ctx.arc(x+1,y+1,r,0,7);ctx.fill()}
+    ctx.fillStyle=mv.part;ctx.beginPath();
+    if(esc.deco==='arbol'||esc.deco==='pino'){ctx.ellipse(x,y,r*1.5,r*.75,S.t*2+i,0,7)}   // pétalo / hoja girando
+    else ctx.arc(x,y,r,0,7);
+    ctx.fill();ctx.restore()}
+}
+// Fondo completo del mundo de vuelo del nivel: cielo, astro, hito, paisaje
+// que pasa por debajo con su textura, nubes propias y partículas.
+function fondoVuelo(){
+  const esc=escNivel(),mv=mundoVuelo();
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,mv.cielo[0]);g.addColorStop(.55,mv.cielo[1]);g.addColorStop(1,mv.suelo[1]);
+  ctx.fillStyle=g;ctx.fillRect(-20,0,W+40,H);
+  // astro y cielo propio
+  if(esc.deco==='noche'){
+    ctx.fillStyle='#fff7cc';for(let i=0;i<70;i++){const x=(i*97)%W,y=(i*53)%(Y0*1.05);ctx.globalAlpha=.35+.65*Math.abs(Math.sin(S.t*1.8+i));ctx.fillRect(x,y,2.6,2.6)}ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(W*.8,Y0*.42,24,0,7);ctx.fill();ctx.fillStyle=mv.cielo[0];ctx.beginPath();ctx.arc(W*.8+11,Y0*.36,20,0,7);ctx.fill()}
+  else if(esc.deco==='castillo'){
+    ctx.fillStyle='#fff7cc';for(let i=0;i<34;i++){const x=(i*113)%W,y=(i*47)%(Y0*.95);ctx.globalAlpha=.25+.55*Math.abs(Math.sin(S.t*2+i));ctx.fillRect(x,y,2.2,2.2)}ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(255,244,190,.95)';ctx.beginPath();ctx.arc(W*.82,Y0*.5,20,0,7);ctx.fill()}
+  else{
+    const sr=esc.deco==='cactus'?34:esc.deco==='volcan'?27:25,sy=esc.deco==='cactus'?Y0*.62:Y0*.48;
+    ctx.fillStyle=esc.deco==='volcan'?'rgba(255,90,40,.35)':'rgba(255,230,120,.35)';ctx.beginPath();ctx.arc(W*.8,sy,sr*1.7,0,7);ctx.fill();
+    ctx.fillStyle=esc.deco==='volcan'?'#ff8a3f':esc.deco==='nieve'?'#fff6d8':'#ffe678';ctx.beginPath();ctx.arc(W*.8,sy,sr,0,7);ctx.fill()}
+  hitoVuelo(esc,mv);
+  // paisaje que pasa por debajo
+  g=ctx.createLinearGradient(0,Y0,0,H);g.addColorStop(0,mv.suelo[0]);g.addColorStop(1,mv.suelo[1]);ctx.fillStyle=g;ctx.fillRect(-20,Y0,W+40,H-Y0);
+  // textura del suelo en perspectiva, moviéndose con el avance
+  for(let k=-2;k<26;k++){const rel=k*3-(S.D%3),p1=pr(rel),p2=pr(rel+1.5);if(p1<=0||p2<=0)continue;
+    const y1=gy(p1),y2=gy(p2);if(y1<=Y0||y2>=H)continue;
+    ctx.fillStyle=esc.deco==='nieve'?'rgba(120,180,225,.14)':esc.deco==='volcan'?'rgba(255,110,40,.10)':'rgba(255,255,255,.07)';
+    ctx.fillRect(-20,Math.min(y1,y2),W+40,Math.abs(y1-y2))}
+  if(esc.deco==='rio'){   // el río serpentea por debajo, a la izquierda de los carriles
+    ctx.strokeStyle='#35a8e0';ctx.lineCap='round';
+    for(let k=0;k<22;k++){const rel=k*3.2-(S.D%3.2),p1=pr(rel),p2=pr(rel+3.2);if(p1<=0||p2<=0)continue;
+      const x1=CX-(2.15+Math.sin((S.D+rel)*.14)*.55)*LW*p1,x2=CX-(2.15+Math.sin((S.D+rel+3.2)*.14)*.55)*LW*p2;
+      ctx.lineWidth=Math.max(2,LW*.55*p1);ctx.beginPath();ctx.moveTo(x1,gy(p1));ctx.lineTo(x2,gy(p2));ctx.stroke()}
+    ctx.strokeStyle='rgba(255,255,255,.55)';
+    for(let k=0;k<22;k++){const rel=k*3.2-(S.D%3.2),p1=pr(rel),p2=pr(rel+3.2);if(p1<=0||p2<=0)continue;
+      const x1=CX-(2.15+Math.sin((S.D+rel)*.14)*.55)*LW*p1,x2=CX-(2.15+Math.sin((S.D+rel+3.2)*.14)*.55)*LW*p2;
+      ctx.lineWidth=Math.max(1,LW*.13*p1);ctx.beginPath();ctx.moveTo(x1,gy(p1));ctx.lineTo(x2,gy(p2));ctx.stroke()}}
+  if(esc.deco==='volcan'){   // grietas de lava en el suelo oscuro
+    ctx.strokeStyle='rgba(255,122,47,.75)';ctx.lineCap='round';
+    for(let i=0;i<9;i++){const rel=((i*8.7-(S.D%8.7))+8.7)%8.7+i*0,p=pr(rel+i*6);if(p<=0)continue;
+      const x=CX+((i%2?1:-1)*(2.1+(i%3)*.5))*LW*p,y=gy(p);ctx.lineWidth=Math.max(1.5,LW*.05*p);
+      ctx.beginPath();ctx.moveTo(x-LW*.4*p,y);ctx.lineTo(x,y-LW*.12*p);ctx.lineTo(x+LW*.45*p,y+LW*.05*p);ctx.stroke()}}
+  // nubes propias del mundo en el cielo (niebla en bosque y nieve, humo en el volcán)
+  const nNubes=esc.deco==='cactus'?3:6;
+  for(let i=0;i<nNubes;i++){const x=((i*173+S.t*(5+(i%3)*3))%(W+220))-110,y=Y0*(.22+((i*37)%55)/100);
+    nube(x,y,26+(i*13)%22,mv.nube,esc.deco==='volcan'?.55:esc.deco==='noche'?.8:.92)}
+  if(esc.deco==='pino'||esc.deco==='nieve'){   // bancos de niebla entre los árboles / sobre la nieve
+    ctx.fillStyle=esc.deco==='nieve'?'rgba(255,255,255,.35)':'rgba(230,255,235,.28)';
+    for(let i=0;i<3;i++){const y=Y0+H*(.06+i*.09),x=((i*211+S.t*16)%(W+300))-150;
+      ctx.beginPath();ctx.ellipse(x,y,W*.34,H*.02,0,0,7);ctx.fill()}}
+  particulasVuelo(esc,mv);
+  return mv;
+}
 function rayo(x,y,h){ctx.save();ctx.fillStyle='#ffe34d';ctx.strokeStyle='#fff7b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+h*.08,y);ctx.lineTo(x-h*.14,y+h*.5);ctx.lineTo(x,y+h*.5);ctx.lineTo(x-h*.1,y+h);ctx.lineTo(x+h*.18,y+h*.4);ctx.lineTo(x+h*.04,y+h*.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
 function pajaro(x,y,s,t){const f=Math.sin(t*14),c='#2b2b3a';ctx.save();ctx.strokeStyle=c;ctx.lineWidth=Math.max(2,s*.16);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-s,y-s*.2+f*s*.35);ctx.quadraticCurveTo(x-s*.5,y-s*.75-f*s*.25,x,y);ctx.quadraticCurveTo(x+s*.5,y-s*.75-f*s*.25,x+s,y-s*.2+f*s*.35);ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y+s*.06,s*.2,s*.15,0,0,7);ctx.fill();ctx.restore()}
 function dibujarV(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const sx=S.sacudida>0?(Math.random()-.5)*10*S.sacudida*2:0;ctx.save();ctx.translate(sx,0);
-  DK=Math.max(0,Math.min(1,S.D/(S.puertasN*54)));if(S.resp>=S.puertasN)DK=1;
-  fondoCielo(DK,H);
-  ctx.fillStyle=escNivel().cielo[0];ctx.globalAlpha=.16;ctx.fillRect(-20,0,W+40,H);ctx.globalAlpha=1;   // tinte del sitio del nivel
-  // corrientes de aire: tres carriles de luz
+  fondoVuelo();   // el mundo del nivel, inconfundible desde el aire
+  // corrientes de aire: tres carriles de luz sobre el paisaje
   const pb=(H-Y0)/(YB-Y0),hw=p=>1.5*LW*p;
-  ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(CX-hw(0),Y0);ctx.lineTo(CX+hw(0),Y0);ctx.lineTo(CX+hw(pb),H);ctx.lineTo(CX-hw(pb),H);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.3)';
+  ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.moveTo(CX-hw(0),Y0);ctx.lineTo(CX+hw(0),Y0);ctx.lineTo(CX+hw(pb),H);ctx.lineTo(CX-hw(pb),H);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.45)';
   for(let k=-1;k<22;k++){const r0=k*4-(S.D%4),r1=r0+1.8,p0=pr(r0),p1=pr(r1);if(p0<=0||p1<=0||r1<-4)continue;
     for(const s of[-.5,.5]){ctx.lineWidth=Math.max(1,4*p0);ctx.beginPath();ctx.moveTo(CX+s*LW*p0,gy(p0));ctx.lineTo(CX+s*LW*p1,gy(p1));ctx.stroke()}}
   const L=[];
@@ -729,14 +851,45 @@ function dibujarV(){
   L.sort((a,b)=>b.rel-a.rel);for(const it of L)it.f();
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.life*1.5);if(p.txt){ctx.fillStyle=p.col;ctx.font='900 26px ui-rounded,system-ui';ctx.textAlign='center';ctx.strokeStyle='#7a4210';ctx.lineWidth=4;ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y)}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1;
   ctx.restore();
-  if(DK>.62&&(S.t*1.3)%3.7<.09){ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(0,0,W,H)}   // relámpago
   if(S.golpe>0){ctx.fillStyle=`rgba(239,68,68,${S.golpe*.5})`;ctx.fillRect(0,0,W,H)}
 }
-// nubes a los lados (determinadas por su número, así no "parpadean")
+// Lo que pasa por los lados al volar sobre cada mundo (determinado por su
+// número, así no "parpadea"): copas de pinos, cactus, torres, rocas…
 function escenarioV(idx,rel){
-  const p=pr(rel);if(p<=0)return;const y=gy(p),c=colNube(DK);
-  for(const s of[-1,1]){const h=Math.sin(idx*12.9898+s*78.2)*43758.5,r=h-Math.floor(h);const x=CX+s*(2.3+r*2.4)*LW*p,yy=y-LW*(.2+r*2.4)*p;
-    nube(x,yy,LW*(.38+r*.3)*p,c,.9)}
+  const p=pr(rel);if(p<=0)return;const y=gy(p),esc=escNivel(),mv=mundoVuelo(),u=LW*p;
+  for(const s of[-1,1]){const h=Math.sin(idx*12.9898+s*78.2)*43758.5,r=h-Math.floor(h);
+    const x=CX+s*(2.35+r*1.7)*LW*p;
+    nube(x,y-u*.12,u*(.34+r*.22),mv.nube,.5);   // nubecilla a ras del paisaje
+    if(esc.deco==='pino'||esc.deco==='nieve'||esc.deco==='noche'){
+      ctx.fillStyle='#6e4a2b';ctx.fillRect(x-u*.05,y-u*.3,u*.1,u*.3);
+      ctx.fillStyle=esc.deco==='nieve'?'#4e8a7a':esc.deco==='noche'?'#16382a':'#226b36';
+      for(let i=0;i<3;i++){const w=u*(.62-i*.14),yy=y-u*(.28+i*.36);ctx.beginPath();ctx.moveTo(x-w/2,yy);ctx.lineTo(x,yy-u*.55);ctx.lineTo(x+w/2,yy);ctx.fill()}
+      if(esc.deco==='nieve'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-u*1.48,u*.1,0,7);ctx.fill();
+        ctx.beginPath();ctx.ellipse(x,y-u*.3,u*.3,u*.09,0,0,7);ctx.fill()}}
+    else if(esc.deco==='cactus'){
+      if(r>.45){ctx.fillStyle='#2e8b57';const w=u*.16,hh=u*.95;ctx.fillRect(x-w/2,y-hh,w,hh);
+        ctx.fillRect(x-w*1.9,y-hh*.7,w*.8,hh*.32);ctx.fillRect(x+w*1.1,y-hh*.84,w*.8,hh*.38);
+        ctx.fillStyle='#ff6b81';ctx.beginPath();ctx.arc(x,y-hh,w*.55,0,7);ctx.fill()}
+      else{ctx.fillStyle='#e2ac55';ctx.beginPath();ctx.ellipse(x,y,u*.55,u*.2,0,Math.PI,0);ctx.fill()}}
+    else if(esc.deco==='volcan'){
+      ctx.fillStyle='#42302c';ctx.beginPath();ctx.moveTo(x-u*.45,y);ctx.lineTo(x-u*.1,y-u*.6);ctx.lineTo(x+u*.2,y-u*.42);ctx.lineTo(x+u*.45,y);ctx.fill();
+      ctx.fillStyle='#ff7a2f';ctx.beginPath();ctx.arc(x+(r-.5)*u*.35,y-u*.18,u*.06,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(255,154,63,.9)';ctx.lineWidth=Math.max(1.5,u*.035);ctx.beginPath();ctx.moveTo(x-u*.3,y-u*.04);ctx.lineTo(x,y-u*.16);ctx.lineTo(x+u*.32,y-u*.02);ctx.stroke()}
+    else if(esc.deco==='castillo'){
+      ctx.fillStyle='#9aa3c4';ctx.fillRect(x-u*.13,y-u*1.0,u*.26,u*1.0);
+      ctx.fillStyle='#5a4ab8';ctx.beginPath();ctx.moveTo(x-u*.19,y-u*1.0);ctx.lineTo(x,y-u*1.32);ctx.lineTo(x+u*.19,y-u*1.0);ctx.fill();
+      ctx.fillStyle='#ffd24a';ctx.fillRect(x-u*.045,y-u*.78,u*.09,u*.13);
+      ctx.fillStyle='#ff4757';ctx.beginPath();ctx.moveTo(x,y-u*1.32);ctx.lineTo(x+u*.22,y-u*1.26);ctx.lineTo(x,y-u*1.2);ctx.fill()}
+    else if(esc.deco==='rio'){
+      ctx.strokeStyle='#2e8b57';ctx.lineWidth=Math.max(1.5,u*.045);ctx.lineCap='round';
+      for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+i*u*.11,y);ctx.quadraticCurveTo(x+i*u*.17,y-u*.42,x+i*u*.24,y-u*.58);ctx.stroke()}
+      ctx.fillStyle='#8a6535';ctx.fillRect(x-u*.04,y-u*.52,u*.08,u*.52);
+      ctx.fillStyle='#2f9e44';ctx.beginPath();ctx.arc(x,y-u*.72,u*.3,0,7);ctx.fill()}
+    else{   // Pradera: árbol o arbusto con flores
+      if(r>.4){ctx.fillStyle='#8b5a2b';ctx.fillRect(x-u*.06,y-u*.72,u*.12,u*.72);
+        ctx.fillStyle=r>.75?'#2f9e44':'#3fb950';ctx.beginPath();ctx.arc(x,y-u*.98,u*.44,0,7);ctx.arc(x-u*.26,y-u*.78,u*.3,0,7);ctx.arc(x+u*.26,y-u*.78,u*.3,0,7);ctx.fill()}
+      else{ctx.fillStyle='#2f9e44';ctx.beginPath();ctx.arc(x,y-u*.2,u*.28,0,7);ctx.arc(x+u*.2,y-u*.12,u*.2,0,7);ctx.fill()}
+      ctx.fillStyle='#ff6b81';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+(i-1)*u*.16,y-u*(.24+.06*i),u*.045,0,7);ctx.fill()}}}
 }
 function dibujaObjV(o,rel){
   const p=pr(rel);if(p<=0)return;const y=gy(p),u=LW*p;
@@ -751,6 +904,7 @@ function dibujaObjV(o,rel){
     if(o.got)return;const x=gx(o.lane,p),im=IMG['ob-estrella'],bob=.08*Math.sin(S.t*6+o.z),w=u*.42*(1+.08*Math.sin(S.t*8+o.z));
     if(im&&im.complete){const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y-u*(.45+bob)-h/2,w,h)}
   }else if(o.k==='pow'){dibujaPow(o,rel)}
+  else if(o.k==='anillo'){dibujaObj(o,rel)}   // anillo dorado: mismo dibujo girando que en carretera
   else if(o.k==='gate'){
     for(let l=0;l<3;l++){
       const x=gx(l,p),hh=u*1.05,ww=hh*.8,bob=Math.sin(S.t*4+l)*u*.05;let al=1,glow=0;
@@ -811,9 +965,8 @@ function dibujaJugadorV(){
 function dibujarJefeV(){
   ctx.setTransform(DPR,0,0,DPR,0,0);const J=S.jefe;
   const sx=S.sacudida>0?(Math.random()-.5)*10*S.sacudida*2:0;ctx.save();ctx.translate(sx,0);
-  const d=(J.fase==='cae'||J.fase==='fin')?Math.max(0,1-Math.max(0,J.t-.7)/1.2):1;DK=d;
-  fondoCielo(d,H);
-  for(let i=0;i<6;i++){const x=((i*131+S.t*12)%(W+240))-120,y=H*(.7+((i*53)%24)/100);nube(x,y,40+(i*17)%30,colNube(d),.85)}
+  fondoVuelo();   // el jefe se pelea sobre el mundo del nivel
+  if(J.fase==='cae'||J.fase==='fin'){ctx.fillStyle=`rgba(255,220,120,${Math.min(.22,Math.max(0,J.t-.7)*.2)})`;ctx.fillRect(-20,0,W+40,H)}   // luz dorada al vencer
   // ----- dragón negro volador -----
   const sk='dn-',dh=H*.2,dx=W*.62+(J.shake>0?(Math.random()-.5)*18*J.shake*2:0),dy=H*.5+Math.sin(S.t*2.2)*9;
   let bp='idle';
@@ -846,7 +999,6 @@ function dibujarJefeV(){
   if((J.fase==='cae'||J.fase==='fin')&&S.nivel>=CFG.NIVELES)dibujaGema(dx,dy-dh*.4+Math.min(1,J.t)*H*.18,H*.045);
   for(const p of S.parts){ctx.globalAlpha=Math.min(1,p.life*1.5);if(p.txt){ctx.fillStyle=p.col;ctx.font='900 26px ui-rounded,system-ui';ctx.textAlign='center';ctx.strokeStyle='#7a4210';ctx.lineWidth=4;ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y)}else{ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1;
   ctx.restore();
-  if(d>.62&&(S.t*1.3)%3.7<.09){ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(0,0,W,H)}
   if(S.golpe>0){ctx.fillStyle=`rgba(239,68,68,${S.golpe*.5})`;ctx.fillRect(0,0,W,H)}
 }
 function bucle(t){
@@ -917,7 +1069,7 @@ function pintaAjustes(){
 }
 $('mas').onclick=e=>{const b=e.target.closest('button');if(b){cfg.mascota=b.dataset.m;pintaAjustes()}};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;cfg.tablas=cfg.tablas.includes(t)?cfg.tablas.filter(x=>x!==t):[...cfg.tablas,t].sort((a,b)=>a-b);pintaAjustes()};
-window.__corredor={CFG,ESCENARIOS,escNivel,velocidad,MUS,recoger,perderVida,nuevaPregunta,nueva,empezarJefe,responderJefe,irCarril,iniciarNivel,dibujaJugadorV,dibujaObjV,tipoPotenciador,IMG,get cfg(){return cfg},set cfg(v){cfg=v},get S(){return S}};
+window.__corredor={CFG,ESCENARIOS,MUNDOS_VUELO,escNivel,mundoVuelo,fondoVuelo,escenarioV,dibujarV,dibujar,velocidad,MUS,recoger,perderVida,nuevaPregunta,nueva,empezarJefe,responderJefe,irCarril,iniciarNivel,dibujaJugadorV,dibujaObjV,tipoPotenciador,IMG,get cfg(){return cfg},set cfg(v){cfg=v},get S(){return S}};
 document.querySelector('.mini').onclick=e=>{const p=e.target.dataset.p;if(!p)return;cfg.tablas={all:[1,2,3,4,5,6,7,8,9,10,11,12],easy:[2,5,10],hard:[6,7,8,9],none:[]}[p];pintaAjustes()};
 $('segM').onclick=e=>{const b=e.target.closest('button');if(b){cfg.modo=b.dataset.m;pintaAjustes()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){cfg.vel=+b.dataset.v;pintaAjustes()}};

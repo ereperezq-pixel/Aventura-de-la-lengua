@@ -811,3 +811,45 @@ como debe ser: nada de dibujar la bufanda como capa encima.
     'data:image/webp;base64,...' en window.BUFANDA_FOTOGRAMAS.
   - Sin claves nuevas ni cambios de formato; velocidad, enemigos,
     huevos y dificultad intactos. CACHE: 'nublo-v22'.
+
+================================================================
+VERSIÓN 3.42.0 — CORREDOR: LOS MUNDOS DEL VUELO SE VEN DE VERDAD
+================================================================
+Fallo señalado por Ere: en el modo vuelo el juego decía que el
+siguiente nivel era el bosque (u otro escenario) pero el fondo no
+cambiaba. Causa: en la 3.34.0 los escenarios por nivel se hicieron
+para carretera y en vuelo solo se aplicaba un tinte del 16 % del
+color del sitio sobre el cielo de tormenta que oscurece con la
+distancia, con nubes genéricas a los lados; en la práctica todos
+los niveles se veían igual.
+  - Ahora cada nivel se vuela sobre su mundo, dibujado por código en
+    canvas con parallax (MUNDOS_VUELO + fondoVuelo/hitoVuelo/
+    escenarioV/particulasVuelo en corredor-tablas.html): cielo con
+    su paleta, astro, hito en el horizonte, el paisaje pasando por
+    debajo con su textura, lo que pasa por los lados, nubes propias
+    y partículas de ambiente. 1 Pradera (colinas, árbol con flores,
+    pétalos), 2 Bosque (muralla y copas de pinos, niebla, hojas),
+    3 Puente del Río (puente de arco, el río serpenteando por
+    debajo, juncos), 4 Desierto (sol grande, dunas, cactus, arena
+    en el aire), 5 Nieve (cordillera con cumbres blancas, pinos
+    nevados, copos), 6 Volcán (cono con lava y humo, grietas de
+    lava, brasas subiendo), 7 Castillo (torres con banderas y
+    ventanas encendidas, destellos dorados), 8 Cielo de Noche
+    (luna, estrellas, pinos oscuros). El jefe en vuelo también se
+    pelea sobre el mundo del nivel, con luz dorada al vencer; se
+    retira el cielo de tormenta que oscurecía con la distancia.
+  - Carriles de luz y separadores algo más marcados para que
+    carriles, cartel de respuesta, potenciadores, anillos, dragón
+    y pollito se lean en los ocho cielos, también en nieve y noche.
+  - De paso: los anillos dorados se recogían en vuelo pero no se
+    dibujaban (su dibujo solo estaba en la función de carretera);
+    ahora se ven girando como deben.
+  - Bufanda en el nivel de nieve en vuelo: no hay fotogramas de
+    vuelo con bufanda (los de dat-bufanda.js son de vista lateral
+    corriendo y en vuelo el pollito va de espaldas), así que no se
+    pega ninguna capa; harían falta fotogramas de vuelo con bufanda
+    creados e inspeccionados, como los de la 3.41.0.
+  - Sin tocar velocidad constante elegida, tablas ponderadas, jefe,
+    potenciadores, armadura y giros en vuelo, anillos, música ni
+    el modo carretera. Sin imágenes nuevas ni claves nuevas.
+    CACHE: 'nublo-v23'.

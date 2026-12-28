@@ -2,7 +2,7 @@
 // Es la ÚNICA fuente del número de versión: la pantalla principal lo lee de
 // aquí (window.APP_VERSION) y lo escribe justo debajo de las estrellas, en
 // #nv-version-slot (sec-inicio.js). No escribir el número en ningún otro sitio.
-window.APP_VERSION = '3.41.0';
+window.APP_VERSION = '3.42.0';
 (function(){
   function poner(){
     if(document.getElementById('app-version')) return;
