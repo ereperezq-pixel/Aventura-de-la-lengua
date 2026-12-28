@@ -73,7 +73,7 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 @keyframes mapaAgua{to{stroke-dashoffset:-24}}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hr" style="display:none">🔥 0</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
+<div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hr" style="display:none">🔥 0</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><div class="pill" id="ha" style="display:none">🛡️ Armadura</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
 <div id="q" style="display:none"><div class="e" id="qe"></div><div class="w" id="qw"></div><small>Salta al huevo con la letra correcta</small></div>
 <div id="msg"></div>
 
@@ -92,7 +92,7 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
     <div class="chips" id="temas">
       <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="rr">r / rr</button><button class="chip" data-t="mix">Mezcla</button>
     </div></div>
-  <div class="card"><h3>Cómo se juega</h3><div style="font-size:14px;font-weight:700">👆 Toca para <b>saltar</b>; <b>dos toques</b> seguidos = salto doble (¡mucho más alto!).<br>🥚 Salta al huevo con la letra correcta.<br>🧱 Golpea con la cabeza los bloques <b>?</b> y coge el 🎁: te haces <b>grande</b> y puedes <b>pisar 3 enemigos</b>.<br>📦 Sube a las cajas y a las plataformas para conseguir ⭐.<br>🐌🦆🐸🦗 Esquiva a los bichos. ❤️ Tienes 3 vidas.<br>🐲 Al final, ¡vence al dragón!</div></div>
+  <div class="card"><h3>Cómo se juega</h3><div style="font-size:14px;font-weight:700">👆 Toca para <b>saltar</b>; <b>dos toques</b> seguidos = salto doble (¡mucho más alto!).<br>🥚 Salta al huevo con la letra correcta.<br>🧱 Golpea con la cabeza los bloques <b>?</b> y coge el 🎁: primero te haces <b>grande</b> (pisas 3 enemigos), luego ganas la <b>capa de superpollo</b> y después la <b>🛡️ armadura medieval</b>, que te salva de un golpe. Lo que consigas se queda para el siguiente nivel.<br>📦 Sube a las cajas y a las plataformas para conseguir ⭐.<br>🐌🦆🐸🦗 Esquiva a los bichos. ❤️ Tienes 3 vidas.<br>🐲 Al final, ¡vence al dragón!</div></div>
   <p id="rec"></p>
   <button class="big" id="bPlay">▶ ¡A jugar!</button><button class="big b2" id="bRep" style="display:none"></button><button class="big b2" id="bSalirM">🏝️ Volver a la Isla</button>
 </div>
@@ -104,6 +104,7 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 <div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big b2" id="bPapel" style="display:none">✍️ Escribirlas en papel (opcional)</button><button class="big b2" id="bMapaFin">🗺️ Mapa de mundos</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 
 <script src="dat-intro.js"></script>
+<script src="dat-armadura.js"></script>
 <script>
 /* ====== imágenes: repositorio Imagenes (respaldo: raíz de la app) ====== */
 const IMG_BASE='https://ereperezq-pixel.github.io/Imagenes/';
@@ -116,10 +117,15 @@ const FILE={huevo:'juego-huevo.png',huevo2:'juego-huevo2.png'},nombre=k=>FILE[k]
    archivos .webp sueltos: viven en dat-intro.js como data URIs base64
    (window.INTRO_FOTOGRAMAS), igual que dat-pegatinas.js. Así la intro funciona
    sin conexión y el repo no lleva binarios sueltos. Respaldo: archivo local y
-   repo Imagenes, por si dat-intro.js faltara. */
+   repo Imagenes, por si dat-intro.js faltara.
+   Igual con los fotogramas de la armadura en partida (pol-armadura-corre1/2, -salta,
+   -cae, -gana, -pierde): viven en dat-armadura.js (window.ARMADURA_FOTOGRAMAS),
+   creados como imágenes reales del pollito grande con capa y armadura, no capas
+   sobre un sprite plano. */
 const IM={};['pol-run1','pol-run2','pol-jump','pol-hit','pol-win','pol-scared','pol-lean_l','ob-estrella','ob-huevo-roto','dn-idle','dn-angry','dn-hit','dn-fuego','dn-down',
  'nublo-intro-libro','nublo-intro-parpadeo','nublo-intro-sobresalto','nublo-intro-aleteo','nublo-intro-caido','nublo-intro-mareado','nublo-intro-ayuda','nublo-intro-heroe',
- 'pol-armadura-guardia','pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza','pieza-escudo','pieza-espada'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
+ 'pol-armadura-guardia','pol-armadura-susto','pol-armadura-golpe','pieza-casco','pieza-coraza','pieza-escudo','pieza-espada',
+ 'pol-armadura-corre1','pol-armadura-corre2','pol-armadura-salta','pol-armadura-cae','pol-armadura-gana','pol-armadura-pierde'].forEach(k=>{const i=new Image();const datos=(window.INTRO_FOTOGRAMAS||{})[k]||(window.ARMADURA_FOTOGRAMAS||{})[k];let paso=datos?0:1;i.onerror=function(){if(paso===0){paso=1;this.src=nombre(k)}else if(paso===1){paso=2;this.src=IMG_BASE+nombre(k)}else this.onerror=null};i.src=datos||nombre(k);IM[k]=i});
 /* ====== conexión con la app (si estamos dentro de ella) ====== */
 const AP=(()=>{try{const p=window.parent;if(!p||p===window)return null;return p.app||p.eval('app')}catch(e){return null}})();   // la app (p.eval('app') por si 'app' es una variable global let/const y no cuelga de window)
 const estrella=()=>{try{AP&&AP.awardSharedReward(1)}catch(e){}};
@@ -152,6 +158,19 @@ function paginasMundos(){const pr=lee(MK),antes=Array.isArray(pr.paginas)?pr.pag
   return pag}
 const AJ=Object.assign({sonido:true,musica:true,vibra:true},(()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){return{}}})());
 const guardaAJ=()=>{try{localStorage.setItem(AK,JSON.stringify(AJ))}catch(e){}};
+/* ====== estado del pollito entre niveles (decisión de Ere, 3.31.0) ======
+   Escalera: pequeño → grande → grande con capa de superpollo → grande con capa
+   y armadura medieval. Si termina el nivel/dragón grande, con capa o con
+   armadura, el siguiente nivel empieza igual. Se guarda en sessionStorage
+   (clave nueva salta_estado_v1): sobrevive a recargas del iframe dentro de la
+   misma sesión, pero no lo hereda otro niño en otra sesión. Al perder todas
+   las vidas (game over) vuelve a pequeño. No se toca ninguna clave existente. */
+const EK='salta_estado_v1';
+function leeEstado(){try{const e=JSON.parse(sessionStorage.getItem(EK)||'{}')||{};
+  const big=!!e.big,cape=!!e.cape;
+  return{big,cargas:big?Math.max(1,Math.min(CFG.CARGAS,e.cargas|0||CFG.CARGAS)):0,cape,armor:!!e.armor&&big&&cape}}catch(err){return{big:false,cargas:0,cape:false,armor:false}}}
+function guardaEstado(){if(!G)return;try{sessionStorage.setItem(EK,JSON.stringify({big:!!G.big,cargas:G.cargas|0,cape:!!G.cape,armor:!!G.armor}))}catch(e){}}
+function reiniciaEstado(){try{sessionStorage.removeItem(EK)}catch(e){}}
 const vibra=ms=>{try{if(AJ.vibra&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 function nubloInfo(){const R=[['Estudiante',0,'#6366f1'],['Graduado',300,'#f59e0b'],['Doctorado',500,'#14b8a6'],['Sabio',700,'#8b5cf6'],['Genio',900,'#e11d48']];
   let total=0;try{total=+localStorage.getItem('owl_academy_stars_total')||0}catch(e){}
@@ -331,7 +350,7 @@ function musicaIntro(){
   return _introMus;
 }
 function paraMusicaIntro(inmediata){if(_introMus){const m=_introMus;_introMus=null;m.parar(inmediata)}else _musPausa=false}
-Object.assign(SND,{salto2:()=>tono(520,.2,'square',.07,940),golpe:()=>tono(160,.12,'square',.12,90),regalo:()=>tono(880,.15,'triangle',.1,1320),power:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tono(f,.18,'square',.08),i*80)),pisa:()=>tono(240,.14,'square',.12,500)});
+Object.assign(SND,{salto2:()=>tono(520,.2,'square',.07,940),golpe:()=>tono(160,.12,'square',.12,90),regalo:()=>tono(880,.15,'triangle',.1,1320),power:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tono(f,.18,'square',.08),i*80)),pisa:()=>tono(240,.14,'square',.12,500),clang:()=>{tono(2470+Math.random()*900,.12,'triangle',.05);tono(3710+Math.random()*700,.09,'square',.02)}});
 /* ====== lienzo ====== */
 const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,sc,VW,VH,GY,PX;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';sc=Math.min(H/400,W/480);VW=W/sc;VH=H/sc;GY=VH*(VW>VH?.82:.74);PX=VW*.24}
@@ -380,7 +399,8 @@ function nuevo(o){
     if(nLetra<letrasPal.length&&i%2===0)objs.push({t:'letra',l:letrasPal[nLetra++],x:cur-230,h:196,got:0});
     qs.push(mkQ(it,cur));cur+=CFG.SEPARA*2+520;
     if(!rep&&nMicro<3&&(VERB[it[0]]||POLI[it[0]])){nMicro++;cur=segmento(cur,false)+160;qs.push(mkMicro(it,cur));cur+=240*2+520}}
-  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:false,cargas:0,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:false,cuevaOk:rep,tj:false,
+  const est0=leeEstado();
+  G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:est0.big,cargas:est0.cargas,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:est0.cape,armor:est0.armor,transform:0,pierdeT:0,piezas:[],cuevaOk:rep||est0.cape,tj:false,
      NQ:qs.length,NB:NQ,rep,nivel,rl,espera:false,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base,racha:0,cp:null,cpUsed:false,letras:[],letrasPal};
   ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovDrag'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
   if(!rep)return muestraRegla();
@@ -400,7 +420,7 @@ function mkQ(it,x){
   const alturas=shuf([92,134,176]).slice(0,n),orden=shuf(ops);
   return{x,w,c,e,grp,it,done:false,eggs:orden.map((l,i)=>({x:x+i*CFG.SEPARA,h:alturas[i],l,ok:l===c,img:i%2?'huevo2':'huevo',picked:false,gone:0})),full:w.replace('_',c==='—'?'':c)};
 }
-function hud(){const hr=$('hr');if(hr){hr.style.display=G&&G.racha>=2?'':'none';hr.textContent='🔥 '+((G&&G.racha)||0)}$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-G.vidas));$('hs').textContent='⭐ '+G.est;$('hc').style.display=G.cape?'':'none';$('hp').textContent=(C&&G.estado==='cueva')?`🕳️ ${Math.min(C.zi+1,C.zonas.length)}/${C.zonas.length}`:G.boss?`🐲 ${G.hits}/${G.BH}`:`${Math.min(G.qi+1,G.NQ)}/${G.NQ}`;$('hb').style.display=G.big?'':'none';$('hb').textContent='💪 ×'+G.cargas}
+function hud(){const hr=$('hr');if(hr){hr.style.display=G&&G.racha>=2?'':'none';hr.textContent='🔥 '+((G&&G.racha)||0)}$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🖤'.repeat(Math.max(0,CFG.VIDAS-G.vidas));$('hs').textContent='⭐ '+G.est;$('hc').style.display=G.cape?'':'none';$('ha').style.display=G.armor?'':'none';$('hp').textContent=(C&&G.estado==='cueva')?`🕳️ ${Math.min(C.zi+1,C.zonas.length)}/${C.zonas.length}`:G.boss?`🐲 ${G.hits}/${G.BH}`:`${Math.min(G.qi+1,G.NQ)}/${G.NQ}`;$('hb').style.display=G.big?'':'none';$('hb').textContent='💪 ×'+G.cargas}
 function ajustaQ(t){const n=String(t).replace(/<[^>]+>/g,'').length+1,land=innerHeight<=480&&innerWidth>innerHeight,base=land?32:40,disp=innerWidth*.96-70-(land?60:0);$('qw').style.fontSize=Math.max(14,Math.min(base,disp/(n*.68)))+'px'}
 function aviso(t,ms){const m=$('msg');m.innerHTML=t;m.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.classList.remove('on'),ms||1500)}
 function part(x,y,col,n){for(let i=0;i<(n||12);i++)G.parts.push({x,y,vx:rnd(-120,120),vy:rnd(-220,60),life:rnd(.5,1),col,r:rnd(2,5)})}
@@ -420,13 +440,14 @@ function resolver(q,egg,tiempo){
   q.done=true;let mal=false,ex=false,okp=false;
   if(q.micro){   // micro-pregunta: sin vidas de por medio; la palabra vuelve al repaso si falla
     if(egg&&egg.ok){egg.picked=true;G.est++;G.aciertos++;estrella();SND.ok();part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);okp=true;subeRacha()}
-    else{SND.mal();vibra(70);G.racha=0;G.inv=0;anota(q.w);srsFail(q.w);if(egg)egg.picked=true;ex=true}
+    else{if(G.armor)pierdeArmadura();else{SND.mal();vibra(70)}G.racha=0;anota(q.w);srsFail(q.w);if(egg)egg.picked=true;ex=true}
   }else if(egg&&egg.ok){
     egg.picked=true;G.est++;G.aciertos++;G.okSet[q.w]=1;estrella();SND.ok();srsOk(q.w);part(PX+egg.x-G.wx,GY-egg.h,'#ffd24a',16);
     okp=true;subeRacha();
     if(G.boss){G.hits++;G.dragon='hit';G.dragT=.7}
   }else{
-    G.vidas--;G.cape=false;SND.mal();vibra(90);G.racha=0;G.inv=1.1;G.fails.push(q.full);G.failSet[q.w]=1;anota(q.w);srsFail(q.w);mal=true;
+    if(G.armor)pierdeArmadura();else{G.vidas--;G.cape=false;SND.mal();vibra(90);G.inv=1.1;guardaEstado()}
+    G.racha=0;G.fails.push(q.full);G.failSet[q.w]=1;anota(q.w);srsFail(q.w);mal=true;
     if(egg)egg.picked=true;if(G.boss){G.dragon='fuego';G.dragT=.8}
   }
   hud();
@@ -452,17 +473,45 @@ function resolver(q,egg,tiempo){
 }
 function subeRacha(){G.racha=(G.racha||0)+1;if(G.racha>=2)tono(520+G.racha*60,.16,'triangle',.1);
   if(G.racha%5===0){G.est+=2;aviso('🔥 ¡Racha de '+G.racha+'! +2 ⭐',1500);part(PX,GY-G.y-60,'#f97316',18)}hud()}
-function usaCheckpoint(){if(!G.cp||G.cpUsed||G.boss)return false;G.cpUsed=true;G.vidas=2;G.wx=G.cp.x-220;G.qi=G.cp.qi;G.y=0;G.vy=0;G.inv=2;G.estado='juego';
+function usaCheckpoint(){if(!G.cp||G.cpUsed||G.boss)return false;G.cpUsed=true;G.vidas=2;G.armor=false;guardaEstado();G.wx=G.cp.x-220;G.qi=G.cp.qi;G.y=0;G.vy=0;G.inv=2;G.estado='juego';
   for(let i=G.qi;i<G.qs.length;i++){G.qs[i].done=false;G.qs[i].eggs.forEach(e=>e.picked=false)}
   aviso('🚩 ¡Punto de control!<br>Sigues desde aquí',2000);hud();return true}
 function bossQ(){const it=G.banco[(G.bi++)%G.banco.length];G.bossQ=mkQ(it,G.wx+VW*.95);G.bw.push(fullOf(it))}
 function golpeBloque(s){SND.golpe();s.bump=.22;part(PX,GY-s.y0,'#d9783a',6);
-  if(s.kind==='regalo'&&!s.used){s.used=true;const kind=(Math.random()<.25&&G.vidas<CFG.VIDAS)?'corazon':'grande';G.gifts.push({x:(s.x0+s.x1)/2,y:s.y1,vy:380,vx:25,kind,t:0});SND.regalo()}}
+  if(s.kind==='regalo'&&!s.used){s.used=true;
+    /* la caja ? da siempre el siguiente escalón: pequeño→grande→capa→armadura;
+       con armadura, premio alternativo para que nunca sea inútil */
+    const kind=G.armor?(G.vidas<CFG.VIDAS?'corazon':'estrella'):G.big&&G.cape?'armadura':G.big?'capa':'grande';
+    G.gifts.push({x:(s.x0+s.x1)/2,y:s.y1,vy:380,vx:25,kind,t:0});SND.regalo()}}
+/* ====== armadura medieval: ganarla y perderla de golpe ====== */
+const PIEZAS_ARMADURA=['pieza-casco','pieza-coraza','pieza-escudo','pieza-espada'];
+function ganaArmadura(){
+  G.armor=true;G.transform=.85;G.inv=Math.max(G.inv,.6);
+  /* las piezas vuelan hasta ponerse, como en la intro pero al revés */
+  G.piezas=PIEZAS_ARMADURA.map((tipo,i)=>({tipo,modo:'entra',t:-i*.07,x:G.wx+[-150,150,-90,110][i],y:G.y+[150,120,40,190][i],rot:rnd(-1,1),vr:rnd(-6,6)}));
+  SND.power();setTimeout(()=>{try{SND.clang()}catch(e){}},420);
+  part(PX,GY-G.y-50,'#ffd24a',26);part(PX,GY-G.y-50,'#c0c8d8',14);vibra(60);
+  aviso('🛡️ ¡Armadura medieval!<br>Te salva de un golpe',2200);guardaEstado();hud()}
+function pierdeArmadura(){
+  G.armor=false;G.pierdeT=.8;G.inv=1.4;
+  /* las piezas salen volando con física y rebotan en el suelo, clang en cada bote */
+  G.piezas=PIEZAS_ARMADURA.map((tipo,i)=>({tipo,modo:'sale',t:0,x:G.wx+[-8,4,-16,14][i],y:G.y+[86,52,44,70][i],vx:[-190,-60,-260,210][i]+rnd(-30,30),vy:[330,260,300,380][i],rot:0,vr:rnd(-9,9)}));
+  try{SND.clang()}catch(e){}setTimeout(()=>{try{SND.clang()}catch(e){}},130);
+  part(PX,GY-G.y-50,'#c0c8d8',18);vibra(90);
+  aviso('🛡️ ¡La armadura te ha salvado!',1600);guardaEstado();hud()}
 function dañar(){
-  if(G.big){G.big=false;G.cargas=0;G.inv=1.2;SND.mal();aviso('¡Has perdido el poder!',1300);hud();return}
-  G.vidas--;if(G.cape){G.cape=false;aviso('💔 Pierdes la capa',1300)}G.inv=1.2;SND.mal();vibra(90);G.racha=0;part(PX,GY-G.y-20,'#ef4444',10);hud();
+  if(G.armor){pierdeArmadura();return}
+  if(G.big){G.big=false;G.cargas=0;G.inv=1.2;SND.mal();aviso('¡Has perdido el poder!',1300);guardaEstado();hud();return}
+  G.vidas--;if(G.cape){G.cape=false;aviso('💔 Pierdes la capa',1300)}G.inv=1.2;SND.mal();vibra(90);G.racha=0;part(PX,GY-G.y-20,'#ef4444',10);guardaEstado();hud();
   if(G.vidas<=0&&!usaCheckpoint()){G.estado='cae';setTimeout(()=>terminar(false),900)}}
 function actualizar(dt){
+  if(G.transform>0)G.transform-=dt;
+  if(G.pierdeT>0)G.pierdeT-=dt;
+  for(const pz of G.piezas){pz.t+=dt;pz.rot+=pz.vr*dt;
+    if(pz.modo==='entra'){if(pz.t>0){const k=Math.min(1,7*dt);pz.x+=(G.wx-pz.x)*k;pz.y+=((G.y+52)-pz.y)*k}}
+    else{pz.vy-=CFG.GRAV*.85*dt;pz.x+=pz.vx*dt;pz.y+=pz.vy*dt;
+      if(pz.y<16){pz.y=16;if(Math.abs(pz.vy)>120){try{SND.clang()}catch(e){}}pz.vy*=-.42;pz.vx*=.68;pz.vr*=.6}}}
+  G.piezas=G.piezas.filter(pz=>pz.modo==='entra'?pz.t<.55:pz.t<2.4);
   if(G.estado==='pausa'||G.fin)return;
   if(C&&G.estado==='cueva'){G.t+=dt;actC(dt);return}
   G.t+=dt;G.anim+=dt;G.inv=Math.max(0,G.inv-dt);if(G.dragT>0&&G.dragT<50){G.dragT-=dt;if(G.dragT<=0)G.dragon='idle'}
@@ -492,7 +541,10 @@ function actualizar(dt){
     else{const k=Math.min(1,9*dt);g.x+=(G.wx-g.x)*k;g.y+=((G.y+28)-g.y)*k}   // el regalo vuela hacia ti
     if(Math.abs(g.x-G.wx)<hw+18&&g.y<G.y+ph&&g.y+30>G.y){g.got=1;SND.power();
       if(g.kind==='corazon'){G.vidas=Math.min(CFG.VIDAS,G.vidas+1);aviso('❤️ ¡Una vida más!',1200)}
-      else{G.big=true;G.cargas=CFG.CARGAS;aviso('💪 ¡Estás GRANDE!<br>Pisa a 3 enemigos',1800)}
+      else if(g.kind==='estrella'){G.est+=3;aviso('⭐ ¡+3 estrellas!',1400)}
+      else if(g.kind==='armadura'){ganaArmadura()}
+      else if(g.kind==='capa'){G.cape=true;aviso('🦸 ¡SUPER POLLO!<br>Ahora puedes hacer triple salto',2400);guardaEstado()}
+      else{G.big=true;G.cargas=CFG.CARGAS;aviso('💪 ¡Estás GRANDE!<br>Pisa a 3 enemigos',1800);guardaEstado()}
       part(PX,GY-G.y-30,'#ffd24a',16);hud()}}
   G.gifts=G.gifts.filter(g=>!g.got&&g.x>G.wx-300);
   // enemigos
@@ -504,8 +556,8 @@ function actualizar(dt){
     en.vy-=CFG.GRAV*dt;en.y+=en.vy*dt;if(en.y<=0){en.y=0;en.vy=0}
     if(Math.abs(en.x-G.wx)<en.d.w/2+hw-5&&G.y<en.y+en.d.h-4&&G.y+ph>en.y+4){
       if(G.big&&G.vy<0&&py>=en.y+en.d.h-16){
-        en.dead=1;G.vy=430;G.dj=false;G.tj=false;G.cargas--;G.est++;SND.pisa();part(PX,GY-en.y-10,'#fff',10);
-        if(G.cargas<=0){G.big=false;G.inv=.8;aviso('Vuelves a tu tamaño',1100)}hud()
+        en.dead=1;G.vy=430;G.dj=false;G.tj=false;if(!G.armor)G.cargas--;G.est++;SND.pisa();part(PX,GY-en.y-10,'#fff',10);
+        if(G.cargas<=0&&!G.armor){G.big=false;G.inv=.8;aviso('Vuelves a tu tamaño',1100)}guardaEstado();hud()
       }else if(G.inv<=0)dañar();
     }
   }
@@ -527,7 +579,7 @@ function actualizar(dt){
   }
 }
 function terminar(gana){
-  G.fin=true;G.ganado=gana;$('prize').innerHTML='';$('bSig').style.display='none';
+  G.fin=true;G.ganado=gana;if(gana)guardaEstado();else reiniciaEstado();$('prize').innerHTML='';$('bSig').style.display='none';
   let t,p=`⭐ ${G.est} estrellas · ✅ ${G.aciertos} aciertos`;
   if(G.rep){
     const o=lee(FK);let ok=0;G.base.forEach(it=>{if(G.okSet[it[0]]&&!G.failSet[it[0]]){delete o[it[0]];ok++}});guarda(FK,o);
@@ -688,7 +740,7 @@ function actC(dt){
 function saleCueva(){
   const todas=C.ac>=C.zonas.length,n=C.ac,tot=C.zonas.length,s=C.sx;C=null;
   G.estado='juego';G.y=s.y1;G.vy=420;G.ground=false;G.dj=false;G.tj=false;G.inv=1.3;$('q').style.display='none';$('q').querySelector('small').textContent='Salta al huevo con la letra correcta';
-  if(todas){G.cape=true;SND.power();partC(PX,GY-G.y-30,'#ff5d6c',22);aviso('🦸 ¡SUPER POLLO!<br>Ahora puedes hacer triple salto',2800)}
+  if(todas){G.cape=true;guardaEstado();SND.power();partC(PX,GY-G.y-30,'#ff5d6c',22);aviso('🦸 ¡SUPER POLLO!<br>Ahora puedes hacer triple salto',2800)}
   else aviso('🕳️ Cueva: '+n+'/'+tot+' aciertos<br>Necesitas las '+tot+' para la capa',2500);
   hud();
 }
@@ -810,7 +862,7 @@ function dibuja(){
       ctx.beginPath();ctx.moveTo(6,-18);ctx.lineTo(14,-10);ctx.lineTo(6,-10);ctx.closePath();ctx.fillStyle='#f2d492';ctx.fill();ctx.stroke();
       ctx.fillStyle='#7a4210';ctx.font='900 19px ui-rounded,system-ui';ctx.textBaseline='middle';ctx.fillText(o.l,0,2);ctx.restore();ctx.textBaseline='alphabetic'}}
   // regalos
-  for(const g of G.gifts){const x=ox(g.x);ctx.font='30px serif';ctx.fillText(g.kind==='corazon'?'❤️':'🎁',x,GY-g.y+Math.sin(G.t*8)*2)}
+  for(const g of G.gifts){const x=ox(g.x);ctx.font='30px serif';ctx.fillText({corazon:'❤️',armadura:'🛡️',capa:'🦸',estrella:'⭐'}[g.kind]||'🎁',x,GY-g.y+Math.sin(G.t*8)*2)}
   // enemigos
   for(const en of G.en){const x=ox(en.x);if(x<-50||x>VW+50)continue;ctx.font=`${en.d.w+6}px serif`;
     if(en.dead){if(en.dt>.7)continue;ctx.save();ctx.globalAlpha=Math.max(0,1-en.dt*1.5);ctx.translate(x,GY-en.y);ctx.scale(1,.3);ctx.fillText(en.d.e,0,2);ctx.restore()}
@@ -829,14 +881,31 @@ function dibuja(){
       dibujaHuevo(x,y,e.l,e.img==='huevo2',1)}}
   // pollito (sin Nublo acompañante: a Ere no le gusta; Nublo sale en la intro y en el inicio/mapa)
   const ref=IM['pol-run1'];let pose='pol-run1';
-  if(G.estado==='gana')pose='pol-win';else if(G.estado==='cae'||(G.inv>0.7))pose='pol-hit';else if(!G.ground)pose='pol-jump';else pose=Math.floor(G.anim*8)%2?'pol-run2':'pol-run1';
+  /* con armadura (o ganándola/perdiéndola) se usan sus fotogramas reales:
+     el pollito ya lleva la capa puesta en la imagen, no se dibuja otra encima */
+  const conArmadura=G.armor||G.transform>0||G.pierdeT>0;
+  if(G.pierdeT>0)pose='pol-armadura-pierde';
+  else if(G.transform>0)pose='pol-armadura-gana';
+  else if(G.armor){if(G.estado==='gana')pose='pol-armadura-gana';
+    else if(!G.ground)pose=G.vy>40?'pol-armadura-salta':'pol-armadura-cae';
+    else pose=Math.floor(G.anim*8)%2?'pol-armadura-corre2':'pol-armadura-corre1'}
+  else if(G.estado==='gana')pose='pol-win';else if(G.estado==='cae'||(G.inv>0.7))pose='pol-hit';else if(!G.ground)pose='pol-jump';else pose=Math.floor(G.anim*8)%2?'pol-run2':'pol-run1';
   const esc=G.big?1.4:1;
   if(!(ref&&ref.naturalWidth)){ctx.font=(44*esc)+'px serif';ctx.textAlign='center';ctx.fillText('🐥',PX,GY-G.y)}
-  if(ref&&ref.naturalWidth){const im=IM[pose],hh=CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
-    if(G.cape)capa(PX,GY-G.y+2,hh,G.t);
-    if(G.big){ctx.save();ctx.shadowColor='#ffd24a';ctx.shadowBlur=22}
-    spr(pose,PX,GY-G.y+2,hh,false,(G.inv>0&&Math.floor(G.t*14)%2&&pose!=='pol-hit')?.45:1);
-    if(G.big)ctx.restore()}
+  if(ref&&ref.naturalWidth){const im=IM[pose];
+    const hh=conArmadura?CFG.PH*1.4*1.16:CFG.PH*esc*im.naturalHeight/ref.naturalHeight;
+    if(G.cape&&!conArmadura)capa(PX,GY-G.y+2,hh,G.t);
+    if(G.transform>0){ctx.save();ctx.globalAlpha=Math.min(.65,G.transform);ctx.fillStyle='#fff3b0';
+      ctx.beginPath();ctx.arc(PX,GY-G.y-hh*.52,hh*.62*(1.15-G.transform*.35),0,7);ctx.fill();ctx.restore()}
+    if(G.big||conArmadura){ctx.save();ctx.shadowColor=conArmadura?'#dbe7ff':'#ffd24a';ctx.shadowBlur=22}
+    spr(pose,PX,GY-G.y+2,hh,false,(G.inv>0&&Math.floor(G.t*14)%2&&pose!=='pol-hit'&&pose!=='pol-armadura-pierde')?.45:1);
+    if(G.big||conArmadura)ctx.restore()}
+  /* piezas de la armadura volando (al ganarla llegan; al perderla salen y rebotan) */
+  for(const pz of G.piezas){const im=IM[pz.tipo];if(!im||!im.naturalWidth)continue;
+    const h=54,w=h*im.naturalWidth/im.naturalHeight;
+    ctx.save();ctx.translate(ox(pz.x),GY-pz.y);ctx.rotate(pz.rot);
+    ctx.globalAlpha=pz.modo==='sale'&&pz.t>1.7?Math.max(0,1-(pz.t-1.7)/.7):1;
+    ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}ctx.globalAlpha=1;
   for(const p of G.parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
   if(d>.62&&(G.t*1.3)%3.7<.09){ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(0,0,VW,VH)}
 }
@@ -1300,7 +1369,7 @@ $('bMusicaM').onclick=()=>{AJ.musica=!AJ.musica;guardaAJ();pintaAJ();musica()};
 $('bVibraM').onclick=()=>{AJ.vibra=!AJ.vibra;guardaAJ();pintaAJ();vibra(30)};
 pintaAJ();
 addEventListener('pointerdown',()=>musica(),{once:true});
-window.__salta={CFG,MUNDOS,dibujaHuevo,IM,muestraIntro,finIntro,musicaIntro,paraMusicaIntro,_frame,FOTOGRAMAS,PIEZAS_SUELTAS,muestraHojaDorada,pintaMapa,abreMapa,paginasMundos,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,get G(){return G},get tema(){return tema},get INTRO(){return INTRO},get HOJA(){return HOJA}};
+window.__salta={CFG,MUNDOS,dibujaHuevo,IM,muestraIntro,finIntro,musicaIntro,paraMusicaIntro,_frame,FOTOGRAMAS,PIEZAS_SUELTAS,muestraHojaDorada,pintaMapa,abreMapa,paginasMundos,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,golpeBloque,ganaArmadura,pierdeArmadura,leeEstado,guardaEstado,reiniciaEstado,actualizar,dibuja,hud,saltar,get G(){return G},get tema(){return tema},get INTRO(){return INTRO},get HOJA(){return HOJA}};
 refrescaRep();refrescaRec();
 try{if(!localStorage.getItem(IK))muestraIntro()}catch(e){}
 </script></body></html>
