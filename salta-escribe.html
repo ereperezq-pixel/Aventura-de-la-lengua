@@ -100,6 +100,42 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
   #ovMenu h1{font-size:24px}
   #ovMenu>p{display:none}
 }
+/* mapa como pantalla principal del juego (3.40.0): cinco mundos, pollito en
+   su mundo actual, pestaña lateral «Practicar» y jugar fijo abajo */
+#ovMapa{height:100dvh;justify-content:flex-start;gap:7px;padding:10px 12px 92px;overflow-y:auto;background:rgba(20,40,80,.45)}
+#ovMapa>:first-child{margin-top:0}#ovMapa>:last-child{margin-bottom:0}
+#ovMapa h1{font-size:30px}
+#ovMapa #mapaP{font-size:15px}
+#ovMapa .mapaCamino{width:min(94vw,430px,58dvh)}
+#ovMapa .mundo .mi{width:60px;height:60px;font-size:31px;border-width:4px}
+#ovMapa .mundo .ml{font-size:13.5px;padding:2px 8px}
+#ovMapa .mundo .ml small{font-size:10.5px}
+#ovMapa .chip{min-height:44px;padding:9px 11px;font-size:15px}
+#ovMapa details{color:#fff;font-weight:800;font-size:14px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#ovMapa details .como{background:rgba(255,248,225,.96);color:#5b3510;text-shadow:none;border-radius:16px;padding:9px 12px;margin-top:6px;line-height:1.45;text-align:left}
+#ovMapa #bJugarMapa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));min-height:58px;font-size:22px;z-index:6;box-shadow:0 5px 0 #b45309,0 10px 24px rgba(0,0,0,.35)}
+#bPracticarTab{position:fixed;right:0;top:42%;z-index:7;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);border:0;border-radius:0 14px 14px 0;background:#ffd24a;color:#5b3510;font:900 16px ui-rounded,system-ui;padding:16px 9px;box-shadow:-3px 3px 0 rgba(0,0,0,.25);cursor:pointer}
+#mapaPollito{position:absolute;z-index:5;width:58px;height:58px;transform:translate(-50%,-92%);pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+#mapaPollito img{width:100%;height:100%;object-fit:contain;display:block}
+#mapaPollito .capaMapa{position:absolute;left:-16px;top:16px;width:34px;height:38px;background:#e11d2e;border:2px solid #9b1020;border-radius:80% 10% 80% 30%;transform:rotate(24deg);z-index:-1}
+#mapaPollito.camina{animation:mapaCamina .28s ease-in-out infinite alternate}
+@keyframes mapaCamina{from{margin-top:0}to{margin-top:-7px}}
+.mundo.destello .mi{animation:mapaDestello .55s ease-in-out 4;border-color:#ffd24a}
+@keyframes mapaDestello{0%,100%{transform:scale(1);box-shadow:0 5px 0 rgba(0,0,0,.28)}50%{transform:scale(1.28);box-shadow:0 0 0 14px rgba(255,210,74,.65),0 0 34px 12px rgba(255,210,74,.9)}}
+/* cartel temático de entrada a un mundo: madera en relieve en su entorno */
+#ovCartel{background:rgba(10,20,40,.62);justify-content:center;z-index:8}
+#cartelEscena{position:relative;width:min(94vw,520px);aspect-ratio:4/3;border-radius:24px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.5);flex:none}
+#cartelEscena .entorno{position:absolute;inset:0;font-size:44px}
+#cartelEscena .entorno span{position:absolute;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#cartelMadera{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-1.5deg);width:min(82%,400px);padding:20px 18px 16px;text-align:center;color:#fff8e1;
+ background:repeating-linear-gradient(0deg,#9a5a24 0 34px,#8a4f1e 34px 37px),linear-gradient(#a8642a,#7c4517);
+ border:5px solid #5b3510;border-radius:16px;box-shadow:inset 0 3px 0 rgba(255,225,170,.55),inset 0 -6px 0 rgba(0,0,0,.28),0 10px 22px rgba(0,0,0,.45)}
+#cartelMadera:before,#cartelMadera:after{content:'';position:absolute;top:-92px;width:16px;height:96px;background:linear-gradient(90deg,#6b3b0a,#96601f,#6b3b0a);border:3px solid #4c2806;border-radius:5px;z-index:-1}
+#cartelMadera:before{left:52px}#cartelMadera:after{right:52px}
+#cartelMadera h2{margin:0;font-size:36px;line-height:1.05;text-shadow:0 3px 0 #4c2806,0 1px 0 #ffdf9e;letter-spacing:.5px}
+#cartelMadera p{margin:7px 0 0;font-size:17px;text-shadow:0 2px 0 #4c2806}
+#cartelMadera .clavo{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3f4f6,#6b7280 70%);box-shadow:0 2px 2px rgba(0,0,0,.5)}
+@media (max-height:700px){#ovMapa .mapaCamino{width:min(94vw,430px,54dvh)}#ovMapa h1{font-size:26px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="pill" id="hv">❤️❤️❤️</div><div class="pill" id="hs">⭐ 0</div><div class="pill" id="hp">1/8</div><div class="pill" id="hr" style="display:none">🔥 0</div><div class="pill" id="hb" style="display:none"></div><div class="pill" id="hc" style="display:none">🦸 Capa</div><div class="pill" id="ha" style="display:none">🛡️ Armadura</div><span style="display:flex;gap:6px"><button id="bIsla" title="Volver a la Isla de las Palabras">🏝️</button><button id="bPausa">⏸</button></span></div>
@@ -110,14 +146,26 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 <div id="inPuntos"></div><button class="big b2" id="bSaltarIntro">Saltar ⏭️</button></div>
 <div class="ov" id="ovHoja"><div id="hoStage" aria-label="La hoja dorada cae y el pollito la recupera"><canvas id="hoCv"></canvas></div>
 <button class="big b2" id="bSaltarHoja">Saltar ⏭️</button></div>
-<div class="ov" id="ovMapa"><h1>🗺️ Mapa de mundos</h1><p id="mapaP"></p><div class="mapaCamino" id="mapaCamino"></div><p style="font-size:14px">Completa un mundo para recuperar su página del Libro.<br>La práctica libre de abajo siempre está abierta, como en clase.</p><button class="big b2" id="bMapaVolver">⬅️ Volver</button></div>
-<div class="ov on" id="ovMenu">
+<div class="ov on" id="ovMapa">
   <button id="bIslaM" class="sl">🏝️ Volver a la Isla</button>
-  <h1>🐥 Salta y Escribe</h1>
-  <p>El dragón ha robado el Libro de la Sabiduría de Nublo.<br>Recupera sus páginas mundo a mundo 📖</p>
-  <button class="big" id="bMapa">🗺️ Mapa de mundos</button>
+  <h1>🗺️ Mapa de mundos</h1><p id="mapaP"></p>
+  <div class="mapaCamino" id="mapaCamino"></div>
   <div class="chips"><button class="chip" id="bHistoria">🎬 Ver la historia</button><button class="chip" id="bSonidoM">🔊 Sonido</button><button class="chip" id="bMusicaM">🎵 Música</button><button class="chip" id="bVibraM">📳 Vibración</button></div>
-  <div class="card"><h3>Práctica libre: ¿qué quieres practicar?</h3>
+  <details><summary>❓ Cómo se juega</summary><div class="como">👆 Toca para saltar · 2 toques = doble · 3 con capa: ¡voltereta!<br>🥚 Salta al huevo con la letra correcta<br>🧱 Bloques <b>?</b> → grande, capa, 🛡️ · con armadura rompe ladrillos<br>🐌 Esquiva bichos · ❤️ 3 vidas · 🐲 ¡vence al dragón de cada mundo!</div></details>
+  <button id="bPracticarTab" title="Práctica libre">🎯 Practicar</button>
+  <button class="big" id="bJugarMapa">▶ Jugar</button>
+</div>
+<div class="ov" id="ovCartel"><div id="cartelEscena"><div class="entorno" id="cartelEntorno"></div>
+  <div id="cartelMadera"><span class="clavo" style="left:10px;top:10px"></span><span class="clavo" style="right:10px;top:10px"></span><span class="clavo" style="left:10px;bottom:10px"></span><span class="clavo" style="right:10px;bottom:10px"></span>
+  <h2 id="cartelNombre"></h2><p id="cartelSub"></p></div></div>
+  <button class="big" id="bCartelJugar">▶ ¡A jugar!</button>
+  <button class="big b2" id="bCartelMapa">🗺️ Ver el mapa</button>
+</div>
+<div class="ov" id="ovMenu">
+  <button id="bVolverMapa" class="chip" style="align-self:flex-start">⬅️ Mapa de mundos</button>
+  <h1>🎯 Practicar</h1>
+  <p>Práctica libre, como en clase: todos los temas abiertos.<br>No desbloquea mundos ni da páginas del Libro.</p>
+  <div class="card"><h3>¿Qué quieres practicar?</h3>
     <div class="chips" id="temas">
       <button class="chip on" data-t="bv">b / v</button><button class="chip" data-t="gj">g / j</button><button class="chip" data-t="h">h / sin h</button><button class="chip" data-t="rr">r / rr</button><button class="chip" data-t="mix">Mezcla</button>
     </div></div>
@@ -130,8 +178,8 @@ body:has(.ov.on) #msg,body:has(.ov.on) #hud,body:has(.ov.on) #q{display:none!imp
 <div class="ov" id="ovAprende"><h2>👀 Mira cómo se escribe</h2><div id="apW" style="font-size:42px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #7a4210,0 0 10px rgba(0,0,0,.5)"></div><div class="card" id="apR"></div><button class="big b2" id="bOye">🔊 Escuchar</button><button class="big" id="bEnt">Entendido ✔</button></div>
 <div class="ov" id="ovPapel"></div>
 <div class="ov" id="ovDrag"><h2 id="dgH">🐲 ¡El dragón violeta!</h2><div id="dgBox"><img id="dgImg" alt=""><span id="dgEgg">🥚</span></div><div id="dgTxt"></div><div id="dgBar"><i></i></div><div id="dgOps"></div><button class="big" id="dgGo" style="display:none">Seguir ▶</button></div>
-<div class="ov" id="ovPausa"><h2>⏸ Pausa</h2><button class="big" id="bSeguir">▶ Seguir</button><button class="big b2" id="bMenu1">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
-<div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big b2" id="bPapel" style="display:none">✍️ Escribirlas en papel (opcional)</button><button class="big b2" id="bMapaFin">🗺️ Mapa de mundos</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">⚙️ Cambiar tema</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
+<div class="ov" id="ovPausa"><h2>⏸ Pausa</h2><button class="big" id="bSeguir">▶ Seguir</button><button class="big b2" id="bMenu1">🗺️ Mapa de mundos</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
+<div class="ov" id="ovFin"><h1 id="fT"></h1><p id="fP"></p><div id="prize"></div><div class="card" id="fCard"><h3>Para repasar</h3><div class="fails" id="fF"></div></div><button class="big" id="bSig" style="display:none">➡️ Siguiente nivel</button><button class="big b2" id="bPapel" style="display:none">✍️ Escribirlas en papel (opcional)</button><button class="big b2" id="bMapaFin">🗺️ Mapa de mundos</button><button class="big" id="bOtra">🔁 Otra vez</button><button class="big b2" id="bRepF" style="display:none"></button><button class="big b2" id="bMenu2">🗺️ Mapa de mundos</button><button class="big b2 sl">🏝️ Volver a la Isla</button></div>
 
 <script src="dat-intro.js"></script>
 <script src="dat-armadura.js"></script>
@@ -174,26 +222,40 @@ const $=id=>document.getElementById(id);
 const CFG={CARGAS:3,SALTO2:.95,NIVELES:5,REP_MAX:8,NQ:8,BOSS_HITS:5,VIDAS:3,CUEVA:5,VEL:150,GRAV:1500,SALTO:560,SEPARA:170,PH:64,SLOW:.55};
 /* La velocidad es CONSTANTE en todos los niveles (decisión de Ere): la dificultad está en las palabras,
    no en correr más. El alumno tiene que llegar a las palabras; perder por el salto es un fracaso frustrante. */
-/* ====== mundos (historia: el dragón robó el Libro de la Sabiduría de Nublo) ====== */
-/* Orden del mapa de historia (decisión de Ere): 1.º r/rr, 2.º g/j, 3.º b/v, 4.º mezcla.
-   La h ya no es mundo del mapa; sigue en la práctica libre para repasar lo de clase. */
+/* ====== mundos (historia: el dragón robó el Libro de la Sabiduría de Nublo) ======
+   Cinco mundos en el mapa (corrección de Ere, 3.40.0): 1.º Río r/rr,
+   2.º Bosque g/j, 3.º Isla b/v, 4.º Montaña h/sin h, 5.º Castillo mezcla.
+   Cada mundo tiene su fondo propio durante todos sus niveles y su cartel
+   temático de entrada. Desbloqueo secuencial: un mundo no se abre hasta
+   terminar el anterior venciendo a su dragón (nivel 5). */
 const MUNDOS=[
- {tema:'rr',nombre:'Río r/rr',lugar:'El Río que Rueda',e:'🏞️',palabra:'RÍO',cielo:[110,195,245],cielo2:[205,240,255],colina:[110,195,150],suelo:[80,175,120],animales:['🐸','🦆','🐟','🦫']},
- {tema:'gj',nombre:'Bosque g/j',lugar:'El Bosque de las Letras',e:'🌲',palabra:'OJO',cielo:[150,220,190],cielo2:[225,248,215],colina:[74,160,92],suelo:[64,145,74],animales:['🦒','🦊','🦉','🐿️']},
- {tema:'bv',nombre:'Isla b/v',lugar:'La Isla de las Palabras',e:'🏝️',palabra:'UVA',cielo:[124,200,255],cielo2:[205,236,255],colina:[140,205,110],suelo:[111,191,74],animales:['🐄','🐴','🦆','🐢']},
- {tema:'mix',nombre:'Castillo mezcla',lugar:'El Castillo del Dragón',e:'🏰',palabra:'SOL',cielo:[245,180,120],cielo2:[255,230,190],colina:[170,130,90],suelo:[150,110,70],animales:['🦅','🐺','🦉','🐲']}
+ {tema:'rr',nombre:'Río r/rr',cartel:'El Río r/rr',lugar:'El Río que Rueda',e:'🏞️',palabra:'RÍO',fondo:'rio',cielo:[110,195,245],cielo2:[205,240,255],colina:[110,195,150],suelo:[80,175,120],animales:['🐸','🦆','🐟','🦫']},
+ {tema:'gj',nombre:'Bosque g/j',cartel:'El Bosque g/j',lugar:'El Bosque de las Letras',e:'🌲',palabra:'OJO',fondo:'bosque',cielo:[96,178,190],cielo2:[205,240,205],colina:[52,128,72],suelo:[58,138,66],animales:['🦒','🦊','🦉','🐿️']},
+ {tema:'bv',nombre:'Isla b/v',cartel:'La Isla b/v',lugar:'La Isla de las Palabras',e:'🏝️',palabra:'UVA',fondo:'isla',cielo:[124,200,255],cielo2:[205,236,255],colina:[238,205,140],suelo:[242,205,130],animales:['🐄','🐴','🦆','🐢']},
+ {tema:'h',nombre:'Montaña h/sin h',cartel:'La Montaña h',lugar:'La Montaña Silenciosa',e:'🏔️',palabra:'HADA',fondo:'nieve',cielo:[150,196,235],cielo2:[232,246,255],colina:[196,222,240],suelo:[238,248,255],animales:['🦇','🦔','🐧','🦎']},
+ {tema:'mix',nombre:'Castillo mezcla',cartel:'El Castillo mezcla',lugar:'El Castillo del Dragón',e:'🏰',palabra:'SOL',fondo:'fantasia',cielo:[168,140,255],cielo2:[255,205,240],colina:[140,220,190],suelo:[120,225,170],animales:['🦄','🦅','🦉','🐲']}
 ];
-/* la h conserva su ambiente para la práctica libre, aunque ya no tenga mundo ni página */
-const MUNDO_H={tema:'h',nombre:'Cueva de la h',lugar:'La Cueva Silenciosa',e:'🕳️',palabra:'HADA',cielo:[120,110,190],cielo2:[200,190,235],colina:[96,84,150],suelo:[84,74,140],animales:['🦇','🦔','🐜','🦎']};
-const mundoDe=t=>MUNDOS.find(m=>m.tema===t)||(t==='h'?MUNDO_H:MUNDOS[0]);
+const mundoDe=t=>MUNDOS.find(m=>m.tema===t)||MUNDOS[0];
 const MK='salta_mundos_v1',IK='salta_intro_vista_v1',AK='salta_ajustes_v1';
-/* Migración de salta_mundos_v1 (v3.26 → v3.27): el mapa pasa de 5 mundos a 4 (r/rr, g/j, b/v, mezcla).
-   Se conservan las páginas de esos 4 temas; la de la h, si existía, deja de contar para el total y se
-   retira de la lista guardada. El resto de campos del objeto se respeta tal cual. */
-function paginasMundos(){const pr=lee(MK),antes=Array.isArray(pr.paginas)?pr.paginas:[];
+/* Migración de salta_mundos_v1 a cinco mundos (3.40.0): se conservan las
+   páginas ya recuperadas de r/rr, g/j, b/v y mezcla (y la de h si aún
+   constaba de antes de la 3.27.0); la página de h empieza sin recuperar
+   si no constaba, el contador pasa a ser sobre 5 y el Libro no está
+   completo hasta recuperar también la de h. El objeto guardado gana dos
+   campos sin perder los demás: niveles {tema: nivel siguiente} y
+   pendiente {de,a} para la animación de avance entre mundos. */
+function progresoMundos(){const pr=lee(MK);if(!pr||typeof pr!=='object')return{paginas:[],niveles:{}};
+  if(!Array.isArray(pr.paginas))pr.paginas=[];if(!pr.niveles||typeof pr.niveles!=='object')pr.niveles={};return pr}
+function paginasMundos(){const pr=progresoMundos(),antes=pr.paginas;
   const pag=MUNDOS.map(m=>m.tema).filter(t=>antes.includes(t));
   if(pag.length!==antes.length||pag.some((t,i)=>antes[i]!==t)){pr.paginas=pag;guarda(MK,pr)}
   return pag}
+const mundoAbierto=(i,pag)=>i===0||pag.includes(MUNDOS[i].tema)||pag.includes(MUNDOS[i-1].tema);
+const actualMundo=()=>{const pag=paginasMundos(),i=MUNDOS.findIndex(m=>!pag.includes(m.tema));return i<0?MUNDOS.length-1:i};
+function nivelMundo(tema){const pr=progresoMundos();
+  if(pr.paginas.includes(tema))return 1;   /* mundo completado: se rejuega desde el nivel 1 */
+  return Math.max(1,Math.min(CFG.NIVELES,(pr.niveles[tema]|0)||1))}
+function guardaNivelMundo(tema,n){const pr=progresoMundos();pr.niveles[tema]=Math.max(1,Math.min(CFG.NIVELES,n));guarda(MK,pr)}
 const AJ=Object.assign({sonido:true,musica:true,vibra:true},(()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){return{}}})());
 const guardaAJ=()=>{try{localStorage.setItem(AK,JSON.stringify(AJ))}catch(e){}};
 /* ====== estado del pollito entre niveles (decisión de Ere, 3.31.0) ======
@@ -394,12 +456,13 @@ const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,sc,VW,VH,GY,PX;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';sc=Math.min(H/400,W/480);VW=W/sc;VH=H/sc;GY=VH*(VW>VH?.82:.74);PX=VW*.24}
 addEventListener('resize',resize);resize();
 /* ====== estado ====== */
-let tema='bv',G=null;
+let tema='rr',G=null;
 let nivel=1;
+let modo='historia';   /* historia (mapa) | practica (pestaña lateral) | repaso */
 const ENE={caracol:{e:'🐌',w:34,h:30,vx:-14},pato:{e:'🦆',w:38,h:36,vx:-42},rana:{e:'🐸',w:34,h:30,vx:-10,hop:[1.3,250]},saltamontes:{e:'🦗',w:34,h:32,vx:-24,hop:[1.0,340]},cangrejo:{e:'🦀',w:38,h:28,vx:-62}};
 const POOLS=[['caracol','pato'],['caracol','pato','rana'],['pato','rana','saltamontes'],['rana','saltamontes','cangrejo'],['pato','rana','saltamontes','cangrejo']];
 function nuevo(o){
-  o=o||{};C=null;const rep=!!o.rep;nivel=o.nivel||1;
+  o=o||{};C=null;const rep=!!o.rep;modo=o.modo||(rep?'repaso':'historia');if(o.tema)tema=o.tema;nivel=o.nivel||1;
   const VK='salta_vistas_v1',vistas=lee(VK);
   const ord=rep?[]:shuf(BANCO[tema]).sort((a,b)=>(vistas[a[0]]||0)-(vistas[b[0]]||0));   // las que no han salido (o salieron hace más) van primero
   let rl=null,base;
@@ -439,8 +502,8 @@ function nuevo(o){
     if(!rep&&nMicro<3&&(VERB[it[0]]||POLI[it[0]])){nMicro++;cur=segmento(cur,false)+160;qs.push(mkMicro(it,cur));cur+=240*2+520}}
   const est0=leeEstado();
   G={estado:'juego',wx:0,y:0,vy:0,ground:true,dj:false,big:est0.big,cargas:est0.cargas,vidas:CFG.VIDAS,est:0,inv:0,qs,objs,solids,en,gifts:[],qi:0,boss:false,hits:0,aciertos:0,fails:[],parts:[],t:0,fin:false,ganado:false,bossQ:null,banner:0,dragon:'idle',dragT:0,anim:0,banco,bi:NQ,bw:[],pend:0,cape:est0.cape,armor:est0.armor,transform:0,pierdeT:0,piezas:[],giroT:0,volteretaT:0,estrellas:[],escombros:[],impactos:[],dragStun:0,cuevaOk:rep||est0.cape,tj:false,
-     NQ:qs.length,NB:NQ,rep,nivel,rl,espera:false,finX:cur,fondoAvisado:0,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base,racha:0,cp:null,cpUsed:false,letras:[],letrasPal};
-  ['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovDrag'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
+     NQ:qs.length,NB:NQ,rep,modo,temaJuego:tema,nivel,rl,espera:false,finX:cur,fondoAvisado:0,BH:CFG.BOSS_HITS,vel:CFG.VEL,okSet:{},failSet:{},base,racha:0,cp:null,cpUsed:false,letras:[],letrasPal};
+  ['ovMenu','ovMapa','ovCartel','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovDrag'].forEach(i=>$(i).classList.remove('on'));$('q').style.display='none';hud();
   if(!rep)return muestraRegla();
   if(rep)aviso('🎯 Repaso de tus fallos',1600);else if(nivel>1)aviso('⭐ Nivel '+nivel,1400);else aviso('💡 Dos toques = salto doble<br>Golpea los bloques ? con la cabeza',2600);
 }
@@ -500,9 +563,13 @@ function resolver(q,egg,tiempo){
   if(G.vidas<=0){if(usaCheckpoint())return;setTimeout(()=>terminar(false),900);G.estado='cae';return}
   if(G.boss){
     if(G.hits>=G.BH){G.estado='gana';G.dragon='down';G.dragT=99;
-      /* último huevazo en el Castillo mezcla: si con esta página se completa el Libro, cae la hoja dorada */
-      const pag=paginasMundos(),completaLibro=tema==='mix'&&!G.rep&&!pag.includes('mix')&&pag.length>=3;
-      const yaCompleto=tema==='mix'&&!G.rep&&pag.length>=4;
+      /* último huevazo del nivel 5: si con esta página se completan las 5
+         del Libro cae la hoja dorada entera; si el Libro ya estaba completo
+         (rejugar), la versión corta. Vale para el último mundo que falte,
+         también si es la h tras haber completado antes los otros cuatro. */
+      const pag=paginasMundos(),esHistoria=G.modo==='historia'&&nivel>=CFG.NIVELES;
+      const completaLibro=esHistoria&&!pag.includes(tema)&&pag.length>=4;
+      const yaCompleto=esHistoria&&pag.length>=5;
       if(completaLibro||yaCompleto)setTimeout(()=>muestraHojaDorada(completaLibro,()=>terminar(true)),1100);
       else setTimeout(()=>terminar(true),1500);
       return}
@@ -597,9 +664,6 @@ function actualizar(dt){
   const q=activa();let mult=1;
   if(q&&G.wx>q.x-320&&G.wx<q.x+(q.eggs.length-1)*(q.sep||CFG.SEPARA)+90)mult=CFG.SLOW;
   G.wx+=G.vel*mult*dt;
-  {const fv=fondoViaje();   /* aviso suave al empezar a cambiar el paisaje */
-   if(fv.k>0&&fv.k<1&&G.fondoAvisado!==fv.tramo&&G.estado==='juego'){G.fondoAvisado=fv.tramo;
-     aviso(fv.b.icono+' El paisaje cambia… ¡'+fv.b.nombre+'!',1800)}}
   const ph=G.big?84:58,hw=G.big?19:15;
   // las cajas bloquean de lado
   for(const s of G.solids)if(!s.roto&&s.kind==='caja'&&G.y<s.y1-6&&G.wx+hw>s.x0&&G.wx<s.x0+10)G.wx=Math.min(G.wx,s.x0-hw);
@@ -657,19 +721,31 @@ function actualizar(dt){
 function terminar(gana){
   G.fin=true;G.ganado=gana;if(gana)guardaEstado();else reiniciaEstado();$('prize').innerHTML='';$('bSig').style.display='none';
   let t,p=`⭐ ${G.est} estrellas · ✅ ${G.aciertos} aciertos`;
+  const esHistoria=G.modo==='historia',idx=MUNDOS.findIndex(m=>m.tema===tema);
   if(G.rep){
     const o=lee(FK);let ok=0;G.base.forEach(it=>{if(G.okSet[it[0]]&&!G.failSet[it[0]]){delete o[it[0]];ok++}});guarda(FK,o);
     t=ok===G.base.length?'🎯 ¡Repaso perfecto!':gana?'🎯 ¡Repaso terminado!':'💪 ¡Casi!';
     p+=`<br>Has dominado ${ok} de ${G.base.length} palabras`;if(gana)SND.win();
   }else if(gana){
     SND.win();const rc=lee(RK);if(nivel>(rc.best||0)){rc.best=nivel;guarda(RK,rc)}
-    t=nivel<CFG.NIVELES?`🏆 ¡Nivel ${nivel} superado!`:'🏆 ¡Has completado todos los niveles!';
-    $('prize').innerHTML=premio();if(nivel<CFG.NIVELES)$('bSig').style.display='';
+    $('prize').innerHTML=premio();
+    if(esHistoria&&nivel>=CFG.NIVELES){
+      /* mundo completado venciendo a su dragón: página y desbloqueo del siguiente */
+      t='🏆 ¡'+mundoDe(tema).nombre+' completado!';
+      const pag=paginasMundos();
+      if(!pag.includes(tema)){pag.push(tema);const pr=progresoMundos();pr.paginas=pag;
+        const sig=MUNDOS[idx+1];
+        if(sig&&!pag.includes(sig.tema))pr.pendiente={de:tema,a:sig.tema};   /* animación de avance en el mapa */
+        guarda(MK,pr);
+        p+='<br>📄 ¡Página del Libro recuperada: '+mundoDe(tema).nombre+'! ('+pag.length+'/5)';
+        if(pag.length>=5)p+='<br>📖 ¡El Libro de la Sabiduría está completo! Nublo te da las gracias 🦉';
+        else if(sig){$('bSig').textContent='🗺️ ¡Al siguiente mundo: '+sig.nombre+'!';$('bSig').style.display=''}}
+      else p+='<br>📄 Página ya recuperada ('+pag.length+'/5)';
+    }else{
+      t=nivel<CFG.NIVELES?`🏆 ¡Nivel ${nivel} superado!`:'🏆 ¡Has completado todos los niveles!';
+      if(esHistoria)guardaNivelMundo(tema,nivel+1);   /* el mapa recuerda por qué nivel va cada mundo */
+      if(nivel<CFG.NIVELES){$('bSig').textContent='➡️ Siguiente nivel';$('bSig').style.display=''}}
   }else t='💪 ¡Casi!';
-  if(gana&&!G.rep&&MUNDOS.some(m=>m.tema===tema)){const pag=paginasMundos();
-    if(!pag.includes(tema)){pag.push(tema);const pr=lee(MK);pr.paginas=pag;guarda(MK,pr);
-    p+='<br>📄 ¡Página del Libro recuperada: '+mundoDe(tema).nombre+'! ('+pag.length+'/4)';
-    if(pag.length>=4)p+='<br>📖 ¡El Libro de la Sabiduría está completo! Nublo te da las gracias 🦉'}}
   $('fT').textContent=t;$('fP').innerHTML=p;
   const u=[...new Set(G.fails)];$('fCard').style.display=u.length?'':'none';$('fF').innerHTML=u.map(w=>'✏️ '+w).join('<br>');
   refrescaRep();$('q').style.display='none';
@@ -858,46 +934,25 @@ function morado(k){if(MOR[k])return MOR[k];const im=IM[k];if(!im||!im.naturalWid
 function spr(k,cx,by,h,flip,al){if(k.slice(0,3)==='dn-'){const m=morado(k);if(m&&m!==IM[k]){const w=h*m.width/m.height;ctx.save();if(al!==undefined)ctx.globalAlpha=al;ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(m,-w/2,-h,w,h);ctx.restore();return}}const im=IM[k];if(!im||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;ctx.save();if(al!==undefined)ctx.globalAlpha=al;ctx.translate(cx,by);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
 function nube(x,y,r,c,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();[[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.35,-.35,.7],[.45,-.3,.62]].forEach(([dx,dy,k])=>{ctx.moveTo(x+dx*r+r*k,y+dy*r);ctx.arc(x+dx*r,y+dy*r,r*k,0,7)});ctx.fill();ctx.restore()}
 const hash=n=>{const h=Math.sin(n*12.9898)*43758.5;return h-Math.floor(h)};
-/* ====== FONDOS DE VIAJE (3.39.0, elección de Ere: transición gradual) ======
-   El paisaje cambia a medida que se avanza, sin cortes entre niveles:
-   nivel 1 entero en el primer mundo; hacia la mitad del nivel 2 empieza a
-   cambiar y al terminar el 2 ya ha cambiado entero; se mantiene hasta la
-   mitad del nivel 4, donde empieza el siguiente cambio, completo al
-   terminar el 4; el nivel 5 y el dragón son ya el tercer mundo.
-   Viaje completo de la historia (orden del mapa r/rr → g/j → b/v → mezcla):
-   normal → bosque → nieve → desierto → barro → asfalto → fantasía, con
-   unicornios, nubes de colores y arcoíris como destino final en la mezcla.
-   Cada tema recorre su tramo: r/rr normal→bosque→nieve, g/j nieve→desierto→
-   barro, b/v barro→asfalto→fantasía, mezcla fantasía (destino), h bosque→
-   barro→nieve en práctica libre. La mezcla de paletas y decoración es
-   gradual y legible: huevos, palabra, pollito y enemigos siempre encima. */
-const FONDOS_VIAJE=[
- {id:'normal',nombre:'el campo de siempre',icono:'🌼',cielo:null,cielo2:null,colina:null,suelo:null,tierra:[164,116,66],nube:[255,255,255],deco:'campo'},
- {id:'bosque',nombre:'el bosque',icono:'🌲',cielo:[96,178,190],cielo2:[205,240,205],colina:[52,128,72],suelo:[58,138,66],tierra:[96,70,44],nube:[240,255,244],deco:'bosque'},
- {id:'nieve',nombre:'el mundo nevado',icono:'❄️',cielo:[150,196,235],cielo2:[232,246,255],colina:[196,222,240],suelo:[238,248,255],tierra:[150,180,205],nube:[255,255,255],deco:'nieve'},
- {id:'desierto',nombre:'el desierto',icono:'🏜️',cielo:[255,196,110],cielo2:[255,238,196],colina:[238,190,110],suelo:[242,205,130],tierra:[205,150,80],nube:[255,246,224],deco:'desierto'},
- {id:'barro',nombre:'el mundo de barro',icono:'🟤',cielo:[150,164,178],cielo2:[214,220,214],colina:[112,118,84],suelo:[122,92,58],tierra:[92,64,40],nube:[226,232,236],deco:'barro'},
- {id:'asfalto',nombre:'la ciudad de asfalto',icono:'🏙️',cielo:[128,164,220],cielo2:[214,228,248],colina:[120,132,158],suelo:[86,92,104],tierra:[58,62,72],nube:[244,248,255],deco:'asfalto'},
- {id:'fantasia',nombre:'el mundo de fantasía',icono:'🦄',cielo:[168,140,255],cielo2:[255,205,240],colina:[140,220,190],suelo:[120,225,170],tierra:[150,110,190],nube:[255,214,244],deco:'fantasia'}
-];
-const TRAMOS_FONDO={rr:[0,1,2],gj:[2,3,4],bv:[4,5,6],mix:[6,6,6],h:[1,4,2]};
-const suaviza=k=>k*k*(3-2*k);
-function fondoViaje(){
-  const seg=TRAMOS_FONDO[tema]||TRAMOS_FONDO.bv;
-  const prog=!G?0:G.boss?1:Math.max(0,Math.min(1,G.wx/Math.max(1,G.finX||1)));
-  const viaje=(nivel-1)+prog;
-  let a,b,k,tramo;
-  if(viaje<1.5){a=b=seg[0];k=0;tramo=0}
-  else if(viaje<2){a=seg[0];b=seg[1];k=suaviza((viaje-1.5)*2);tramo=1}
-  else if(viaje<3.5){a=b=seg[1];k=0;tramo=0}
-  else if(viaje<4){a=seg[1];b=seg[2];k=suaviza((viaje-3.5)*2);tramo=2}
-  else{a=b=seg[2];k=0;tramo=0}
-  const res=i=>{const f=FONDOS_VIAJE[i],M=mundoDe(tema);
-    return{id:f.id,nombre:f.nombre,icono:f.icono,deco:f.deco,
-      cielo:f.cielo||M.cielo,cielo2:f.cielo2||M.cielo2,colina:f.colina||M.colina,
-      suelo:f.suelo||M.suelo,tierra:f.tierra,nube:f.nube}};
-  return{a:res(a),b:res(b),k,viaje,prog,tramo};
-}
+/* ====== FONDOS POR MUNDO (3.40.0, corrección de Ere) ======
+   Cada mundo tiene su fondo propio durante todos sus niveles, sin
+   transición por niveles: Río r/rr río y orillas, Bosque g/j bosque,
+   Isla b/v arena y mar, Montaña h nieve, Castillo mezcla fantasía con
+   unicornios, nubes de colores y arcoíris. En práctica libre el fondo
+   es el del tema elegido. Se reutilizan bosque/nieve/desierto/fantasía
+   de la 3.39.0 y se añaden río e isla. Huevos, palabra, pollito y
+   enemigos siempre por encima y legibles. */
+const FONDOS_MUNDO={
+ rio:{id:'rio',nombre:'el río',icono:'🏞️',cielo:[110,195,245],cielo2:[205,240,255],colina:[110,195,150],suelo:[80,175,120],tierra:[96,120,66],nube:[255,255,255],deco:'rio'},
+ bosque:{id:'bosque',nombre:'el bosque',icono:'🌲',cielo:[96,178,190],cielo2:[205,240,205],colina:[52,128,72],suelo:[58,138,66],tierra:[96,70,44],nube:[240,255,244],deco:'bosque'},
+ isla:{id:'isla',nombre:'la isla',icono:'🏝️',cielo:[124,200,255],cielo2:[205,236,255],colina:[120,205,225],suelo:[242,205,130],tierra:[205,160,90],nube:[255,255,255],deco:'isla'},
+ nieve:{id:'nieve',nombre:'la montaña nevada',icono:'❄️',cielo:[150,196,235],cielo2:[232,246,255],colina:[196,222,240],suelo:[238,248,255],tierra:[150,180,205],nube:[255,255,255],deco:'nieve'},
+ fantasia:{id:'fantasia',nombre:'el mundo de fantasía',icono:'🦄',cielo:[168,140,255],cielo2:[255,205,240],colina:[140,220,190],suelo:[120,225,170],tierra:[150,110,190],nube:[255,214,244],deco:'fantasia'}
+};
+function fondoMundo(){const M=mundoDe(tema),f=FONDOS_MUNDO[M.fondo]||FONDOS_MUNDO.rio;
+  return{id:f.id,nombre:f.nombre,icono:f.icono,deco:f.deco,cielo:f.cielo,cielo2:f.cielo2,
+    colina:f.colina,suelo:f.suelo,tierra:f.tierra,nube:f.nube}}
+const fondoViaje=()=>{const f=fondoMundo();return{a:f,b:f,k:0,viaje:nivel,prog:0,tramo:0}};   /* compatibilidad */
 const rgb=c=>`rgb(${c})`;
 function pino(x,y,s,col,nieve){ctx.fillStyle='#6b4423';ctx.fillRect(x-3*s,y-14*s,6*s,14*s);
   ctx.fillStyle=col;for(let i=0;i<3;i++){const w=(34-i*8)*s,yy=y-(12+i*16)*s;
@@ -935,6 +990,38 @@ function decoFondo(f,wx,al){
     ctx.fillStyle='rgba(255,255,255,.95)';
     for(let i=0;i<42;i++){const x=((hash(i*7)*VW*1.3-wx*.25-(G?G.t*22:0))%(VW+40)+VW+40)%(VW+40)-20,
       y=(hash(i*13)*GY+(G?G.t*(26+hash(i)*30):0))%GY;ctx.beginPath();ctx.arc(x,y,1.6+hash(i*3)*2.2,0,7);ctx.fill()}}
+  else if(f.deco==='rio'){capa(.3,320,(x,k)=>arbol(x,GY-30,.95+hash(k)*.5,'#4e9e57'));
+    /* el río cruza por detrás del suelo, con su puente de madera */
+    ctx.fillStyle='#4db6e8';ctx.beginPath();ctx.moveTo(0,GY-6);
+    for(let x=0;x<=VW;x+=24)ctx.lineTo(x,GY-6+Math.sin((x+wx*.5)*.02)*5);
+    ctx.lineTo(VW,GY+16);ctx.lineTo(0,GY+16);ctx.fill();
+    ctx.strokeStyle='rgba(189,234,255,.9)';ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.lineDashOffset=-(wx*.6%28);ctx.beginPath();ctx.moveTo(0,GY+4);
+    for(let x=0;x<=VW;x+=24)ctx.lineTo(x,GY+4+Math.sin((x+wx*.5)*.02)*5);ctx.stroke();ctx.setLineDash([]);
+    capa(.5,520,(x,k)=>{ctx.strokeStyle='#8a5220';ctx.lineWidth=10;
+      ctx.beginPath();ctx.arc(x,GY+8,58,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+      ctx.strokeStyle='#c98a43';ctx.lineWidth=6;ctx.setLineDash([8,7]);
+      ctx.beginPath();ctx.arc(x,GY+8,58,Math.PI*1.08,Math.PI*1.92);ctx.stroke();ctx.setLineDash([])});
+    capa(.7,220,(x,k)=>{ctx.strokeStyle='#5e9e4e';ctx.lineWidth=3;
+      for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(x+j*7,GY+2);
+        ctx.quadraticCurveTo(x+j*9,GY-24,x+j*13,GY-38-hash(k+j)*16);ctx.stroke()}});
+    ctx.font='19px serif';ctx.textAlign='center';
+    capa(1,180,(x,k)=>{if(hash(k+3)>.45)ctx.fillText(['🐸','🦆','🌼','🪷'][(hash(k)*4)|0],x,GY+3)})}
+  else if(f.deco==='isla'){/* mar en el horizonte y arena con palmeras */
+    ctx.fillStyle='#3aa7d9';ctx.fillRect(0,GY-44,VW,44);
+    ctx.strokeStyle='rgba(220,245,255,.85)';ctx.lineWidth=3;ctx.setLineDash([18,14]);
+    ctx.lineDashOffset=-(wx*.45%32);ctx.beginPath();ctx.moveTo(0,GY-40);ctx.lineTo(VW,GY-40);ctx.stroke();
+    ctx.lineDashOffset=-(wx*.6%32)+14;ctx.beginPath();ctx.moveTo(0,GY-22);ctx.lineTo(VW,GY-22);ctx.stroke();ctx.setLineDash([]);
+    capa(.35,430,(x,k)=>{ctx.fillStyle='rgba(238,205,140,.9)';ctx.beginPath();
+      ctx.ellipse(x,GY-38,90,20+hash(k)*12,0,Math.PI,0);ctx.fill()});
+    capa(.6,300,(x,k)=>{ctx.strokeStyle='#8a5a2a';ctx.lineWidth=7;ctx.beginPath();
+      ctx.moveTo(x,GY);ctx.quadraticCurveTo(x+10,GY-44,x+26,GY-72);ctx.stroke();
+      ctx.strokeStyle='#2e9e57';ctx.lineWidth=6;
+      for(let j=0;j<6;j++){const a=-.3-j*.42;ctx.beginPath();ctx.moveTo(x+26,GY-72);
+        ctx.quadraticCurveTo(x+26+Math.cos(a)*34,GY-72+Math.sin(a)*22-12,x+26+Math.cos(a)*52,GY-72+Math.sin(a)*34+8);ctx.stroke()}
+      ctx.fillStyle='#7a4a22';ctx.beginPath();ctx.arc(x+20,GY-66,6,0,7);ctx.arc(x+32,GY-64,6,0,7);ctx.fill()});
+    ctx.font='18px serif';ctx.textAlign='center';
+    capa(1,170,(x,k)=>{if(hash(k+7)>.4)ctx.fillText(['🐚','⭐','🦀','🌺'][(hash(k)*4)|0],x,GY+4)})}
   else if(f.deco==='desierto'){capa(.3,380,(x,k)=>{ctx.fillStyle='rgba(232,178,96,.75)';
       ctx.beginPath();ctx.ellipse(x,GY-16,150,42+hash(k)*26,0,Math.PI,0);ctx.fill()});
     capa(.6,300,(x,k)=>cactus(x,GY-4,.85+hash(k)*.45));
@@ -964,7 +1051,7 @@ function decoFondo(f,wx,al){
   ctx.restore();
 }
 function fondo(wx,d){
-  const fv=fondoViaje(),A=fv.a,B=fv.b,k=fv.k,osc=[40,46,61];
+  const A=fondoMundo(),B=A,k=0,osc=[40,46,61];   /* fondo propio del mundo, entero en todos sus niveles */
   const mezclaPal=(ca,cb)=>mix(mix(ca,cb,k),osc,d*.55);
   const t=mezclaPal(A.cielo,B.cielo),b=mezclaPal(A.cielo2,B.cielo2);
   const g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,rgb(t));g.addColorStop(1,rgb(b));
@@ -989,7 +1076,7 @@ function fondo(wx,d){
       ctx.lineTo(x,GY-30-amp*(.5+.5*Math.sin(wxx*.008+par*9))-amp*.4*Math.sin(wxx*.021))}
     ctx.lineTo(VW+20,GY);ctx.fill()}
   /* decoración de cada mundo, mezclada durante la transición */
-  decoFondo(A,wx,1-k);if(k>0)decoFondo(B,wx,k);
+  decoFondo(A,wx,1);
   /* suelo */
   const gc=mezclaPal(A.suelo,B.suelo),dc=mezclaPal(A.tierra,B.tierra);
   ctx.fillStyle=rgb(dc);ctx.fillRect(0,GY,VW,VH-GY);
@@ -1130,13 +1217,17 @@ requestAnimationFrame(bucle);
 /* ====== menús ====== */
 function refrescaRep(){const n=pend().length;['bRep','bRepF'].forEach(id=>{const b=$(id);b.style.display=n?'':'none';b.textContent=`🎯 Repasar mis fallos (${n})`})}
 function refrescaRec(){const b=lee(RK).best,n=srsDue().length;$('rec').textContent=(b?'🏅 Tu mejor nivel: '+b:'')+(n?(b?' · ':'')+'📆 Hoy te tocan '+n+' palabras de repaso':'')}
-const NOMBRE_TEMA={bv:'b / v',gj:'g / j',h:'h / sin h',rr:'r / rr',mix:'Mezcla'};const etiquetaPlay=()=>{$('bPlay').textContent='▶ Jugar: '+(NOMBRE_TEMA[tema]||'b / v')};$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c===b));etiquetaPlay()};
-$('bPlay').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}nuevo()};
+const NOMBRE_TEMA={bv:'b / v',gj:'g / j',h:'h / sin h',rr:'r / rr',mix:'Mezcla'};
+let temaPractica='bv';
+const etiquetaPlay=()=>{$('bPlay').textContent='▶ Practicar: '+(NOMBRE_TEMA[temaPractica]||'b / v')};
+$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;temaPractica=b.dataset.t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c===b));etiquetaPlay()};
+const despiertaAudio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}musica()};
+$('bPlay').onclick=()=>{despiertaAudio();nuevo({modo:'practica',tema:temaPractica,nivel:1})};
 $('bRep').onclick=()=>nuevo({rep:true});$('bRepF').onclick=()=>nuevo({rep:true});
-$('bSig').onclick=()=>nuevo({nivel:nivel+1});
-$('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({nivel});
+$('bSig').onclick=()=>{const pr=progresoMundos();if(pr.pendiente){abreMapa();return}nuevo({modo:G?G.modo:'historia',tema,nivel:nivel+1})};
+$('bOtra').onclick=()=>G&&G.rep?nuevo({rep:true}):nuevo({modo:G?G.modo:'historia',tema,nivel});
 $('bIsla').onclick=salir;$('bSeguir').onclick=pausa;$('bPausa').onclick=pausa;
-const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}['ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovIntro','ovMapa','ovHoja'].forEach(i=>$(i).classList.remove('on'));$('ovMenu').classList.add('on');$('q').style.display='none';refrescaRep();refrescaRec()};
+const menu=()=>{G=null;C=null;papelTok++;apTok++;dgTok++;try{speechSynthesis.cancel()}catch(e){}$('q').style.display='none';abreMapa()};   /* volver = al mapa, la pantalla principal */
 $('bMenu1').onclick=menu;$('bMenu2').onclick=menu;
 document.querySelectorAll('.sl').forEach(b=>b.onclick=salir);
 
@@ -1230,8 +1321,8 @@ function _particulas(){return{lista:[],suelta(x,y,n,col,vel,vida,r){for(let i=0;
       x.save();x.globalAlpha=Math.max(0,1-p.t/p.life);x.fillStyle=p.col;
       x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.restore()}}}}
 function finIntro(){inTok++;cancelAnimationFrame(inRaf);INTRO=null;paraMusicaIntro();
-  try{localStorage.setItem(IK,'1')}catch(e){}$('ovIntro').classList.remove('on');$('ovMenu').classList.add('on');refrescaRep();refrescaRec()}
-function muestraIntro(){const tok=++inTok;$('ovMenu').classList.remove('on');$('ovMapa').classList.remove('on');$('ovIntro').classList.add('on');
+  try{localStorage.setItem(IK,'1')}catch(e){}$('ovIntro').classList.remove('on');abreMapa()}
+function muestraIntro(){const tok=++inTok;['ovMenu','ovMapa','ovCartel'].forEach(i=>$(i).classList.remove('on'));$('ovIntro').classList.add('on');
   const musIntro=musicaIntro();   /* tensión → lucha → venganza, sin parones */
   const cv=$('inCv'),P=_particulas(),sonidos={};
   /* armadura del pollito: puesta de guardia hasta que el dragón le golpea (t≈5,0) */
@@ -1527,56 +1618,147 @@ function muestraHojaDorada(completa,alTerminar){const tok=++hoTok,dur=completa?5
     suena(recoge,t,()=>{SND.win();SND.power();vibra([40,60,40])}); /* recompensa y trabajo hecho */
     hoRaf=requestAnimationFrame(paso)};
   hoRaf=requestAnimationFrame(paso)}
-/* ====== mapa de mundos: camino sinuoso ilustrado ====== */
+/* ====== mapa de mundos: pantalla principal, camino sinuoso con 5 mundos ======
+   Al abrir el juego se ve el mapa. El pollito está sobre su mundo actual
+   (con capa/armadura si las lleva en la sesión). La práctica libre vive en
+   la pestaña lateral «Practicar». Al completar un mundo, el pollito avanza
+   caminando por el camino hasta el nuevo, con destello de selección y
+   cartel temático de madera en relieve en su entorno. Saltable tocando. */
 const MAPA_SVG=`<svg viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="mapaCielo" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#8fd3ff"/><stop offset=".55" stop-color="#cdeffd"/><stop offset="1" stop-color="#a8dd8f"/></linearGradient></defs>
+<stop offset="0" stop-color="#8fd3ff"/><stop offset=".5" stop-color="#cdeffd"/><stop offset="1" stop-color="#a8dd8f"/></linearGradient>
+<linearGradient id="mapaFantasia" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient></defs>
 <rect width="400" height="560" fill="url(#mapaCielo)"/>
-<circle cx="352" cy="42" r="24" fill="#fff3a8"/><circle cx="352" cy="42" r="34" fill="#fff3a8" opacity=".35"/>
-<g class="mapaNube" fill="#ffffff" opacity=".95"><ellipse cx="70" cy="52" rx="42" ry="16"/><ellipse cx="96" cy="42" rx="30" ry="14"/></g>
-<g class="mapaNube" fill="#ffffff" opacity=".85" style="animation-delay:-4s"><ellipse cx="215" cy="96" rx="36" ry="13"/><ellipse cx="238" cy="87" rx="24" ry="11"/></g>
-<path d="M0 210 L70 120 L130 210 Z" fill="#9db8d9"/><path d="M52 148 L70 120 L90 148 L78 140 L70 150 L62 140 Z" fill="#ffffff"/>
-<path d="M300 250 L365 165 L400 250 Z" fill="#8fa9c9"/>
-<path d="M0 560 L0 330 Q110 280 200 330 T400 320 L400 560 Z" fill="#7cc46a"/>
-<path d="M0 560 L0 430 Q130 385 230 430 T400 420 L400 560 Z" fill="#67b457"/>
-<path d="M-10 522 Q90 492 180 516 T410 506" fill="none" stroke="#4db6e8" stroke-width="30" stroke-linecap="round"/>
-<path class="mapaAgua" d="M-10 522 Q90 492 180 516 T410 506" fill="none" stroke="#bdeaff" stroke-width="5" stroke-linecap="round"/>
-<g><path d="M128 500 Q172 462 218 498" fill="none" stroke="#8a5220" stroke-width="13"/>
-<path d="M128 500 Q172 462 218 498" fill="none" stroke="#c98a43" stroke-width="8" stroke-dasharray="7 6"/>
-<rect x="124" y="486" width="7" height="34" rx="3" fill="#6b3b0a"/><rect x="214" y="484" width="7" height="34" rx="3" fill="#6b3b0a"/></g>
-<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#a4713a" stroke-width="21" stroke-linecap="round"/>
-<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#f2d492" stroke-width="14" stroke-linecap="round"/>
-<path d="M70 465 C190 440 90 385 175 355 C255 327 320 370 285 345 C240 313 120 300 105 225 C92 160 190 140 240 110 C265 95 272 88 275 85" fill="none" stroke="#fff8e1" stroke-width="3" stroke-dasharray="2 15" stroke-linecap="round"/>
-<g><rect x="238" y="58" width="76" height="62" rx="6" fill="#b8c4d4"/><rect x="230" y="34" width="24" height="86" rx="5" fill="#9fb0c4"/>
-<rect x="298" y="34" width="24" height="86" rx="5" fill="#9fb0c4"/><path d="M226 36 L242 10 L258 36 Z" fill="#e11d48"/>
-<path d="M294 36 L310 10 L326 36 Z" fill="#e11d48"/><path d="M262 120 L262 92 Q276 78 290 92 L290 120 Z" fill="#54300c"/>
-<rect x="248" y="70" width="12" height="16" rx="6" fill="#334155"/><rect x="292" y="70" width="12" height="16" rx="6" fill="#334155"/>
-<g class="mapaBandera"><path d="M276 12 L276 34" stroke="#54300c" stroke-width="3"/><path d="M276 13 L298 19 L276 26 Z" fill="#ffd24a"/></g></g>
-<g><path d="M300 292 Q330 232 368 292 Z" fill="#6d5a8f"/><path d="M318 292 Q330 252 346 292 Z" fill="#241a38"/>
-<path d="M326 292 L326 266 M334 292 L334 262 M342 292 L342 266" stroke="#3f3f46" stroke-width="4"/>
-<text x="306" y="248" font-size="22">🔥</text><text x="352" y="252" font-size="18">🦇</text></g>
-<text x="18" y="330" font-size="34">🌲</text><text x="330" y="420" font-size="36">🌳</text><text x="36" y="150" font-size="30">🌲</text>
-<text x="150" y="250" font-size="26">🌳</text><text x="352" y="150" font-size="28">🌲</text><text x="205" y="455" font-size="24">🌼</text>
-<text x="90" y="420" font-size="22">🌸</text><text x="315" y="480" font-size="24">🍄</text><text x="140" y="105" font-size="22">🦋</text>
-<g><rect x="178" y="392" width="6" height="34" fill="#6b3b0a"/><path d="M184 394 L216 400 L184 408 Z" fill="#c98a43"/></g>
+<rect width="400" height="150" fill="url(#mapaFantasia)" opacity=".65"/>
+<circle cx="356" cy="40" r="22" fill="#fff3a8"/><circle cx="356" cy="40" r="32" fill="#fff3a8" opacity=".35"/>
+<g fill="none" stroke-width="7" opacity=".8"><path d="M238 118 A86 86 0 0 1 392 118" stroke="#ff6b6b"/><path d="M250 118 A74 74 0 0 1 380 118" stroke="#ffd43b"/><path d="M262 118 A62 62 0 0 1 368 118" stroke="#69db7c"/><path d="M274 118 A50 50 0 0 1 356 118" stroke="#4dabf7"/></g>
+<g class="mapaNube" fill="#ffffff" opacity=".95"><ellipse cx="64" cy="48" rx="40" ry="15"/><ellipse cx="90" cy="39" rx="28" ry="13"/></g>
+<g class="mapaNube" fill="#ffd6f2" opacity=".9" style="animation-delay:-4s"><ellipse cx="150" cy="92" rx="34" ry="12"/><ellipse cx="172" cy="84" rx="22" ry="10"/></g>
+<path d="M252 262 L330 150 L400 262 Z" fill="#cfe6f5"/><path d="M306 188 L330 150 L356 188 L342 178 L330 190 L318 178 Z" fill="#ffffff"/>
+<path d="M0 560 L0 360 Q110 310 205 355 T400 345 L400 560 Z" fill="#7cc46a"/>
+<path d="M0 560 L0 455 Q130 412 235 452 T400 442 L400 560 Z" fill="#67b457"/>
+<path d="M0 330 Q90 300 150 330 L150 392 Q70 372 0 392 Z" fill="#f2d492"/>
+<path d="M0 318 Q80 292 150 318 L150 340 Q70 320 0 340 Z" fill="#3aa7d9"/>
+<path d="M-10 532 Q90 502 185 526 T410 516" fill="none" stroke="#4db6e8" stroke-width="30" stroke-linecap="round"/>
+<path class="mapaAgua" d="M-10 532 Q90 502 185 526 T410 516" fill="none" stroke="#bdeaff" stroke-width="5" stroke-linecap="round"/>
+<g><path d="M118 512 Q164 474 212 510" fill="none" stroke="#8a5220" stroke-width="13"/>
+<path d="M118 512 Q164 474 212 510" fill="none" stroke="#c98a43" stroke-width="8" stroke-dasharray="7 6"/>
+<rect x="114" y="498" width="7" height="34" rx="3" fill="#6b3b0a"/><rect x="208" y="496" width="7" height="34" rx="3" fill="#6b3b0a"/></g>
+<path id="mapaRuta" d="M72 472 C190 448 96 402 178 378 C258 354 318 392 292 330 C268 272 128 300 112 238 C98 182 190 150 238 112 C258 96 262 88 264 80" fill="none" stroke="#a4713a" stroke-width="21" stroke-linecap="round"/>
+<path d="M72 472 C190 448 96 402 178 378 C258 354 318 392 292 330 C268 272 128 300 112 238 C98 182 190 150 238 112 C258 96 262 88 264 80" fill="none" stroke="#f2d492" stroke-width="14" stroke-linecap="round"/>
+<path d="M72 472 C190 448 96 402 178 378 C258 354 318 392 292 330 C268 272 128 300 112 238 C98 182 190 150 238 112 C258 96 262 88 264 80" fill="none" stroke="#fff8e1" stroke-width="3" stroke-dasharray="2 15" stroke-linecap="round"/>
+<g><rect x="226" y="52" width="76" height="62" rx="6" fill="#d8c8f0"/><rect x="218" y="28" width="24" height="86" rx="5" fill="#b8a4dc"/>
+<rect x="286" y="28" width="24" height="86" rx="5" fill="#b8a4dc"/><path d="M214 30 L230 4 L246 30 Z" fill="#e11d48"/>
+<path d="M282 30 L298 4 L314 30 Z" fill="#e11d48"/><path d="M250 114 L250 86 Q264 72 278 86 L278 114 Z" fill="#54300c"/>
+<g class="mapaBandera"><path d="M264 6 L264 28" stroke="#54300c" stroke-width="3"/><path d="M264 7 L286 13 L264 20 Z" fill="#ffd24a"/></g></g>
+<text x="16" y="452" font-size="32">🌲</text><text x="332" y="452" font-size="34">🌳</text><text x="30" y="250" font-size="30">🌴</text>
+<text x="196" y="300" font-size="26">🌲</text><text x="352" y="300" font-size="24">❄️</text><text x="206" y="478" font-size="23">🌼</text>
+<text x="84" y="432" font-size="21">🌸</text><text x="318" y="502" font-size="23">🍄</text><text x="132" y="112" font-size="21">🦋</text>
+<text x="330" y="128" font-size="25">🦄</text><text x="52" y="150" font-size="22">✨</text>
+<g><rect x="176" y="414" width="6" height="32" fill="#6b3b0a"/><path d="M182 416 L214 422 L182 430 Z" fill="#c98a43"/></g>
 </svg>`;
-const MAPA_POS=[[17.5,83],[71,61.5],[26,40],[69,15]];
+const MAPA_POS=[[18,84.3],[72,62.5],[28,42.5],[73,27.5],[66,13.5]];   /* % sobre el mapa, sobre el camino */
+const MAPA_RUTA_PTS=[[72,472],[150,452],[120,415],[178,378],[252,362],[292,330],[268,282],[180,282],[112,238],[112,190],[180,148],[238,112],[264,80]];
+let avanceMapa=null;   /* {de,a,t,raf} durante la animación de avance */
+function pollitoMapaHTML(){
+  const e=leeEstado();
+  const src=e.armor?(window.ARMADURA_FOTOGRAMAS||{})['pol-armadura-corre1']
+    :(IM['pol-run1']&&IM['pol-run1'].src)||'pol-run1.png';
+  return '<div id="mapaPollito">'+(e.cape&&!e.armor?'<span class="capaMapa"></span>':'')
+    +'<img alt="" src="'+src+'"></div>'}
+function colocaPollitoMapa(xPct,yPct){const el=$('mapaPollito');if(!el)return;
+  el.style.left=xPct+'%';el.style.top=yPct+'%'}
+function etiquetaJugarMapa(){const i=actualMundo(),m=MUNDOS[i],pag=paginasMundos();
+  $('bJugarMapa').textContent=pag.length>=5
+    ?'▶ Rejugar: '+m.nombre+' · Nivel 1'
+    :'▶ Jugar: '+m.nombre+' · Nivel '+nivelMundo(m.tema)}
 function pintaMapa(){const pag=paginasMundos();
-  $('mapaP').innerHTML='📖 Páginas recuperadas: <b>'+pag.length+' / 4</b>'+(pag.length>=4?' · ¡Libro completo! 🎉':'');
-  const actual=MUNDOS.findIndex(m=>!pag.includes(m.tema));
+  $('mapaP').innerHTML='📖 Páginas recuperadas: <b>'+pag.length+' / 5</b>'+(pag.length>=5?' · ¡Libro completo! 🎉':'');
+  const actual=actualMundo();
   $('mapaCamino').innerHTML=MAPA_SVG+MUNDOS.map((m,i)=>{
-    const hecha=pag.includes(m.tema),abierto=i===0||pag.includes(MUNDOS[i-1].tema)||hecha;
-    return '<button class="mundo'+(abierto?'':' bloq')+(hecha?' hecha':'')+(i===actual?' actual':'')+'" data-i="'+i+'" data-tema="'+m.tema+'" style="left:'+MAPA_POS[i][0]+'%;top:'+MAPA_POS[i][1]+'%">'
-      +'<span class="mi">'+m.e+'</span><span class="mp">'+(hecha?'📄':abierto?'✨':'🔒')+'</span>'
-      +'<span class="ml">'+(i+1)+'.º '+m.nombre+'<small>'+(hecha?'página recuperada':abierto?'¡a recuperar su página!':'completa el mundo anterior')+'</small></span></button>'}).join('');
-  $('mapaCamino').querySelectorAll('.mundo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,m=MUNDOS[i];
-    const abierto=i===0||pag.includes(MUNDOS[i-1].tema)||pag.includes(m.tema);
-    if(!abierto){aviso('🔒 Completa antes '+MUNDOS[i-1].nombre+'<br>o practica libre en el menú',2200);return}
-    tema=m.tema;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===tema));etiquetaPlay();
-    $('ovMapa').classList.remove('on');musica();nuevo({nivel:i+1})})}
-function abreMapa(){$('ovMenu').classList.remove('on');$('ovFin').classList.remove('on');pintaMapa();$('ovMapa').classList.add('on')}
-$('bMapa').onclick=abreMapa;$('bMapaFin').onclick=abreMapa;
-$('bMapaVolver').onclick=()=>{$('ovMapa').classList.remove('on');$('ovMenu').classList.add('on')};
+    const hecha=pag.includes(m.tema),abierto=mundoAbierto(i,pag);
+    return '<button class="mundo'+(abierto?'':' bloq')+(hecha?' hecha':'')+(i===actual&&pag.length<5?' actual':'')+'" data-i="'+i+'" data-tema="'+m.tema+'" style="left:'+MAPA_POS[i][0]+'%;top:'+MAPA_POS[i][1]+'%">'
+      +'<span class="mi">'+(abierto?m.e:'🔒')+'</span><span class="mp">'+(hecha?'📄':abierto?'✨':'')+'</span>'
+      +'<span class="ml">'+(i+1)+'.º '+m.nombre+'<small>'+(hecha?'página recuperada':abierto?'nivel '+nivelMundo(m.tema)+' de '+CFG.NIVELES:'completa el mundo anterior')+'</small></span></button>'}).join('')
+    +pollitoMapaHTML();
+  colocaPollitoMapa(MAPA_POS[actual][0],MAPA_POS[actual][1]);
+  etiquetaJugarMapa();
+  $('mapaCamino').querySelectorAll('.mundo').forEach(b=>b.onclick=()=>{if(avanceMapa)return;
+    const i=+b.dataset.i,m=MUNDOS[i];
+    if(!mundoAbierto(i,paginasMundos())){aviso('🔒 Completa antes '+MUNDOS[i-1].nombre+'<br>o practica en la pestaña «Practicar»',2200);return}
+    despiertaAudio();nuevo({modo:'historia',tema:m.tema,nivel:nivelMundo(m.tema)})})}
+function abreMapa(){['ovMenu','ovFin','ovPausa','ovAprende','ovPapel','ovRegla','ovIntro','ovHoja','ovCartel'].forEach(i=>$(i).classList.remove('on'));
+  pintaMapa();$('ovMapa').classList.add('on');
+  const pr=progresoMundos();
+  if(pr.pendiente&&pr.pendiente.de&&pr.pendiente.a)animarAvance(pr.pendiente.de,pr.pendiente.a)}
+function abrePractica(){['ovMapa','ovFin','ovCartel'].forEach(i=>$(i).classList.remove('on'));
+  document.querySelectorAll('#temas .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===temaPractica));
+  etiquetaPlay();refrescaRep();refrescaRec();$('ovMenu').classList.add('on')}
+/* avance del pollito por el camino al completar un mundo */
+function puntoRuta(k){   /* k 0..1 sobre la polilínea del camino, en % del mapa */
+  const pts=MAPA_RUTA_PTS;let total=0;const segs=[];
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(d);total+=d}
+  let resto=k*total;
+  for(let i=0;i<segs.length;i++){if(resto<=segs[i]||i===segs.length-1){
+    const f=segs[i]?Math.max(0,Math.min(1,resto/segs[i])):0;
+    return[(pts[i][0]+(pts[i+1][0]-pts[i][0])*f)/4,(pts[i][1]+(pts[i+1][1]-pts[i][1])*f)/5.6]}
+    resto-=segs[i]}
+  const u=pts[pts.length-1];return[u[0]/4,u[1]/5.6]}
+const kDeMundo=i=>{   /* k aproximado de cada mundo sobre la ruta */
+  const pos=MAPA_POS[i];let mejor=0,bd=1e9;
+  for(let k=0;k<=1.0001;k+=.01){const p=puntoRuta(k),d=Math.hypot(p[0]-pos[0],p[1]-pos[1]);
+    if(d<bd){bd=d;mejor=k}}
+  return mejor};
+function animarAvance(deTema,aTema){
+  const de=MUNDOS.findIndex(m=>m.tema===deTema),a=MUNDOS.findIndex(m=>m.tema===aTema);
+  if(de<0||a<0||avanceMapa)return;
+  pintaMapa();
+  const el=$('mapaPollito'),k0=kDeMundo(de),k1=kDeMundo(a),dur=2400,t0=performance.now();
+  avanceMapa={de,a,t:0,raf:0};
+  if(el)el.classList.add('camina');
+  const img=el?el.querySelector('img'):null,e=leeEstado();
+  const fin=()=>{if(!avanceMapa)return;cancelAnimationFrame(avanceMapa.raf);avanceMapa=null;
+    const pr=progresoMundos();delete pr.pendiente;guarda(MK,pr);
+    pintaMapa();
+    const b=$('mapaCamino').querySelector('.mundo[data-i="'+a+'"]');
+    if(b)b.classList.add('destello');
+    try{SND.win()}catch(err){}vibra([40,60,40]);
+    setTimeout(()=>muestraCartel(a),950)};
+  avanceMapa.fin=fin;
+  const paso=ahora=>{if(!avanceMapa)return;
+    const t=Math.min(1,(ahora-t0)/dur);avanceMapa.t=t;
+    const k=k0+(k1-k0)*(t*t*(3-2*t)),p=puntoRuta(k);
+    colocaPollitoMapa(p[0],p[1]);
+    if(img&&!e.armor)img.src=(Math.floor(t*14)%2?(IM['pol-run2']||{}).src:(IM['pol-run1']||{}).src)||img.src;
+    if(t>=1){fin();return}
+    avanceMapa.raf=requestAnimationFrame(paso)};
+  avanceMapa.raf=requestAnimationFrame(paso);
+  $('mapaCamino').onclick=()=>{if(avanceMapa)avanceMapa.fin()};   /* saltable tocando */
+}
+/* cartel temático de madera en relieve en el entorno de cada mundo */
+const CARTEL_ENTORNO={
+ rr:{bg:'linear-gradient(#8fd3ff 0 55%,#7cc46a 55% 72%,#4db6e8 72% 88%,#67b457 88%)',cosas:[['🏞️',6,8],['🌳',84,16],['🦆',12,74],['🐸',86,80],['🌼',70,88]]},
+ gj:{bg:'linear-gradient(#96d8c8 0 50%,#357a4c 50% 78%,#2e6e44 78%)',cosas:[['🌲',4,10],['🌲',86,8],['🍄',10,82],['🦉',84,70],['🌿',68,90]]},
+ bv:{bg:'linear-gradient(#7cc8ff 0 48%,#3aa7d9 48% 66%,#f2d492 66%)',cosas:[['🌴',6,18],['☀️',84,6],['🐚',12,84],['🦀',84,82],['⛵',66,52]]},
+ h:{bg:'linear-gradient(#a8c8ec 0 45%,#e8f4fc 45% 75%,#ffffff 75%)',cosas:[['🏔️',4,12],['❄️',86,10],['🌲',10,72],['⛄',84,76],['❄️',64,88]]},
+ mix:{bg:'linear-gradient(#a88cff 0 50%,#fbcfe8 50% 72%,#78e1aa 72%)',cosas:[['🏰',80,8],['🦄',6,62],['🌈',8,6],['✨',88,66],['🍭',70,86]]}};
+let cartelMundo=0;
+function muestraCartel(i){cartelMundo=i;const m=MUNDOS[i],ent=CARTEL_ENTORNO[m.tema]||CARTEL_ENTORNO.rr;
+  $('cartelEscena').style.background=ent.bg;
+  $('cartelEntorno').innerHTML=ent.cosas.map(([e,x,y])=>'<span style="left:'+x+'%;top:'+y+'%">'+e+'</span>').join('');
+  $('cartelNombre').textContent=m.cartel;
+  $('cartelSub').textContent='Mundo '+(i+1)+' de 5 · recupera su página 📖';
+  $('bCartelJugar').textContent='▶ Jugar: '+m.nombre+' · Nivel '+nivelMundo(m.tema);
+  $('ovCartel').classList.add('on')}
+$('bCartelJugar').onclick=()=>{const m=MUNDOS[cartelMundo];despiertaAudio();
+  nuevo({modo:'historia',tema:m.tema,nivel:nivelMundo(m.tema)})};
+$('bCartelMapa').onclick=()=>{$('ovCartel').classList.remove('on');abreMapa()};
+$('bJugarMapa').onclick=()=>{if(avanceMapa)return;const m=MUNDOS[actualMundo()];
+  despiertaAudio();nuevo({modo:'historia',tema:m.tema,nivel:nivelMundo(m.tema)})};
+$('bPracticarTab').onclick=abrePractica;
+$('bVolverMapa').onclick=abreMapa;
+$('bMapaFin').onclick=menu;
 /* ====== ajustes de sonido/música/vibración ====== */
 function pintaAJ(){$('bSonidoM').textContent=AJ.sonido?'🔊 Sonido':'🔇 Sonido';$('bMusicaM').textContent=AJ.musica?'🎵 Música':'🎵 Música ✕';$('bVibraM').textContent=AJ.vibra?'📳 Vibración':'📳 Vibración ✕';
   $('bSonidoM').classList.toggle('on',AJ.sonido);$('bMusicaM').classList.toggle('on',AJ.musica);$('bVibraM').classList.toggle('on',AJ.vibra)}
@@ -1585,7 +1767,7 @@ $('bMusicaM').onclick=()=>{AJ.musica=!AJ.musica;guardaAJ();pintaAJ();musica()};
 $('bVibraM').onclick=()=>{AJ.vibra=!AJ.vibra;guardaAJ();pintaAJ();vibra(30)};
 pintaAJ();
 addEventListener('pointerdown',()=>musica(),{once:true});
-window.__salta={CFG,MUNDOS,FONDOS_VIAJE,fondoViaje,fondo,dibujaHuevo,IM,muestraIntro,finIntro,musicaIntro,paraMusicaIntro,_frame,FOTOGRAMAS,PIEZAS_SUELTAS,muestraHojaDorada,pintaMapa,abreMapa,paginasMundos,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,golpeBloque,ganaArmadura,pierdeArmadura,leeEstado,guardaEstado,reiniciaEstado,actualizar,dibuja,hud,saltar,get G(){return G},get tema(){return tema},get INTRO(){return INTRO},get HOJA(){return HOJA}};
-refrescaRep();refrescaRec();etiquetaPlay();
+window.__salta={CFG,MUNDOS,FONDOS_MUNDO,fondoMundo,fondoViaje,fondo,dibujaHuevo,IM,muestraIntro,finIntro,musicaIntro,paraMusicaIntro,_frame,FOTOGRAMAS,PIEZAS_SUELTAS,muestraHojaDorada,pintaMapa,abreMapa,abrePractica,animarAvance,muestraCartel,paginasMundos,nivelMundo,mundoAbierto,actualMundo,progresoMundos,MAPA_POS,nubloInfo,nuevo,resolver,dañar,usaCheckpoint,terminar,golpeBloque,ganaArmadura,pierdeArmadura,leeEstado,guardaEstado,reiniciaEstado,actualizar,dibuja,hud,saltar,get G(){return G},get tema(){return tema},get modo(){return modo},get avanceMapa(){return avanceMapa},get INTRO(){return INTRO},get HOJA(){return HOJA}};
+refrescaRep();refrescaRec();etiquetaPlay();pintaMapa();
 try{if(!localStorage.getItem(IK))muestraIntro()}catch(e){}
 </script></body></html>

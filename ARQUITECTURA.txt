@@ -728,3 +728,47 @@ gradual, como él describía).
     se suaviza para no perder contraste.
   - Sin claves nuevas ni cambios de formato ni de orden en lista.js.
     CACHE: 'nublo-v20'.
+
+================================================================
+VERSIÓN 3.40.0 — SALTA Y ESCRIBE: MAPA DE CINCO MUNDOS COMO ENTRADA
+================================================================
+Corrección de concepto de Ere: al abrir Salta y Escribe se ve el mapa,
+no la elección de qué practicar.
+  - Cinco mundos en el mapa: 1.º Río r/rr, 2.º Bosque g/j, 3.º Isla
+    b/v, 4.º Montaña h/sin h (nieve), 5.º Castillo mezcla (fantasía).
+    Páginas recuperadas sobre 5. El pollito se ve sobre su mundo actual
+    (con capa/armadura si las lleva en la sesión) y el botón fijo dice
+    qué se juega («▶ Jugar: Río r/rr · Nivel 2»). Historia, ajustes e
+    instrucciones cortas (desplegable) accesibles desde el mapa.
+  - Migración de salta_mundos_v1 (4 → 5 mundos): se conservan las
+    páginas ya recuperadas de r/rr, g/j, b/v y mezcla (y la de h si aún
+    constaba de antes de la 3.27.0); la de h empieza sin recuperar si no
+    constaba y el Libro no está completo hasta recuperar también la
+    quinta. El objeto guardado gana niveles {tema: nivel siguiente} y
+    pendiente {de,a}; ningún otro campo ni clave se pierde.
+  - Desbloqueo secuencial de verdad: un mundo no se abre hasta terminar
+    el anterior venciendo a su dragón en el nivel 5; los bloqueados se
+    ven con candado y no se juegan en historia; los completados se
+    rejuegan desde el nivel 1. La página se da al completar el mundo
+    (nivel 5), ya no al ganar cualquier nivel. El nivel por el que va
+    cada mundo se recuerda en el mapa.
+  - Al completar un mundo: pantalla de resultados y, al ir al mapa, el
+    pollito avanza caminando por el camino hasta el nuevo mundo, con
+    destello de selección y cartel temático de madera en relieve en su
+    entorno («El Río r/rr» a la vera del río, «El Bosque g/j»,
+    «La Isla b/v», «La Montaña h», «El Castillo mezcla»), dibujado por
+    código (sin imágenes nuevas). Animación saltable tocando el mapa.
+  - Práctica libre en pestaña lateral «Practicar» del mapa: todos los
+    temas siempre abiertos, con su botón de jugar y vuelta al mapa; no
+    desbloquea mundos ni da páginas. El repaso de fallos vive ahí.
+  - Fondo por mundo, no por nivel (sustituye la transición gradual de
+    la 3.39.0): río y orillas (r/rr), bosque (g/j), arena y mar (b/v),
+    nieve (h) y fantasía con unicornios, nubes de colores y arcoíris
+    (mezcla), durante todos los niveles de cada mundo; en práctica, el
+    del tema elegido. Se reutilizan bosque/nieve/fantasía de la 3.39.0
+    y se añaden río e isla, dibujados por código en canvas.
+  - Hoja dorada al completar las 5 páginas, sea cual sea el último
+    mundo que falte (también la h tras los otros cuatro); al rejugar
+    con el Libro completo, la versión corta.
+  - Sin imágenes nuevas ni claves nuevas; orden de lista.js intacto.
+    CACHE: 'nublo-v21'.
